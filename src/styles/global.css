@@ -1214,21 +1214,23 @@ main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-61px;he
   .hero-portrait .photo-tag i{width:6px;height:6px}
 }
 
-/* ============ Hero photo as a background (experiment, 1 Dec 2026) ============
-   The photo fills the right side of the blue hero, full height and clear, and fades into the blue
-   towards the text. The line along the hero's lower edge stays visible. */
+/* ============ Hero photo set into the right side (1 Dec 2026) ============
+   The copy keeps 65% of the hero; the photo fills the right 35%, full height, with a sharp edge and no
+   blend. An inner shadow along its edges makes it look set into the surface, with depth. The line along
+   the hero's lower edge stays visible. */
 :root[data-theme] .hero .in{position:static}
 .hero .intro{position:relative;z-index:1}
-:root[data-theme] .hero .hero-photo{position:absolute;z-index:0;top:0;right:0;bottom:1px;width:min(48%,800px);margin:0;display:block;order:0}
+:root[data-theme] .hero .hero-photo{position:absolute;z-index:0;top:0;right:0;bottom:1px;width:35%;margin:0;display:block;order:0}
 :root[data-theme] .hero .hero-portrait{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;box-shadow:none}
-:root[data-theme] .hero .hero-portrait .portrait-img{border-radius:0;object-fit:cover;object-position:50% 60%;filter:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 22%,#000 48%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 22%,#000 48%)}
-:root[data-theme] .hero .hero-portrait .photo-tag{left:auto;right:24px;bottom:24px}
+:root[data-theme] .hero .hero-portrait .portrait-img{border-radius:0;object-fit:cover;object-position:50% 60%;filter:none}
+/* the recess: shadow falling in from every edge, deepest on the left where it meets the copy */
+:root[data-theme] .hero .hero-portrait::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border:0;
+  box-shadow:inset 28px 0 36px -18px rgba(0,0,40,.7),inset 0 18px 30px -18px rgba(0,0,40,.55),inset 0 -18px 30px -18px rgba(0,0,40,.55),inset -10px 0 24px -14px rgba(0,0,40,.4)}
+:root[data-theme] .hero .hero-portrait .photo-tag{left:auto;right:24px;bottom:24px;z-index:2}
 @media (max-width:900px){
-  /* phones and tablets: the photo sits behind the top of the hero and fades down into the blue */
-  :root[data-theme] .hero .hero-photo{left:0;width:100%;bottom:auto;height:min(460px,62vh)}
-  :root[data-theme] .hero .hero-portrait .portrait-img{object-position:50% 62%;
-    -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
-  :root[data-theme] .hero .hero-portrait .photo-tag{right:auto;left:20px;bottom:auto;top:16px}
-  .hero .intro{padding-top:min(340px,46vh)}
+  /* phones and tablets: the photo is a band across the top, with the same sharp edge and inner shadow */
+  :root[data-theme] .hero .hero-photo{left:0;width:100%;bottom:auto;height:min(380px,52vh)}
+  :root[data-theme] .hero .hero-portrait .portrait-img{object-position:50% 62%}
+  :root[data-theme] .hero .hero-portrait .photo-tag{right:auto;left:16px;bottom:16px}
+  .hero .intro{padding-top:calc(min(380px,52vh) + 8px)}
 }
