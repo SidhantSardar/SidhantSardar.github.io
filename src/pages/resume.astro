@@ -20,17 +20,7 @@ import {
 const contacts = contactList({ EMAIL, PHONE, LINKEDIN, YOUTUBE });
 const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-// Career bar: one segment per job, oldest first, each as wide as the months it lasted.
-const ym = (s) => { const [y, m] = s.split('-').map(Number); return y * 12 + m - 1; };
-const today = new Date().getUTCFullYear() * 12 + new Date().getUTCMonth();
-const career = [...jobs].reverse().map((j, i, all) => ({
-  j,
-  months: (j.end ? ym(j.end) : today) - ym(j.start) + 1,
-  gap: i ? ym(j.start) - ym(all[i - 1].end) - 1 : 0,
-  // "UI/UX Designer & Webflow Developer" → "UI/UX Designer"
-  role: j.role.split(/ \(| & /)[0],
-  org: j.org.split(' (')[0],
-}));
+
 ---
 <Base active="resume" title="Resume · Sidhant Sardar" description="Sidhant Sardar: UI/UX designer, Webflow developer and AI-assisted developer (Claude Code). 3.5+ years of remote product and web design." image="/sidhant-full.jpg" imageAlt="Sidhant Sardar">
   <!-- The blue hero: who, the headline, downloads, how the work goes round, contacts and four numbers -->
@@ -107,22 +97,9 @@ const career = [...jobs].reverse().map((j, i, all) => ({
   </section>
 
   <div class="in cv">
-    <!-- Experience: the years as one bar, then a card per job -->
+    <!-- Experience: a card per job -->
     <section class="rs-sec" aria-labelledby="exp-h">
       <h2 class="rs-h" id="exp-h"><Icon name="briefcase-business" size={16} /><span>Experience</span></h2>
-      <div class="career" aria-hidden="true" data-reveal>
-        {career.map((c) => (
-          <>
-            {c.gap > 0 && <div class="c-gap" style={`--m:${c.gap}`}><i></i></div>}
-            <div class:list={['c-seg', { now: !c.j.end }]} style={`--m:${c.months}`}>
-              <div class="c-years"><span>{c.j.start.slice(0, 4)}</span><span>{c.j.end ? c.j.end.slice(0, 4) : 'Now'}</span></div>
-              <i class="c-bar"></i>
-              <div class="c-l"><b>{c.role}</b><span>{c.org}</span></div>
-            </div>
-          </>
-        ))}
-      </div>
-
       <div class="jobs">
         {jobs.map((j, i) => {
           const card = jobCards[i];
@@ -132,7 +109,7 @@ const career = [...jobs].reverse().map((j, i, all) => ({
           return (
             <article class:list={['job glass', { now: !j.end }]} data-reveal>
               <header class="job-top">
-                <span class="job-mark" aria-hidden="true">{card.mark}</span>
+                <span class="job-mark" aria-hidden="true"><Icon name={card.icon} size={22} /></span>
                 <div class="job-id">
                   <h3>{j.role}</h3>
                   <p>{j.org}{clients.length === 0 && ` · ${j.note}`}</p>
@@ -370,23 +347,15 @@ const career = [...jobs].reverse().map((j, i, all) => ({
   .rs-h :global(.ico){color:var(--accent)}
   .rs-h::after{content:"";flex:1;height:1px;margin-left:6px;background:linear-gradient(90deg,var(--line-2),transparent)}
 
-  /* the years as one bar: each job as wide as it lasted, the current one in blue */
-  .career{display:flex;align-items:flex-start;gap:6px}
-  .c-seg,.c-gap{flex:var(--m) 1 0;min-width:0;display:grid;grid-template-rows:16px 6px auto;gap:8px}
-  .c-years{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;line-height:16px;color:var(--dim)}
-  .c-bar{display:block;border-radius:6px;background:var(--line-2)}
-  .c-seg.now .c-bar{position:relative;background:linear-gradient(90deg,var(--accent-fill),var(--accent))}
-  .c-seg.now .c-bar::after{content:"";position:absolute;right:-2px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-  .c-gap i{grid-row:2;align-self:center;height:0;border-top:2px dotted var(--line-2)}
-  .c-l{display:grid;gap:1px;font-size:13.5px;line-height:1.3}
-  .c-l b{font-weight:600}
-  .c-l span{color:var(--muted);font-size:12.5px}
-
   /* ---------- a job ---------- */
   .jobs{display:grid;gap:20px}
-  .job{padding:clamp(16px,2.4vw,28px);display:grid;gap:18px}
-  .job-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px;align-items:center}
-  .job-mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--chip-line);background:var(--tile);font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.03em}
+  .job{--jp:clamp(16px,2.4vw,28px);padding:var(--jp);display:grid;gap:18px;overflow:hidden}
+  /* the title sits on its own band across the top of the card */
+  .job-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px;align-items:center;
+    margin:calc(var(--jp) * -1) calc(var(--jp) * -1) 0;padding:calc(var(--jp) * .8) var(--jp);
+    background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 4%,transparent));border-bottom:1px solid var(--tile-line)}
+  .job:not(.now) .job-top{background:var(--tile)}
+  .job-mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--chip-line);background:var(--tile);color:var(--accent)}
   .job.now .job-mark{background:var(--accent-fill);border-color:transparent;color:var(--on-accent)}
   :global(:root[data-theme="dark"]) .job.now .job-mark{background:linear-gradient(180deg,#4652FF,#2632F0);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px -10px rgba(46,59,255,.9)}
   .job-id h3{font-size:clamp(19px,2vw,24px);line-height:1.15;letter-spacing:-.025em}
@@ -401,15 +370,15 @@ const career = [...jobs].reverse().map((j, i, all) => ({
   .job-clients li{padding:4px 9px;border-radius:6px;border:1px solid var(--chip-line);color:var(--muted);font-family:var(--mono);font-size:11.5px;line-height:1.3}
 
   /* what the job covered: one tile per area, short lines with an icon each */
-  .areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .area{display:grid;grid-template-rows:auto 1fr;gap:16px;align-content:start;padding:18px;border-radius:14px;border:1px solid var(--tile-line);background:var(--tile);min-width:0}
-  .area.wide,.area:only-child{grid-column:1/-1}
+  .area:only-child{grid-column:1/-1}
   .area-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
   .area-id{flex:1 1 180px;min-width:0}
   .area-id h4{margin:0;font-family:var(--display);font-size:16.5px;font-weight:600;line-height:1.2;letter-spacing:-.015em}
   .area-id p{color:var(--muted);font-size:13px;margin-top:3px}
   .pts{display:grid;gap:11px;align-content:start}
-  .area.wide .pts{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
+  .area.wide .pts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
   .area:only-child .pts{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
   .pts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14.5px;line-height:1.35}
   .pts :global(.ico){color:var(--accent);margin-top:1px}
@@ -426,9 +395,16 @@ const career = [...jobs].reverse().map((j, i, all) => ({
   .more[open] summary :global(.ico){rotate:180deg}
   .full{list-style:disc;padding:6px 0 4px 18px;color:var(--muted);font-size:14.5px;line-height:1.5}
   .full li+li{margin-top:6px}
-  .area.wide .full{columns:2;column-gap:36px}
   .area.wide .full li{break-inside:avoid}
   .full :global(mark.kw){background:linear-gradient(transparent 52%,var(--kw) 52%);color:var(--ink);font-weight:600;padding:0 1px}
+
+  /* hover: the edge of the thing under the pointer lights up */
+  .area,.tool,.quad li,.job-meta li,.job-clients li,.kit-t,.sk,.pj,.brings li,.tail section{transition:border-color .25s,box-shadow .3s,translate .3s cubic-bezier(.2,.7,.2,1)}
+  @media (hover:hover){
+    .area:hover,.sk:hover,.pj:hover,.brings li:hover,.tail section:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 28px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+    .tool:hover,.quad li:hover,.job-meta li:hover,.job-clients li:hover{border-color:var(--accent);box-shadow:0 0 14px -3px color-mix(in srgb,var(--accent) 80%,transparent)}
+    .area:hover .ico-tile{box-shadow:0 0 16px -4px var(--accent)}
+  }
 
   /* ---------- toolkit ---------- */
   .kit{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
@@ -494,7 +470,6 @@ const career = [...jobs].reverse().map((j, i, all) => ({
   @media (max-width:1100px){
     .kit{grid-template-columns:repeat(5,minmax(0,1fr))}
     .pgrid,.brings{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .area.wide .pts{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:1000px){
     .rs-head{grid-template-columns:1fr}
@@ -536,8 +511,6 @@ const career = [...jobs].reverse().map((j, i, all) => ({
     .skills{grid-template-columns:1fr}
     .area.wide .pts{grid-template-columns:1fr}
     .job-mark{width:42px;height:42px;border-radius:12px;font-size:19px}
-    .c-l{font-size:12.5px}
-    .c-l span{font-size:11.5px}
   }
   @media (max-width:440px){
     .pgrid,.brings{grid-template-columns:1fr}

@@ -177,7 +177,7 @@ export const glance = [
 /** The picture version of each job, in the same order as `jobs`, with one area per group of that job. */
 export const jobCards = [
   {
-    mark: 'A',
+    icon: 'pen-tool',
     areas: [
       { icon: 'app-window', wide: true, sub: 'AI-powered B2B SaaS for enterprises and Tier-1 banks', tools: ['figma'], items: [
         ['figma', 'Every screen, end to end in Figma'],
@@ -207,7 +207,7 @@ export const jobCards = [
     ],
   },
   {
-    mark: 'N',
+    icon: 'chart-column',
     areas: [
       { icon: 'chart-column', title: 'Dashboards and data', tools: ['powerbi', 'sql'], items: [
         ['powerbi', 'Power BI dashboards from many data sources'],
