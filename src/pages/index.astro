@@ -42,15 +42,6 @@ const schema = [
   },
 ];
 
-// The hero's cycle: what happens before and after the design.
-const cycle = [
-  { k: 'Explore data', icon: 'database' },
-  { k: 'Research', icon: 'users-round' },
-  { k: 'Analyse', icon: 'chart-column' },
-  { k: 'Design', icon: 'pen-tool', design: true },
-  { k: 'Measure', icon: 'chart-line' },
-  { k: 'Improve', icon: 'trending-up' },
-];
 
 // "How I work": six behaviours. Only real facts; no examples or samples yet.
 const howIWork = [
@@ -119,16 +110,7 @@ const services = [
       <div class="intro">
         <p class="eyebrow hero-eyebrow" data-reveal>Design is a data-driven decision</p>
         <h1 data-split><RoleTitle /></h1>
-        <p class="lede" data-reveal>I design products for B2B and AI companies, and I bring the data to the table: GA4, SQL and Power BI. I work out which number a design should move, then I design for it and measure it.</p>
-        {/* the cycle: data before design, data after it, and back to the start */}
-        <ol class="cycle" aria-label="How a design decision is made" data-reveal>
-          {cycle.map((c, i) => (
-            <li class:list={['cyc', { design: c.design }]}>
-              <Icon name={c.icon} size={14} /><span>{c.k}</span>
-            </li>
-          ))}
-          <li class="cyc-back" aria-label="and back to the start"><Icon name="repeat-2" size={15} /></li>
-        </ol>
+        <p class="lede" data-reveal>I design end to end for B2B and AI companies. I <mark>explore the data</mark> in GA4, SQL and Power BI, <mark>research</mark> the people and <mark>analyse</mark> what I find, so I know which number the work should move. Then I <mark>design</mark>, <mark>measure</mark> the result, and use what I learn to <mark>improve</mark> it again.</p>
         <div class="facts" data-stagger>
           <div><b>2019 →</b><span><ToolText text="Working with data, in Power BI and SQL" mono /></span></div>
           <div><b>2023 →</b><span>Designing as a UX designer</span></div>
@@ -312,22 +294,15 @@ const services = [
   .cs-path{display:grid;gap:7px;width:62%!important;margin:auto}
   .cs-path span{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface)}
   .cs-path i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--accent)}
-  /* ---------- Hero: the cycle and the third call to action ---------- */
-  .cycle{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-  .cyc{position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-family:var(--mono);font-size:11px;white-space:nowrap;line-height:1;color:#fff;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
-  .cyc + .cyc{margin-left:10px}
-  .cyc + .cyc::before{content:"";position:absolute;left:-11px;top:50%;width:8px;height:1px;background:rgba(255,255,255,.5)}
-  .cyc.design{background:#fff;color:#0000FF;border-color:#fff;font-weight:600}
-  .cyc-back{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;border-radius:50%;border:1px dashed rgba(255,255,255,.55);color:#fff}
+  /* ---------- Hero: highlighted steps and the third call to action ---------- */
+  /* the steps of the work, picked out inside the hero's description */
+  .hero .lede mark{background:none;color:#fff;font-weight:600;padding:0 2px;margin:0 -2px;border-radius:3px;
+    background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22));background-size:100% 38%;background-position:0 88%;background-repeat:no-repeat}
   .cta-link{display:inline-flex;align-items:center;gap:6px;padding:0 6px;font-weight:500;font-size:15px;color:#fff;text-decoration:none;text-underline-offset:5px}
   .cta-link:hover{text-decoration:underline}
   .cta-link .ar{transition:translate .2s}
   .cta-link:hover .ar{translate:3px 0}
   @media (max-width:520px){
-    .cyc{font-size:10.5px;padding:5px 9px 5px 7px}
-    .cyc + .cyc{margin-left:10px}
-    .cyc + .cyc::before{left:-11px;width:7px}
     .cta-link{width:100%;justify-content:center;min-height:44px}
   }
 

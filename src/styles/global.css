@@ -747,7 +747,7 @@ main:focus{outline:none}
 .intro-name>span:not(.status){color:var(--muted);font-size:14.5px}
 .intro-name .status{display:inline-flex;align-items:center;gap:8px;margin-top:4px;color:var(--muted);font-size:11.5px}
 .intro-name .status i,.hero-photo .status i{width:8px;height:8px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 4px rgba(22,163,74,.18)}
-.hero .lede{margin-top:24px;color:var(--muted);font-size:17px;line-height:1.55;max-width:48ch}
+.hero .lede{margin-top:24px;color:var(--muted);font-size:17px;line-height:1.6;max-width:56ch}
 .hero .lede b{color:var(--ink);font-weight:500}
 .hero .facts{margin-top:22px}
 .hero .facts b{font-size:22px;letter-spacing:-.02em}
