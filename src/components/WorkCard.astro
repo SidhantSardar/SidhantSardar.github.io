@@ -6,7 +6,7 @@ import ToolText from './ToolText.astro';
 import type { WorkItem } from '../data/work';
 
 interface Props extends WorkItem { heading?: 'h2' | 'h3' }
-const { href, label, title, line, tags, art, links, heading = 'h3' } = Astro.props;
+const { href, label, title, line, biz, tags, art, links, heading = 'h3' } = Astro.props;
 const H = heading;
 ---
 <article class="case work-card">
@@ -15,6 +15,7 @@ const H = heading;
     <span class="n"><span><ToolText text={label} /></span></span>
     <H><a class="card-main" href={href}>{title}</a></H>
     <p>{line}</p>
+    {biz && <p class="biz">{biz}</p>}
     <div class="chips">{tags.map((t) => <span class="chip"><ToolText text={t} size={12} /></span>)}</div>
     <div class="work-links">
       {links.map((l) => (

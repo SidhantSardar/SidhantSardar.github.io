@@ -22,8 +22,8 @@ interface Props {
 }
 
 const {
-  title = 'Sidhant Sardar · Designer who designs websites, user experiences, products and design systems',
-  description = 'UX designer for B2B consultancies and AI companies. Websites and web applications designed in Figma, built in Webflow or code, with a dashboard that shows which pages bring in clients.',
+  title = 'Sidhant Sardar · Designer who brings data to design',
+  description = 'Product and UX designer for B2B and AI companies. I bring GA4, SQL and Power BI to design decisions, then design, build and measure the result.',
   active = 'home',
   image = '/sidhant-full.jpg',
   imageAlt = 'Sidhant Sardar at his desk',
@@ -120,11 +120,11 @@ const pages: { id: NonNullable<Props['active']>; label: string; href: string; hi
     <footer class="site-footer" id="contact">
       <div class="in">
         <div class="foot-top">
-          <h2 data-split>Marketing website not converting? <span class="fix">Let's fix it.</span></h2>
+          <h2 data-split>Hiring a designer who brings the data? <span class="fix">Let's talk.</span></h2>
         </div>
         <div class="foot-main">
           <div class="foot-cta">
-            <p data-reveal>Send a few lines: what you're building, a link to your current site, and when you need it live.</p>
+            <p data-reveal>Send a few lines about the role or the project: the product, the team, and what you need from a designer.</p>
             <div class="foot-actions" data-reveal>
               <a class="btn primary" href={`mailto:${EMAIL}`} data-track="contact_click" data-track-method="email" data-track-location="contact">Email me <span class="ar">→</span></a>
               {PHONE && <a class="btn" href={`tel:${PHONE_TEL}`} data-track="contact_click" data-track-method="phone" data-track-location="contact">Call {PHONE}</a>}

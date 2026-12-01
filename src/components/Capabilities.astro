@@ -3,7 +3,7 @@ import { skills, GROUPS } from '../data/skills';
 import Icon from './Icon.astro';
 import ToolText from './ToolText.astro';
 // one icon per group (data/icons.ts)
-const groupIcon: Record<string, string> = { Design: 'pen-tool', Webflow: 'webflow', Code: 'code-xml', Systems: 'component', Growth: 'trending-up' };
+const groupIcon: Record<string, string> = { Design: 'pen-tool', Data: 'chart-line', Webflow: 'webflow', Code: 'code-xml', Systems: 'component', Growth: 'trending-up' };
 const shown = skills.filter((s) => s.status === 'shown').length;
 ---
 <section id="capabilities">

@@ -134,7 +134,7 @@ export function contactList({ EMAIL, PHONE, LINKEDIN, YOUTUBE }) {
 // The PDF and Word files do not read anything below this line.
 
 /** One sentence under the page title (from the profile above). */
-export const lead = '3.5+ years remote. I design an AI-powered B2B SaaS platform end to end for enterprises and Tier-1 banks, and build and measure its marketing websites.';
+export const lead = 'Designer who brings data to the table: Power BI and SQL from 2019 to 2023, and UX design for an AI-powered B2B SaaS platform since 2023.';
 
 /** Tools and the icon each one gets: its official logo from data/icons.ts (SQL and custom code have none, so a plain icon). */
 export const toolset = {

@@ -10,7 +10,6 @@ import Capabilities from '../components/Capabilities.astro';
 import ToolText from '../components/ToolText.astro';
 import Icon from '../components/Icon.astro';
 import RoleTitle from '../components/RoleTitle.astro';
-import { toolkit } from '../data/resume.mjs';
 import { Image } from 'astro:assets';
 import { asset } from '../data/images';
 import gaShot from '../assets/ga-prabuddha.png';
@@ -43,19 +42,24 @@ const schema = [
   },
 ];
 
-// "Why not just AI?": what AI does well, and what Sidhant brings that it can't (from his own work).
-const aiDoes = [
-  'Writes pages and code in minutes',
-  'Knows every tool and framework',
-  'Makes a layout that looks fine',
-  'Gives you ten options to choose from',
+// The hero's cycle: what happens before and after the design.
+const cycle = [
+  { k: 'Explore data', icon: 'database' },
+  { k: 'Research', icon: 'users-round' },
+  { k: 'Analyse', icon: 'chart-column' },
+  { k: 'Design', icon: 'pen-tool', design: true },
+  { k: 'Measure', icon: 'chart-line' },
+  { k: 'Improve', icon: 'trending-up' },
 ];
-const iBring = [
-  { icon: 'users-round', k: 'I know your buyer', line: 'I design for compliance and risk teams at Tier-1 banks. I know what a careful buyer needs to see before they trust you.' },
-  { icon: 'message-square-text', k: 'I decide, then get it agreed', line: 'Flows checked with your team and prototypes shown before anything is built, so what ships is what you signed off.' },
-  { icon: 'chart-line', k: 'I measure what brings enquiries', line: 'Key events in Google Analytics and a monthly dashboard: which pages bring clients, and what to fix next.' },
-  { icon: 'blocks', k: 'I build what your team can run', line: 'One design system and a CMS your marketing team publishes with, long after launch.' },
-  { icon: 'search-check', k: 'I test every path', line: 'I walk every flow end to end and fix what breaks before your clients find it.' },
+
+// "How I work": six behaviours. Only real facts; no examples or samples yet.
+const howIWork = [
+  { icon: 'target', k: 'I start from the business number', line: 'Before I open Figma, I ask which number the design should move: sign-ups, enquiries, or retention (customers who keep using the product).' },
+  { icon: 'chart-line', k: 'I bring the data', line: 'From 2019 to 2023 I built Power BI dashboards and wrote SQL as a Power BI developer. At Aligne I set up GA4 key events on both websites to see which pages bring enquiries.' },
+  { icon: 'search-check', k: 'I pick the problem worth solving', line: 'Not every request needs a new screen. I look at the data and the people first, then choose the problem that moves the number.' },
+  { icon: 'users-round', k: 'I get a decision agreed', line: 'On the Altrum AI web app I walked the team lead, product and developers through every user flow and got it agreed before I designed a single screen.' },
+  { icon: 'list-checks', k: 'I stay after the screens', line: 'I followed the Altrum build with the developers, flagged gaps early, then tested the live app end to end and turned what I found into fixes for the next release.' },
+  { icon: 'layers', k: 'Deep in design, fluent in data and business', line: 'Design is my craft. I have working knowledge of data (GA4, SQL, Power BI), of product, and of AI governance as a business domain.' },
 ];
 
 // Proof: Prabuddha Pathak, Google Analytics 4, 1 Oct to 25 Nov 2026 (the site's data starts at the end of October).
@@ -115,21 +119,30 @@ const services = [
       <div class="intro">
         <p class="eyebrow hero-eyebrow" data-reveal>Design is a data-driven decision</p>
         <h1 data-split><RoleTitle /></h1>
-        <p class="lede" data-reveal>For B2B consultancies and AI companies. I design in Figma, build with a CMS your team can run, and show you which pages bring in clients.</p>
+        <p class="lede" data-reveal>I design products for B2B and AI companies, and I bring the data to the table: GA4, SQL and Power BI. I work out which number a design should move, then I design for it and measure it.</p>
+        {/* the cycle: data before design, data after it, and back to the start */}
+        <ol class="cycle" aria-label="How a design decision is made" data-reveal>
+          {cycle.map((c, i) => (
+            <li class:list={['cyc', { design: c.design }]}>
+              <Icon name={c.icon} size={14} /><span>{c.k}</span>
+            </li>
+          ))}
+          <li class="cyc-back" aria-label="and back to the start"><Icon name="repeat-2" size={15} /></li>
+        </ol>
         <div class="facts" data-stagger>
-          <div><b>2023 →</b><span>Working as a UX designer</span></div>
-          {/* the number of tools in the resume toolkit, so the two always agree */}
-          <div><b><span data-count={toolkit.length}>{toolkit.length}</span> <small>tools</small></b><span><ToolText text="From Figma to Power BI" mono /></span></div>
-          <div><b class="accent">Code</b><span><ToolText text="Astro sites on Cloudflare" mono /></span></div>
+          <div><b>2019 →</b><span><ToolText text="Working with data, in Power BI and SQL" mono /></span></div>
+          <div><b>2023 →</b><span>Designing as a UX designer</span></div>
+          <div><b class="accent">Data</b><span><ToolText text="GA4 · SQL · Power BI" mono /></span></div>
         </div>
         <div class="cta" data-reveal>
-          <a class="btn primary magnetic" href="#contact" data-track="cta_click" data-track-cta="start_project" data-track-location="hero">Start a project <span class="ar">↓</span></a>
-          <a class="btn magnetic" href="#work" data-track="cta_click" data-track-cta="see_work" data-track-location="hero">See my work <span class="ar">↓</span></a>
+          <a class="btn primary magnetic" href="#work" data-track="cta_click" data-track-cta="see_work" data-track-location="hero">See my work <span class="ar">↓</span></a>
+          <a class="btn magnetic" href="/resume/" data-track="cta_click" data-track-cta="resume" data-track-location="hero">Resume <span class="ar">→</span></a>
+          <a class="cta-link" href="#contact" data-track="cta_click" data-track-cta="start_project" data-track-location="hero">Start a project <span class="ar">→</span></a>
         </div>
       </div>
       <figure class="hero-photo" data-reveal>
         <div class="hero-portrait" data-portrait>
-          <Image class="portrait-img" src={asset('/sidhant-bike-2.jpg')} alt="Sidhant Sardar on his motorbike by a lake" widths={[440, 660, 800]} sizes="(max-width: 900px) 260px, 440px" loading="eager" fetchpriority="high" />
+          <Image class="portrait-img" src={asset('/sidhant-bike-2.jpg')} alt="Sidhant Sardar on his motorbike by a lake" widths={[480, 800, 1125]} sizes="(max-width: 900px) 100vw, 50vw" loading="eager" fetchpriority="high" />
           <span class="photo-tag mono"><i aria-hidden="true"></i>Open to projects</span>
         </div>
       </figure>
@@ -138,39 +151,22 @@ const services = [
 
   <Gap size={120} />
 
-  <!-- WHY NOT JUST AI: what AI does well, what I bring that it can't -->
-  <section id="why">
+  <!-- HOW I WORK: what I do as a designer, from the business number to the fix after launch -->
+  <section id="how">
     <div class="in">
       <div class="section-head">
-        <h2 data-split>AI can make the page. I make it win clients.</h2>
-        <p data-reveal>Anyone can build a website with a prompt now. Whether it brings in clients depends on the judgement around it, and that is the part I do.</p>
+        <h2 data-split>I bring the data, then I design.</h2>
+        <p data-reveal>Deep in design, with working knowledge of data, product and business. This is how I work on every project.</p>
       </div>
-      <div class="why-grid" data-stagger>
-        <div class="why-ai glass">
-          <p class="why-k mono"><Icon name="sparkles" size={15} />What AI does well</p>
-          <ul>{aiDoes.map((t) => <li><Icon name="circle-check" size={17} /><span>{t}</span></li>)}</ul>
-          <p class="why-note">Useful. I use it every day, with Claude Code and Figma Make. But it doesn't know your buyer, and it doesn't answer for the result.</p>
-        </div>
-        <div class="why-me sub-hero">
-          <p class="why-k mono"><Icon name="user-round" size={15} />What I bring</p>
-          <ul>
-            {iBring.map((b) => (
-              <li>
-                <span class="why-i"><Icon name={b.icon} size={18} /></span>
-                <div><b>{b.k}</b><span>{b.line}</span></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div class="why-offer glass" data-reveal>
-        <div>
-          <p class="why-k mono"><Icon name="target" size={15} />Start here</p>
-          <h3>A conversion check of your website</h3>
-          <p>I go through your site, your analytics and your buyer's path, then send you what stops enquiries and what to fix first.</p>
-        </div>
-        <a class="btn primary magnetic" href="#contact" data-track="cta_click" data-track-cta="conversion_check" data-track-location="why">Ask for a conversion check <span class="ar">→</span></a>
-      </div>
+      <ol class="how-grid" data-stagger>
+        {howIWork.map((h, i) => (
+          <li class="how glass">
+            <span class="how-top"><span class="ico-tile"><Icon name={h.icon} size={18} /></span><span class="how-n mono">{String(i + 1).padStart(2, '0')}</span></span>
+            <h3>{h.k}</h3>
+            <p>{h.line}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -315,31 +311,40 @@ const services = [
   .cs-path{display:grid;gap:7px;width:62%!important;margin:auto}
   .cs-path span{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface)}
   .cs-path i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--accent)}
-  /* ---------- AI can make the page ---------- */
-  #why .section-head h2{max-width:18ch}
-  .why-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:stretch}
-  .why-k{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
-  .why-k :global(.ico){color:var(--accent)}
-  .why-ai{padding:clamp(20px,2.6vw,30px);display:grid;align-content:start;gap:4px}
-  .why-ai ul,.why-me ul,.proof-read ol{list-style:none;margin:0;padding:0}
-  .why-ai li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:16px}
-  .why-ai li :global(.ico){color:var(--dim)}
-  .why-note{margin-top:18px;color:var(--dim);font-size:14.5px;line-height:1.55}
-  .why-me{margin:0;padding:clamp(20px,2.6vw,30px);border-radius:16px;box-shadow:0 30px 60px -36px rgba(0,0,60,.8)}
-  .why-me .why-k{color:var(--hm)}
-  .why-me ul{display:grid;gap:16px}
-  .why-me li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-  .why-i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#fff;flex:none}
-  .why-me .why-i :global(.ico){color:#0000FF}
-  .why-me li > div b{display:block;font-size:17px;letter-spacing:-.01em}
-  .why-me li > div span{display:block;color:var(--hm);font-size:14.5px;line-height:1.5;margin-top:2px}
-  .why-offer{margin-top:16px;padding:clamp(20px,2.6vw,28px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}
-  .why-offer > div{display:grid;gap:6px;max-width:62ch}
-  .why-offer .why-k{margin-bottom:4px}
-  .why-offer h3{font-size:clamp(20px,2.2vw,26px);letter-spacing:-.025em}
-  .why-offer p:last-child{color:var(--muted);font-size:15.5px}
+  /* ---------- Hero: the cycle and the third call to action ---------- */
+  .cycle{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .cyc{position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-family:var(--mono);font-size:11px;white-space:nowrap;line-height:1;color:#fff;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+  .cyc + .cyc{margin-left:10px}
+  .cyc + .cyc::before{content:"";position:absolute;left:-11px;top:50%;width:8px;height:1px;background:rgba(255,255,255,.5)}
+  .cyc.design{background:#fff;color:#0000FF;border-color:#fff;font-weight:600}
+  .cyc-back{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;border-radius:50%;border:1px dashed rgba(255,255,255,.55);color:#fff}
+  .cta-link{display:inline-flex;align-items:center;gap:6px;padding:0 6px;font-weight:500;font-size:15px;color:#fff;text-decoration:none;text-underline-offset:5px}
+  .cta-link:hover{text-decoration:underline}
+  .cta-link .ar{transition:translate .2s}
+  .cta-link:hover .ar{translate:3px 0}
+  @media (max-width:520px){
+    .cyc{font-size:10.5px;padding:5px 9px 5px 7px}
+    .cyc + .cyc{margin-left:10px}
+    .cyc + .cyc::before{left:-11px;width:7px}
+    .cta-link{width:100%;justify-content:center;min-height:44px}
+  }
+
+  /* ---------- How I work ---------- */
+  #how .section-head h2{max-width:18ch}
+  .how-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+  .how-grid > li{margin:0}
+  .how{padding:clamp(18px,2.2vw,26px);display:grid;gap:10px;align-content:start}
+  .how-top{display:flex;align-items:center;justify-content:space-between}
+  .how-n{color:var(--dim);font-size:12px}
+  .how h3{font-size:19px;line-height:1.2;letter-spacing:-.02em;margin-top:4px}
+  .how p{color:var(--muted);font-size:15px;line-height:1.55}
+  @media (max-width:1000px){.how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.how-grid{grid-template-columns:1fr}}
 
   /* ---------- Proof: a real dashboard ---------- */
+  .why-k{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .why-k :global(.ico){color:var(--accent)}
   .proof-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:start}
   .dash{margin:0;padding:clamp(18px,2.4vw,28px);display:grid;gap:22px}
   .dash-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted)}
@@ -372,7 +377,7 @@ const services = [
   .proof-shot .mono{font-size:12px}
 
   @media (max-width:900px){
-    .why-grid,.proof-grid{grid-template-columns:1fr}
+    .proof-grid{grid-template-columns:1fr}
   }
   @media (max-width:480px){
     .dash-bars li{grid-template-columns:92px minmax(0,1fr) 28px}

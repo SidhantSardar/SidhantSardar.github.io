@@ -10,6 +10,8 @@ export interface WorkItem {
   label: string;
   title: string;
   line: string;
+  /** The business side, in one line: the problem, what mattered, what was decided. Facts only. */
+  biz?: string;
   tags: string[];
   /** Which drawn cover to show (components/WorkArt.astro). Covers are graphics, not screenshots. */
   art: 'product' | 'merge' | 'cms' | 'site';
@@ -25,6 +27,7 @@ export const work: WorkItem[] = [
     line: 'Designing an AI governance product, end to end: domain, colours, layouts, user flows, every screen, Figma Make prototypes, build follow-up and testing.',
     tags: ['Product design', 'Figma', 'Figma Make', 'UX'],
     art: 'product',
+    biz: 'Problem: AI governance is complex work for compliance, risk and technical teams. Decision: one design system, and every flow agreed with the team before a screen was designed.',
     links: [
       { text: 'See the process', href: '/work/altrum-product-design/' },
       { text: 'UX case studies', href: '/portfolio/' },
@@ -38,6 +41,7 @@ export const work: WorkItem[] = [
     line: 'Altrum AI and Aligne AI began as two separate websites I designed and built in Webflow. When Altrum became part of Aligne, I merged them into one site, built completely in code with Claude Code.',
     tags: ['Webflow', 'Claude Code', 'Astro', 'CMS'],
     art: 'merge',
+    biz: 'Problem: two websites for one company, and a sales team waiting on a developer to publish. Measured: enquiries, as GA4 key events. Decision: one site in code, with a CMS the sales team runs.',
     links: [
       { text: 'How I built it', href: '/work/aligne-ai/' },
       { text: 'Visit site', href: 'https://www.aligne.ai/', external: true },
@@ -51,6 +55,7 @@ export const work: WorkItem[] = [
     line: 'A complete Webflow website I designed and built for a sustainability consultancy in 17 countries: service pages, a Sustainability Toolbox and CMS collections.',
     tags: ['Webflow', 'CMS', 'Figma'],
     art: 'cms',
+    biz: 'Problem: a consultancy working in 17 countries had to show its expertise clearly. Decision: a Sustainability Toolbox and case studies the team publishes in the CMS.',
     links: [
       { text: 'How I built it', href: '/work/world-of-gears/' },
       { text: 'Visit site', href: 'https://www.worldofgears.com/', external: true },

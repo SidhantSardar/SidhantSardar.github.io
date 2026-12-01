@@ -1,7 +1,7 @@
 // Every skill links to the page that proves it. No proof yet → status 'in-progress'
 // (shown muted, no link). Change a skill to 'shown' only when its proof page is live.
 
-export type SkillGroup = 'Design' | 'Webflow' | 'Code' | 'Systems' | 'Growth';
+export type SkillGroup = 'Design' | 'Data' | 'Webflow' | 'Code' | 'Systems' | 'Growth';
 export interface Skill {
   id: string;
   label: string;
@@ -10,7 +10,7 @@ export interface Skill {
   status: 'shown' | 'in-progress';
 }
 
-export const GROUPS: SkillGroup[] = ['Design', 'Webflow', 'Code', 'Systems', 'Growth'];
+export const GROUPS: SkillGroup[] = ['Design', 'Data', 'Webflow', 'Code', 'Systems', 'Growth'];
 
 export const skills: Skill[] = [
   // Design
@@ -38,9 +38,15 @@ export const skills: Skill[] = [
   { id: 'handoff', label: 'Handoff + documentation', group: 'Systems', status: 'shown', proof: [{ title: 'Design system case study', href: '/portfolio/06-design-system/' }] },
   { id: 'tokens', label: 'Tokens Studio', group: 'Systems', status: 'in-progress', proof: [] },
 
+  // Data
+  { id: 'ga4', label: 'GA4', group: 'Data', status: 'shown', proof: [{ title: 'Real report, prabuddhapathak.com', href: '/#proof' }] },
+  { id: 'dashboards', label: 'Dashboards', group: 'Data', status: 'shown', proof: [{ title: 'Altrum AI web app', href: '/work/altrum-product-design/' }] },
+  { id: 'sql', label: 'SQL', group: 'Data', status: 'in-progress', proof: [] },
+  { id: 'powerbi', label: 'Power BI', group: 'Data', status: 'in-progress', proof: [] },
+  { id: 'research', label: 'Research + analysis', group: 'Data', status: 'in-progress', proof: [] },
+
   // Growth
   { id: 'seo', label: 'Technical SEO', group: 'Growth', status: 'in-progress', proof: [] },
   { id: 'performance', label: 'Performance', group: 'Growth', status: 'in-progress', proof: [] },
   { id: 'accessibility', label: 'Accessibility', group: 'Growth', status: 'in-progress', proof: [] },
-  { id: 'analytics', label: 'GA4 + GTM', group: 'Growth', status: 'in-progress', proof: [] },
 ];
