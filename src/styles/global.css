@@ -1200,3 +1200,14 @@ main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-61px;he
 :root[data-theme] .case .mini.media:has(.wh),:root[data-theme] .glow-card:has(.wh){background:linear-gradient(160deg,#E9EBF2,#D9DDE8)}
 :root[data-theme="dark"] .case .mini.media:has(.wh),:root[data-theme="dark"] .glow-card:has(.wh){background:linear-gradient(160deg,#20222B,#15161C)}
 .case .mini.media .wh{padding:0}
+
+/* "Open to projects": a small glass tag inside the hero photo's lower-left corner (the name is already the logo) */
+.hero-portrait .photo-tag{position:absolute;left:14px;bottom:14px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;
+  background:rgba(10,12,24,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;line-height:1;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero-portrait .photo-tag i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.3);flex:none}
+@media (max-width:900px){
+  .hero-photo{grid-template-columns:auto}
+  .hero-portrait{width:160px}
+  .hero-portrait .photo-tag{left:6px;bottom:6px;padding:4px 8px 4px 6px;gap:5px;font-size:9px;letter-spacing:0}
+  .hero-portrait .photo-tag i{width:6px;height:6px}
+}
