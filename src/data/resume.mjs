@@ -2,10 +2,10 @@
 // (scripts/resume-files.mjs) all read from here. Edit text here, then run `npm run resume:files`.
 
 export const tagline = 'UI/UX Designer · Webflow Developer · Claude Code · GA4';
-// The headline: what I am, then what I also build. The web pages show the last part one word at a time
+// The headline: what I am, then what I design. The web pages show the last part one word at a time
 // (components/RoleTitle.astro); the PDF and Word files print the whole sentence.
-export const builds = { lead: 'who also builds', words: ['websites', 'web applications', 'design systems'] };
-export const headline = ['UX designer', `${builds.lead} ${builds.words.slice(0, -1).join(', ')} and ${builds.words.at(-1)}.`];
+export const builds = { lead: 'who designs', words: ['websites', 'user experiences', 'products', 'design systems'] };
+export const headline = ['Designer', `${builds.lead} ${builds.words.slice(0, -1).join(', ')} and ${builds.words.at(-1)}.`];
 export const profile = 'User experience (UI/UX) designer with 3.5+ years of remote experience designing an AI-powered B2B SaaS platform end to end for enterprises and Tier-1 banks, making complex workflows simple and intuitive. I own the full process (user flows, wireframes, prototypes, dashboards and high-fidelity Figma UI on a shared design system) and work closely with product and development teams. I also design and build the marketing websites in Webflow and Claude Code, measured with Google Analytics.';
 export const education = { title: 'Graduation', org: 'Nagpur University', year: '2015' };
 
