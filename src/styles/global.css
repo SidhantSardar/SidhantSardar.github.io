@@ -1222,7 +1222,7 @@ main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-61px;he
 .hero .intro{position:relative;z-index:1}
 :root[data-theme] .hero .hero-photo{position:absolute;z-index:0;top:0;right:0;bottom:1px;width:35%;margin:0;display:block;order:0}
 :root[data-theme] .hero .hero-portrait{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;box-shadow:none}
-:root[data-theme] .hero .hero-portrait .portrait-img{border-radius:0;object-fit:cover;object-position:50% 60%;filter:none}
+:root[data-theme] .hero .hero-portrait .portrait-img{border-radius:0;object-fit:cover;object-position:50% 52%;filter:none}
 /* the recess: shadow falling in from every edge, deepest on the left where it meets the copy */
 :root[data-theme] .hero .hero-portrait::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border:0;
   box-shadow:inset 28px 0 36px -18px rgba(0,0,40,.7),inset 0 18px 30px -18px rgba(0,0,40,.55),inset 0 -18px 30px -18px rgba(0,0,40,.55),inset -10px 0 24px -14px rgba(0,0,40,.4)}
@@ -1230,7 +1230,7 @@ main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-61px;he
 @media (max-width:900px){
   /* phones and tablets: the photo is a band across the top, with the same sharp edge and inner shadow */
   :root[data-theme] .hero .hero-photo{left:0;width:100%;bottom:auto;height:min(380px,52vh)}
-  :root[data-theme] .hero .hero-portrait .portrait-img{object-position:50% 62%}
+  :root[data-theme] .hero .hero-portrait .portrait-img{object-position:50% 46%}
   :root[data-theme] .hero .hero-portrait .photo-tag{right:auto;left:16px;bottom:16px}
   .hero .intro{padding-top:calc(min(380px,52vh) + 8px)}
 }
