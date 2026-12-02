@@ -1214,5 +1214,5 @@ main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-61px;he
   .hero-portrait .photo-tag i{width:6px;height:6px}
 }
 
-/* the desk photo is wide: the card frames Sidhant, right of centre */
-.hero .hero-portrait .portrait-img{object-position:57% 40%}
+/* the hero photo is 3:4, the same shape as the card, so it shows whole */
+.hero .hero-portrait .portrait-img{object-position:50% 50%}
