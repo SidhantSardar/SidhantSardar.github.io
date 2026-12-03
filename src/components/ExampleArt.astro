@@ -4,7 +4,7 @@
 //   a "before" state for the first third of the loop, a short change, then the "after" state.
 // Drawn on white paper with real words, whatever the site theme, like the design drawings on the same page.
 // With motion turned off (prefers-reduced-motion) nothing moves and every drawing rests on its "after" state.
-interface Props { kind: 'photos' | 'delay' | 'button' | 'messages' | 'share' | 'race' | 'field' | 'streak' | 'abtest' }
+interface Props { kind: 'photos' | 'delay' | 'button' | 'messages' | 'share' | 'race' | 'field' | 'five' | 'streak' | 'abtest' }
 const { kind } = Astro.props;
 const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const people = [
@@ -149,6 +149,28 @@ const people = [
       </g>
       <text class="ea-tn ea-ta ea-after" x="256" y="86" text-anchor="middle">+$12M</text>
       <text class="ea-t2 ea-after" x="256" y="104" text-anchor="middle">profit a year</text>
+    </>
+  )}
+
+  {kind === 'five' && (
+    <>
+      <text class="ea-t2" x="20" y="30">Five people try the real tasks</text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <>
+          <g>
+            <circle class="ea-soft" cx={44 + i * 58} cy="62" r="11" />
+            <path class="ea-soft" d={`M${24 + i * 58},102 a20,20 0 0 1 40,0 Z`} />
+          </g>
+          <g class="ea-pop" style={`--i:${i * 2}`}>
+            <circle class="ea-acc" cx={44 + i * 58} cy="62" r="11" />
+            <path class="ea-acc" d={`M${24 + i * 58},102 a20,20 0 0 1 40,0 Z`} />
+          </g>
+        </>
+      ))}
+      <text class="ea-t2" x="20" y="134">Usability problems found</text>
+      <text class="ea-t1 ea-ta" x="300" y="134" text-anchor="end">85%</text>
+      <rect class="ea-soft" x="20" y="144" width="280" height="16" rx="8" />
+      <rect class="ea-acc ea-grow-x" style="--fs:0" x="20" y="144" width="238" height="16" rx="8" />
     </>
   )}
 

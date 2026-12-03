@@ -1,7 +1,7 @@
 ---
 // The story map of the sample case study, shaped like a bow tie. It reads left to right, as one loop:
 //
-//   Research  →  decisions before the build  →  [ Product · Website ]  →  launch
+//   Research  →  decisions before the build  →  [ Product · Website ]  →  usability test  →  launch
 //   →  analytics (product, website)  →  decisions after launch  →  next release  →  back into the product
 //
 // Left: research sits on top of a line that feeds every decision; each decision runs into the knot.
@@ -29,7 +29,8 @@ const kcx = knot.x + knot.w / 2, kr = knot.x + knot.w, kb = knot.y + knot.h;
 const RES = { y: 66 };                             // research, on top of the left line
 const NODE_HW = 76;                                // half the width of an analytics box, in drawing units
 const PA = { x: 572, y: 268 }, WA = { x: 572, y: 524 };
-const RAIL = 602;                                  // the line along the bottom that leads back into the product
+const RAIL = 602;
+const TEST = { x: kcx, y: 172 };                   // the usability test, on the launch line above the product                                  // the line along the bottom that leads back into the product
 
 const before = decisions.filter((d) => d.when === 'before');
 const after = decisions.filter((d) => d.when === 'after');
@@ -73,6 +74,7 @@ const dot = (l: (typeof lines)[number]) => ({
 });
 const boxes = [
   { id: 'research', name: 'Research', icon: 'search-check', cls: 'bt-sr', style: `left:${pc(LX - 14, VW)};top:${pc(RES.y, VH)}` },
+  { id: 'test', name: 'Usability test', icon: 'users-round', cls: 'bt-sa', style: `left:${pc(TEST.x, VW)};top:${pc(TEST.y, VH)};width:${pc(NODE_HW * 2, VW)}` },
   { id: 'pa', name: 'Product analytics', icon: 'chart-line', cls: 'bt-sa', style: `left:${pc(PA.x, VW)};top:${pc(PA.y, VH)};width:${pc(NODE_HW * 2, VW)}` },
   { id: 'wa', name: 'Website analytics', icon: 'chart-column', cls: 'bt-sa', style: `left:${pc(WA.x, VW)};top:${pc(WA.y, VH)};width:${pc(NODE_HW * 2, VW)}` },
 ];
@@ -121,6 +123,9 @@ const box = (id: string) => boxes.find((b) => b.id === id)!;
         ? <a class:list={n.cls} href={`#d-${l.d.n}`} data-n={l.d.n} data-stage={l.d.stage} style={n.style} aria-label={n.label}><span class="bt-dot" aria-hidden="true">{n.num}</span><span class="bt-lbl" aria-hidden="true">{l.d.short}</span></a>
         : <span class:list={n.cls} style={n.style}><span class="bt-dot">{n.num}</span></span>;
     })}
+    {[box('test')].map((b) => interactive
+      ? <a class:list={['bt-stage', b.cls]} href={`#s-${b.id}`} data-stage={b.id} style={b.style}><Icon name={b.icon} size={14} /><span>{b.name}</span></a>
+      : <span class:list={['bt-stage', b.cls]} style={b.style}><Icon name={b.icon} size={12} /><span>{b.name}</span></span>)}
     {interactive && <span class="bt-sep" aria-hidden="true">Launch</span>}
     {(['pa', 'wa'] as const).map((id) => {
       const b = box(id);
@@ -172,7 +177,7 @@ const box = (id: string) => boxes.find((b) => b.id === id)!;
   .bt.has-run .bt-run{opacity:1;animation:btRun var(--run,2.6s) cubic-bezier(.45,0,.35,1) infinite}
   @keyframes btRun{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
   /* a step with its own brief is picked: its line lights up */
-  .bt[data-on="research"] .bt-rail-research,.bt[data-on="pa"] .bt-rail-pa,.bt[data-on="wa"] .bt-rail-wa{stroke:var(--accent)}
+  .bt[data-on="research"] .bt-rail-research,.bt[data-on="pa"] .bt-rail-pa,.bt[data-on="wa"] .bt-rail-wa,.bt[data-on="test"] .bt-launch{stroke:var(--accent)}
 
   /* the lines draw themselves the first time the map is seen */
   .bt.will-draw .bt-line{stroke-dasharray:1;stroke-dashoffset:1}

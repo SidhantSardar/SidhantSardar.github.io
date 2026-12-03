@@ -31,6 +31,18 @@ const method = [
   { icon: 'trending-up', k: 'Money', q: 'What does the business get?', line: 'Churn, retention, recurring revenue or cost.' },
 ];
 
+// Where human-computer interaction research enters the story: four points, each with its methods.
+const hci = [
+  { when: 'Before design', where: 'Step 1 · Research', k: 'Understand people', stop: 's-research',
+    methods: ['Interviews and field visits', 'Task analysis', 'A review against the ten usability heuristics'], gives: 'The problems, and who has them.' },
+  { when: 'While designing', where: 'Decisions 1 to 10', k: 'Judge the options', stop: 'd-1',
+    methods: ['A named principle behind each choice', 'A walkthrough of every option', 'A keystroke-level time estimate'], gives: 'A reason to choose one option over the others.' },
+  { when: 'Before launch', where: 'Step 8 · Usability test', k: 'Test with people', stop: 's-test',
+    methods: ['Five people, real tasks', 'Task success, time on task, errors', 'The System Usability Scale'], gives: 'Proof that the design works, before it ships.' },
+  { when: 'After launch', where: 'Steps 9 and 10 · Analytics', k: 'Watch at scale', stop: 's-pa',
+    methods: ['Product events and funnels', 'A/B tests', 'Feedback inside the product'], gives: 'The business number, and the next decision.' },
+];
+
 // One feature, from requirement to release, with the role that owns each step.
 const trail = [
   { k: 'Requirements', who: 'Product owner', line: 'Rules, fields, emails and what is out of scope.', me: false },
@@ -79,7 +91,7 @@ const trail = [
     <section class="pws-story" id="story" data-pws-story data-order={stops.join(',')} aria-labelledby="story-h">
       <div class="section-head">
         <h2 id="story-h">The whole story, step by step</h2>
-        <p>Research comes first. Ten decisions follow before the build. After launch, analytics lead to six more, and each one goes back into the product.</p>
+        <p>Research comes first. Ten decisions follow, and a usability test checks them before launch. After launch, analytics lead to six more, and each one goes back into the product.</p>
       </div>
 
       <!-- the nine steps, in order, each with the business word it moves -->
@@ -160,7 +172,7 @@ const trail = [
                         <b class="br-k">What it leads to</b>
                         <p>{s.brief.out}</p>
                         <div class="br-dots">
-                          {(s.id === 'research' ? decisions.filter((d) => d.when === 'before') : of(s.id)).map((d) => (
+                          {(of(s.id).length ? of(s.id) : decisions.filter((d) => d.when === s.when)).map((d) => (
                             <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} data-stay aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>
                           ))}
                         </div>
@@ -243,6 +255,12 @@ const trail = [
                                   </li>
                                 ))}
                               </ul>
+                              <!-- the human-computer interaction side: the principle behind the choice, and how it was checked -->
+                              <div class="br-hci">
+                                <span class="mono">Human-computer interaction</span>
+                                <p><b>{d.principle}.</b> {d.principlePlain}</p>
+                                <p class="br-check"><Icon name="search-check" size={14} /><span><b>Checked with:</b> {d.check}</span></p>
+                              </div>
                             </div>
                           </li>
                           <li>
@@ -265,7 +283,6 @@ const trail = [
                         </ol>
 
                         <footer class="br-tags">
-                          <span class="chip br-principle">{d.principle}</span>
                           {d.skills.map((x) => <span class="chip">{x}</span>)}
                           {d.people.map((p) => <span class="chip br-who">With {p.toLowerCase()}</span>)}
                         </footer>
@@ -290,46 +307,81 @@ const trail = [
       <ol class="sx">
         {stages.map((s) => (
           <li class="sx-row glass" id={`w-${s.id}`}>
-            <!-- the real example: the drawing, the number, the story, the source -->
-            <figure class="sx-ex">
-              <ExampleArt kind={s.example.art} />
-              <figcaption>
-                <p class="sx-stat"><b>{s.example.stat}</b><span>{s.example.statLabel}</span></p>
-                <p class="sx-story"><b>{s.example.who}.</b> {s.example.text}</p>
-                <a class="br-src" href={s.example.url} target="_blank" rel="noopener">Source: {s.example.source} <span aria-hidden="true">↗</span></a>
-              </figcaption>
-            </figure>
-
-            <div class="sx-body">
-              <p class="sx-lesson">{s.example.lesson}</p>
-              <div class="sx-head">
-                <span class="mono">Step {two(s.n)} · {whenLabel(s.when)}</span>
+            <!-- 1. the step: its number, its name, and the business words it moves -->
+            <header class="sx-top">
+              <span class="sx-n" aria-hidden="true">{two(s.n)}</span>
+              <div class="sx-title">
+                <span class="mono">Step {s.n} of {stages.length} · {whenLabel(s.when)}</span>
                 <h3>{s.name}</h3>
               </div>
-              <div class="sx-part">
-                <b class="br-k">Business words</b>
-                <dl class="wd-words">
-                  {s.words.map((id) => <div><dt>{word[id].full}</dt><dd>{word[id].plain}</dd></div>)}
-                </dl>
+              <ul class="sx-chips" aria-label="Business words">
+                {s.words.map((id) => <li title={word[id].plain}>{word[id].name}</li>)}
+              </ul>
+            </header>
+
+            <div class="sx-cols">
+              <!-- 2. the real example: who, the drawing, the number, the story, the source -->
+              <figure class="sx-ex">
+                <div class="sx-who">
+                  <span class="sx-logo"><Icon name={s.example.logo ?? s.example.icon ?? 'globe'} size={s.example.logo ? 20 : 18} /></span>
+                  <b>{s.example.who}</b>
+                  <span class="mono">Real example</span>
+                </div>
+                <ExampleArt kind={s.example.art} />
+                <figcaption>
+                  <p class="sx-stat"><b>{s.example.stat}</b><span>{s.example.statLabel}</span></p>
+                  <p class="sx-story">{s.example.text}</p>
+                  <a class="br-src" href={s.example.url} target="_blank" rel="noopener">Source: {s.example.source} <span aria-hidden="true">↗</span></a>
+                </figcaption>
+              </figure>
+
+              <!-- 3. what the example shows, why the step matters, the words, and the decisions -->
+              <div class="sx-body">
+                <p class="sx-lesson">{s.example.lesson}</p>
+                <div class="sx-part">
+                  <b class="br-k">Why it matters at this step</b>
+                  <p>{s.why}</p>
+                </div>
+                <div class="sx-part">
+                  <b class="br-k">Business words</b>
+                  <dl class="wd-words">
+                    {s.words.map((id) => <div><dt>{word[id].full}</dt><dd>{word[id].plain}</dd></div>)}
+                  </dl>
+                </div>
+                <div class="sx-part">
+                  <b class="br-k">Decisions at this step</b>
+                  {of(s.id).length
+                    ? (
+                      <ul class="sx-dec">
+                        {of(s.id).map((d) => (
+                          <li><a href={`#d-${d.n}`} data-pick={d.n}><span class:list={['wd-dot', d.lane]} aria-hidden="true">{two(d.n)}</span><span>{d.title}</span></a></li>
+                        ))}
+                      </ul>
+                    )
+                    : <p class="wd-none">{s.feeds}</p>}
+                </div>
+                <button type="button" class="wd-show" data-stop={firstStop(s.id)}>Show this step on the map <span aria-hidden="true">↑</span></button>
               </div>
-              <div class="sx-part">
-                <b class="br-k">Why it matters at this step</b>
-                <p>{s.why}</p>
-              </div>
-              <div class="sx-part">
-                <b class="br-k">Decisions at this step</b>
-                {of(s.id).length
-                  ? (
-                    <ul class="sx-dec">
-                      {of(s.id).map((d) => (
-                        <li><a href={`#d-${d.n}`} data-pick={d.n}><span class:list={['wd-dot', d.lane]} aria-hidden="true">{two(d.n)}</span><span>{d.title}</span></a></li>
-                      ))}
-                    </ul>
-                  )
-                  : <p class="wd-none">Research feeds every decision before the build.</p>}
-              </div>
-              <button type="button" class="wd-show" data-stop={firstStop(s.id)}>Show this step on the map <span aria-hidden="true">↑</span></button>
             </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Human-computer interaction research: where it enters the story, and with which methods -->
+    <section class="pws-hci" id="hci" aria-labelledby="hci-h">
+      <div class="section-head">
+        <h2 id="hci-h">Where human-computer interaction research fits</h2>
+        <p>It is not one step. It enters the story at four points, and each point answers a different question.</p>
+      </div>
+      <ol class="pws-hci-row">
+        {hci.map((h, i) => (
+          <li class="glass">
+            <span class="mono">{two(i + 1)} · {h.when}</span>
+            <h3>{h.k}</h3>
+            <ul>{h.methods.map((m) => <li>{m}</li>)}</ul>
+            <p class="hci-gives"><b class="br-k">It gives</b>{h.gives}</p>
+            <button type="button" class="wd-show" data-stop={h.stop}>{h.where} <span aria-hidden="true">↑</span></button>
           </li>
         ))}
       </ol>
@@ -615,6 +667,12 @@ const trail = [
   .br-rest .sk{filter:grayscale(1);opacity:.78}
   .opt-state{display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
   .br-pick .opt-state{color:var(--accent)}
+  .br-hci{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);display:grid;gap:6px}
+  .br-hci .mono{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .br-hci p{font-size:14px!important;line-height:1.5;color:var(--muted)}
+  .br-hci p b{color:var(--ink);font-weight:600}
+  .br-check{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start}
+  .br-check .ico{margin-top:3px;color:var(--accent)}
   .br-tags{display:flex;flex-wrap:wrap;gap:6px}
   .br-tags .br-principle{color:var(--ink);border-color:var(--ink)}
   .br-tags .br-who{border-style:dashed}
@@ -675,21 +733,33 @@ const trail = [
   /* step by step: a real example first, then the step, its business words and its decisions */
   .pws-board{margin-bottom:clamp(72px,9vw,120px)}
   .sx{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.2vw,28px)}
-  .sx-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(22px,3.4vw,56px);align-items:start;padding:clamp(16px,2vw,26px);scroll-margin-top:96px}
-  .sx-ex{margin:0;display:grid;gap:16px;min-width:0}
+  .sx-row{display:grid;gap:clamp(18px,2.2vw,26px);padding:clamp(18px,2.2vw,30px);scroll-margin-top:96px}
+  /* first: the step. A large number, the name, and the business words as chips */
+  .sx-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px clamp(14px,1.8vw,24px);align-items:center;padding-bottom:clamp(16px,2vw,24px);border-bottom:1px solid var(--line)}
+  .sx-n{font:700 clamp(44px,5.2vw,76px)/.9 var(--display);letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:transparent;-webkit-text-stroke:1.5px var(--accent)}
+  .sx-title{display:grid;gap:6px;min-width:0}
+  .sx-title .mono{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .sx-title h3{font-size:clamp(30px,3.6vw,50px);line-height:1;letter-spacing:-.04em}
+  .sx-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:340px}
+  .sx-chips li{font:500 13px/1 var(--body);padding:8px 12px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);white-space:nowrap}
+  :root[data-theme="dark"] .sx-chips li{background:linear-gradient(180deg,#4652FF,#2632F0);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+  .sx-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(22px,3.4vw,56px);align-items:start}
+  /* second: the real example */
+  .sx-ex{margin:0;display:grid;gap:14px;min-width:0}
+  .sx-who{display:flex;align-items:center;gap:10px;min-width:0}
+  .sx-logo{flex:none;width:36px;height:36px;border-radius:10px;background:#fff;color:#262A35;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line-2)}
+  .sx-who b{font-size:16.5px;letter-spacing:-.01em;min-width:0}
+  .sx-who .mono{margin-left:auto;flex:none;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid var(--accent);color:var(--accent)}
   .sx-ex .ea{box-shadow:0 1px 2px rgba(10,12,30,.08),0 22px 40px -26px rgba(10,12,60,.55)}
   :root[data-theme="dark"] .sx-ex .ea{box-shadow:0 0 0 1px rgba(255,255,255,.4),0 26px 50px -24px rgba(46,59,255,.75)}
-  .sx-ex figcaption{display:grid;gap:10px}
+  .sx-ex figcaption{display:grid;gap:8px}
   .sx-stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-  .sx-stat b{font:700 clamp(34px,3.8vw,52px)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:var(--soft-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sx-stat b{font:700 clamp(28px,3vw,40px)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:var(--soft-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sx-stat span{color:var(--muted);font-size:15px}
   .sx-story{color:var(--muted);font-size:15.5px;line-height:1.55}
-  .sx-story b{color:var(--ink);font-weight:600}
+  /* third: what it shows, why it matters, the words, the decisions */
   .sx-body{display:grid;gap:18px;align-content:start;min-width:0}
-  .sx-lesson{font-size:clamp(18px,1.7vw,22px);line-height:1.3;font-weight:600;letter-spacing:-.02em;padding-left:14px;border-left:2px solid var(--accent);text-wrap:balance}
-  .sx-head{display:grid;gap:6px}
-  .sx-head .mono{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-  .sx-head h3{font-size:clamp(24px,2.6vw,34px);line-height:1.05;letter-spacing:-.035em}
+  .sx-lesson{font-size:clamp(17px,1.5vw,20px);line-height:1.35;font-weight:600;letter-spacing:-.015em;padding-left:14px;border-left:2px solid var(--accent);text-wrap:balance}
   .sx-part{display:grid;gap:2px}
   .sx-part>p{color:var(--muted);font-size:15.5px;line-height:1.55}
   .sx-dec{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
@@ -710,6 +780,19 @@ const trail = [
   .wd-none{font-size:15px;color:var(--muted)}
   .br-src{display:inline-block;justify-self:start;font-size:12.5px;line-height:1.35;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
   .br-src:hover{text-decoration-color:currentColor}
+
+  /* where human-computer interaction research fits */
+  .pws-hci{margin-bottom:clamp(72px,9vw,120px)}
+  .pws-hci-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .pws-hci-row>li{position:relative;padding:20px;display:grid;gap:12px;align-content:start}
+  .pws-hci-row .mono{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .pws-hci-row h3{font-size:22px;line-height:1.1;letter-spacing:-.025em}
+  .pws-hci-row ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .pws-hci-row ul li{position:relative;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.45}
+  .pws-hci-row ul li::before{content:"";position:absolute;left:0;top:.68em;width:9px;height:2px;border-radius:2px;background:var(--accent)}
+  .hci-gives{padding-top:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.45;font-weight:500}
+  .hci-gives .br-k{margin:0 0 3px}
+  .pws-hci-row>li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:30px;width:7px;height:7px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);rotate:45deg}
 
   /* one feature across roles */
   .pws-team{margin-bottom:clamp(56px,7vw,96px)}
@@ -735,15 +818,19 @@ const trail = [
     .pws-rail>li{flex:none;width:150px}
     .pws-rail>li.rl-launch{width:auto}
     .pws-trail{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .pws-hci-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pws-hci-row>li::after{display:none}
     .pws-trail li::after{display:none}
   }
   @media (max-width:900px){
-    .sx-row{grid-template-columns:1fr}
+    .sx-cols{grid-template-columns:1fr}
+    .sx-top{grid-template-columns:auto minmax(0,1fr)}
+    .sx-chips{grid-column:1 / -1;justify-content:flex-start;max-width:none}
     .pws-method{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pws-method li::after{display:none}
   }
   @media (max-width:560px){
-    .pws-method,.pws-trail{grid-template-columns:1fr}
+    .pws-method,.pws-trail,.pws-hci-row{grid-template-columns:1fr}
     .br-chain>li{grid-template-columns:32px minmax(0,1fr);gap:10px}
     .br-chain .ico-tile,.br-rows .ico-tile{width:32px;height:32px}
     .br-rows li{grid-template-columns:32px minmax(0,1fr);gap:10px}

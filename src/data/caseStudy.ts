@@ -13,7 +13,7 @@
 export type Lane = 'product' | 'website';
 export type When = 'before' | 'after';
 export type WordId = 'cac' | 'conversion' | 'ttv' | 'activation' | 'mrr' | 'retention' | 'churn' | 'ltv' | 'expansion' | 'nrr' | 'serve';
-export type StageId = 'research' | 'signup' | 'task' | 'use' | 'grow' | 'system' | 'website' | 'pa' | 'wa';
+export type StageId = 'research' | 'signup' | 'task' | 'use' | 'grow' | 'system' | 'website' | 'test' | 'pa' | 'wa';
 
 export interface Option {
   name: string;
@@ -49,8 +49,11 @@ export interface Decision {
   /** The business words this decision moves. The first one is the main one. */
   words: WordId[];
   money: string;
-  /** One named design principle. */
+  /** The human-computer interaction side of the decision:
+      the principle behind the chosen option, the principle in plain words, and how the options were checked. */
   principle: string;
+  principlePlain: string;
+  check: string;
   skills: string[];
   people: string[];
   options: Option[];
@@ -73,10 +76,14 @@ export interface Stage {
     /** What the case shows about this step, in one line. */
     lesson: string;
     /** Which animated drawing illustrates it (components/ExampleArt.astro). */
-    art: 'photos' | 'delay' | 'button' | 'messages' | 'share' | 'race' | 'field' | 'streak' | 'abtest';
+    art: 'photos' | 'delay' | 'button' | 'messages' | 'share' | 'race' | 'field' | 'five' | 'streak' | 'abtest';
+    /** The company's mark (a name in data/icons.ts `brands`), or a plain icon where there is no company to show. */
+    logo?: string; icon?: string;
     source: string; url: string;
   };
-  /** Three steps have a brief of their own: research, and the two kinds of analytics. */
+  /** Said in place of a list of decisions, for a step that has none of its own. */
+  feeds?: string;
+  /** Four steps have a brief of their own: research, the usability test, and the two kinds of analytics. */
   brief?: {
     title: string;
     lead: string;
@@ -143,7 +150,8 @@ const envelope = () => R(60, 32, 80, 56, 'o', 4) + P('M60,34 L100,64 L140,34', '
 export const stages: Stage[] = [
   {
     id: 'research', n: 1, when: 'before', name: 'Research', words: ['mrr'],
-    example: { stat: '2×', statLabel: 'weekly revenue, within a week', lesson: 'No dashboard showed the problem. Looking at what customers saw did.', art: 'photos', who: 'Airbnb, 2009', text: 'Revenue was stuck at $200 a week. The founders went to New York, met the hosts and saw that poor listing photos were the problem. They replaced the photos, and weekly revenue doubled within a week.', source: 'First Round Review', url: 'https://review.firstround.com/how-design-thinking-transformed-airbnb-from-failing-startup-to-billion-dollar-business/' },
+    feeds: 'Research feeds every decision before the build.',
+    example: { stat: '2×', statLabel: 'weekly revenue, within a week', lesson: 'No dashboard showed the problem. Looking at what customers saw did.', art: 'photos', logo: 'airbnb', who: 'Airbnb, 2009', text: 'Revenue was stuck at $200 a week. The founders went to New York, met the hosts and saw that poor listing photos were the problem. They replaced the photos, and weekly revenue doubled within a week.', source: 'First Round Review', url: 'https://review.firstround.com/how-design-thinking-transformed-airbnb-from-failing-startup-to-billion-dollar-business/' },
     why: 'Before any screen, research finds where the product loses customers or money. Every step after it adds to recurring revenue, or protects it.',
     brief: {
       title: 'Research, before any screen',
@@ -151,6 +159,7 @@ export const stages: Stage[] = [
       rows: [
         { icon: 'chart-column', k: 'Published benchmarks', line: 'Numbers other teams measured across many products: activation, trial conversion, page conversion. They give a baseline and a fair target.' },
         { icon: 'search-check', k: 'A teardown of other products', line: 'Go through the same step in five to ten comparable products: sign-up, the first task, the price page. Count the steps, the fields and the minutes, and chart them.' },
+        { icon: 'list-checks', k: 'A review against usability principles', line: 'Walk through the current product with the ten usability heuristics, and note every place it breaks one.' },
         { icon: 'users-round', k: 'Users and your own numbers', line: 'Interviews, sales notes and support tickets say why. The funnel you already have says where people stop, and how many.' },
       ],
       out: 'A short list of problems, each with a number on it. The ten decisions before the build start from that list.',
@@ -158,37 +167,54 @@ export const stages: Stage[] = [
   },
   {
     id: 'signup', n: 2, when: 'before', name: 'Sign-up and setup', words: ['activation', 'ttv'],
-    example: { stat: '+20%', statLabel: 'daily active users', lesson: 'Let people reach the first useful moment before you ask them for anything.', art: 'delay', who: 'Duolingo', text: 'People could try a lesson before being asked to sign up. Moving the sign-up screen back a few steps raised daily active users by about 20%.', source: 'First Round Review', url: 'https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker' },
+    example: { stat: '+20%', statLabel: 'daily active users', lesson: 'Let people reach the first useful moment before you ask them for anything.', art: 'delay', logo: 'duolingo', who: 'Duolingo', text: 'People could try a lesson before being asked to sign up. Moving the sign-up screen back a few steps raised daily active users by about 20%.', source: 'First Round Review', url: 'https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker' },
     why: 'Sign-up is where a new customer reaches the first useful moment, or leaves. Reaching it is activation. The days it takes are time to value.',
   },
   {
     id: 'task', n: 3, when: 'before', name: 'The first real task', words: ['conversion', 'mrr'],
-    example: { stat: '+45%', statLabel: 'purchases, about $300 million in a year', lesson: 'A step that stands between a customer and the task costs sales.', art: 'button', who: 'A large online shop', text: 'New customers had to register before they could pay. Replacing the Register button with Continue, with no account needed, raised purchases by 45%: about $300 million in the first year.', source: 'Jared Spool, The $300 Million Button', url: 'https://articles.centercentre.com/three_hund_million_button/' },
+    example: { stat: '+45%', statLabel: 'purchases, about $300 million in a year', lesson: 'A step that stands between a customer and the task costs sales.', art: 'button', icon: 'box', who: 'A large online shop', text: 'New customers had to register before they could pay. Replacing the Register button with Continue, with no account needed, raised purchases by 45%: about $300 million in the first year.', source: 'Jared Spool, The $300 Million Button', url: 'https://articles.centercentre.com/three_hund_million_button/' },
     why: 'The first real task decides whether a trial becomes a paying customer. That share is the conversion rate, and each conversion is new recurring revenue.',
   },
   {
     id: 'use', n: 4, when: 'before', name: 'Results and daily use', words: ['retention', 'ltv'],
-    example: { stat: '93%', statLabel: 'of teams past 2,000 messages stayed', lesson: 'The number that predicts a renewal is use, so design for use.', art: 'messages', who: 'Slack', text: 'Slack found that a team which had exchanged 2,000 messages had really tried the product, and 93% of those teams were still customers. Daily use, not sign-up, was the number to design for.', source: 'First Round Review', url: 'https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy' },
+    example: { stat: '93%', statLabel: 'of teams past 2,000 messages stayed', lesson: 'The number that predicts a renewal is use, so design for use.', art: 'messages', logo: 'slack', who: 'Slack', text: 'Slack found that a team which had exchanged 2,000 messages had really tried the product, and 93% of those teams were still customers. Daily use, not sign-up, was the number to design for.', source: 'First Round Review', url: 'https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy' },
     why: 'A customer who comes back every week renews. The share who stay is retention. The longer they stay, the higher the lifetime value.',
   },
   {
     id: 'grow', n: 5, when: 'before', name: 'Going further', words: ['expansion', 'nrr'],
-    example: { stat: '132%', statLabel: 'net dollar retention, early 2025', lesson: 'When more people in a company can use the product, the account grows.', art: 'share', who: 'Figma', text: 'Every file is a link that anyone can open in a browser, so work spreads beyond the design team. About two-thirds of its users are not designers, and its net dollar retention was 132% in early 2025.', source: 'Figma S-1 filing, 2025', url: 'https://www.sec.gov/Archives/edgar/data/1579878/000162828025035381/figma-sx1a.htm' },
+    example: { stat: '132%', statLabel: 'net dollar retention, early 2025', lesson: 'When more people in a company can use the product, the account grows.', art: 'share', logo: 'figma', who: 'Figma', text: 'Every file is a link that anyone can open in a browser, so work spreads beyond the design team. About two-thirds of its users are not designers, and its net dollar retention was 132% in early 2025.', source: 'Figma S-1 filing, 2025', url: 'https://www.sec.gov/Archives/edgar/data/1579878/000162828025035381/figma-sx1a.htm' },
     why: 'A customer who uses more of the product pays for more of it. That is expansion revenue. Together with retention it makes net revenue retention.',
   },
   {
     id: 'system', n: 6, when: 'before', name: 'One system', words: ['serve'],
-    example: { stat: '4.2 h → 2 h', statLabel: 'to build the same form', lesson: 'Shared parts cut the time to build, and the cost of every later change.', art: 'race', who: 'Sparkbox and IBM Carbon', text: 'Eight developers built the same form twice: from scratch, then with a design system. The median time fell from 4.2 hours to 2 hours. It was a small test, but the gap is large.', source: 'Sparkbox', url: 'https://sparkbox.com/foundry/design_system_roi_impact_of_design_systems_business_value_carbon_design_system' },
+    example: { stat: '4.2 h → 2 h', statLabel: 'to build the same form', lesson: 'Shared parts cut the time to build, and the cost of every later change.', art: 'race', icon: 'component', who: 'Sparkbox and IBM Carbon', text: 'Eight developers built the same form twice: from scratch, then with a design system. The median time fell from 4.2 hours to 2 hours. It was a small test, but the gap is large.', source: 'Sparkbox', url: 'https://sparkbox.com/foundry/design_system_roi_impact_of_design_systems_business_value_carbon_design_system' },
     why: 'Screens that all work the same way need less support and less build time. That lowers the cost to serve each customer.',
   },
   {
     id: 'website', n: 7, when: 'before', name: 'The website', words: ['cac', 'conversion'],
-    example: { stat: '+$12M', statLabel: 'profit a year, from removing one field', lesson: 'On a form, every extra field has a price.', art: 'field', who: 'Expedia', text: 'One optional field, Company, confused buyers into typing the wrong address, and their payment failed. Removing the field added about $12 million of profit a year.', source: 'The Mary Sue, from a ZDNet report, 2010', url: 'https://themarysue.com/expedia-12-million-field-delete' },
+    example: { stat: '+$12M', statLabel: 'profit a year, from removing one field', lesson: 'On a form, every extra field has a price.', art: 'field', logo: 'expedia', who: 'Expedia', text: 'One optional field, Company, confused buyers into typing the wrong address, and their payment failed. Removing the field added about $12 million of profit a year.', source: 'The Mary Sue, from a ZDNet report, 2010', url: 'https://themarysue.com/expedia-12-million-field-delete' },
     why: 'The website is the first step for every new customer. It sets what each customer costs to win, and how many visitors ask for a demo.',
   },
   {
-    id: 'pa', n: 8, when: 'after', name: 'Product analytics', words: ['churn', 'ttv', 'expansion', 'serve'],
-    example: { stat: '4.5×', statLabel: 'daily active users in four years', lesson: 'Analytics says which number to work on. Design then moves it.', art: 'streak', who: 'Duolingo', text: 'The team modelled its own usage data, then worked on bringing current users back each day with leaderboards, streaks and better reminders. Daily active users grew 4.5 times in four years.', source: 'Jorge Mazal in Lenny’s Newsletter', url: 'https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth' },
+    id: 'test', n: 8, when: 'before', name: 'Usability test', words: ['serve', 'conversion'],
+    feeds: 'The test checks every decision before the build.',
+    example: { stat: '85%', statLabel: 'of usability problems, found by five testers', lesson: 'Five people trying the real tasks, before launch, is the cheapest research there is.', art: 'five', icon: 'users-round', who: 'Nielsen Norman Group', text: 'Jakob Nielsen and Tom Landauer modelled how many problems each extra tester finds. Five people find about 85% of them, so a small test before launch catches most of what would hurt.', source: 'Nielsen Norman Group', url: 'https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/' },
+    why: 'A problem found in a test costs an afternoon to fix. The same problem found after launch costs support tickets and lost customers.',
+    brief: {
+      title: 'Usability test, before launch',
+      lead: 'Before anything ships, five people try the real tasks while I watch. This is where human-computer interaction research checks the design, with four measures.',
+      rows: [
+        { icon: 'circle-check', k: 'Task success', line: 'How many of the five finish each task without help.' },
+        { icon: 'clock-3', k: 'Time on task', line: 'How long each task takes, against the time an expert needs.' },
+        { icon: 'triangle-alert', k: 'Errors', line: 'Where people go wrong, and whether they can recover on their own.' },
+        { icon: 'message-square-text', k: 'A short score', line: 'Ten standard questions after the test, the System Usability Scale. A score of 68 is taken as average.' },
+      ],
+      out: 'A short list of fixes, made before launch. The same tasks become the events that analytics counts after launch.',
+    },
+  },
+  {
+    id: 'pa', n: 9, when: 'after', name: 'Product analytics', words: ['churn', 'ttv', 'expansion', 'serve'],
+    example: { stat: '4.5×', statLabel: 'daily active users in four years', lesson: 'Analytics says which number to work on. Design then moves it.', art: 'streak', logo: 'duolingo', who: 'Duolingo', text: 'The team modelled its own usage data, then worked on bringing current users back each day with leaderboards, streaks and better reminders. Daily active users grew 4.5 times in four years.', source: 'Jorge Mazal in Lenny’s Newsletter', url: 'https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth' },
     why: 'After launch, the product reports what people really do. Each finding points at one number: customers lost, days to value, features used or tickets raised.',
     brief: {
       title: 'Product analytics, after launch',
@@ -207,8 +233,8 @@ export const stages: Stage[] = [
     },
   },
   {
-    id: 'wa', n: 9, when: 'after', name: 'Website analytics', words: ['cac'],
-    example: { stat: '8.26% → 11.6%', statLabel: 'sign-ups on the winning page', lesson: 'The team’s own favourite lost the test. Measure, do not guess.', art: 'abtest', who: 'Obama campaign, 2008', text: 'The team tested 24 versions of its sign-up page on 310,382 visitors. The winner lifted sign-ups from 8.26% to 11.6%, which the team estimated at $60 million more in donations.', source: 'Optimizely', url: 'https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/' },
+    id: 'wa', n: 10, when: 'after', name: 'Website analytics', words: ['cac'],
+    example: { stat: '8.26% → 11.6%', statLabel: 'sign-ups on the winning page', lesson: 'The team’s own favourite lost the test. Measure, do not guess.', art: 'abtest', icon: 'users-round', who: 'Obama campaign, 2008', text: 'The team tested 24 versions of its sign-up page on 310,382 visitors. The winner lifted sign-ups from 8.26% to 11.6%, which the team estimated at $60 million more in donations.', source: 'Optimizely', url: 'https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/' },
     why: 'After launch, Google Analytics shows which pages and buttons bring enquiries, so each new customer costs less to win.',
     brief: {
       title: 'Website analytics, after launch',
@@ -238,7 +264,7 @@ export const decisions: Decision[] = [
     evidence: { title: 'Sign-ups that reach the first useful moment', bars: [{ k: 'AI and machine learning', v: 54.8, label: '54.8%' }, { k: 'CRM and sales', v: 42.6, label: '42.6%' }, { k: 'All SaaS, average', v: 37.5, label: '37.5%' }, { k: 'Marketing tools', v: 24, label: '24%' }], note: 'On average, more than six sign-ups in ten never reach the first useful moment.', source: 'Userpilot benchmark report, 2024', url: 'https://userpilot.com/blog/?p=196703' },
     words: ['activation', 'ttv'],
     money: 'A customer who reaches the first useful moment is far more likely to become a paying customer.',
-    principle: 'Progressive disclosure', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
+    principle: 'Progressive disclosure', principlePlain: 'Show only what is needed now. The rest waits until it is useful.', check: 'A walkthrough of each option as a new admin, then a usability test: time to the first project.', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'One long form', why: 'Everything is asked before the product shows any value.', wire: frame(H(14, 12, 60) + fields(14, 24, 168, 6, 16) + scrollbar()) },
       { name: 'Three short steps', chosen: true, why: 'Each step is small, and setup ends with a real project in place.', wire: frame(steps(50, 15, 100, 3, 0) + R(48, 30, 104, 82, 'o', 5) + H(58, 40, 50) + fields(58, 52, 84, 2, 18) + btn(102, 94, 40)) },
@@ -254,7 +280,7 @@ export const decisions: Decision[] = [
     evidence: { title: 'Free trials that become paying customers', bars: [{ k: 'Card needed to start', v: 48.8, label: '48.8%' }, { k: 'No card needed', v: 18.2, label: '18.2%' }], note: 'With no card on file, fewer than one trial in five pays. The first real task has to earn it.', source: 'First Page Sage, 86 SaaS companies, 2022 to 2025', url: 'https://firstpagesage.com/seo-blog/saas-free-trial-conversion-rate-benchmarks/' },
     words: ['conversion', 'mrr'],
     money: 'Finishing the first real task is what turns a trial into a paying customer, and that is new recurring revenue.',
-    principle: 'Recognition over recall', skills: ['Interaction design', 'Prototyping'], people: ['Product owner', 'Engineers'],
+    principle: 'Recognition over recall', principlePlain: 'People choose from answers they can see, instead of writing from memory.', check: 'A usability test with five people: who finished, and where each person stopped.', skills: ['Interaction design', 'Prototyping'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'One long questionnaire', why: 'Dozens of questions on one page. People stop halfway.', wire: app(H(44, 12, 62) + seq(6).map((i) => C(47, 28.5 + i * 15, 2.5, 'd') + T(54, 27 + i * 15, 70) + R(54, 32 + i * 15, 132, 6, 'o', 2)).join('') + scrollbar()) },
       { name: 'A form in sections', why: 'Shorter pages, but it still reads like paperwork and cannot skip what does not apply.', wire: app(steps(44, 16, 144, 6, 1) + H(44, 30, 56) + fields(44, 44, 144, 3, 18) + T(44, 104, 34) + btn(148, 100, 40)) },
@@ -269,7 +295,7 @@ export const decisions: Decision[] = [
     metric: 'Days from a result to its approval', sample: '6 days → 2 days',
     words: ['retention', 'ltv'],
     money: 'Faster approvals mean the results get used. Customers who use them renew, and they stay for longer.',
-    principle: 'Flexibility for new and expert users', skills: ['UX design', 'User research'], people: ['Product owner', 'QA'],
+    principle: 'Flexibility for new and expert users', principlePlain: 'The same result serves a quick reader and a careful one.', check: 'A task analysis for each reader, then a test: time to find the answer.', skills: ['UX design', 'User research'], people: ['Product owner', 'QA'],
     options: [
       { name: 'One long report', why: 'Managers have to dig for the answer.', wire: app(H(44, 12, 70) + para(44, 24, 144, 4) + rows(44, 62, 144, 4, 12) + para(44, 112, 144, 1) + scrollbar()) },
       { name: 'A summary only', why: 'Reviewers cannot check the evidence behind the result.', wire: app(H(44, 12, 70) + tiles(44, 26, 144, 3, 0) + R(44, 60, 144, 50, 'ld', 5)) },
@@ -284,7 +310,7 @@ export const decisions: Decision[] = [
     metric: 'People active each week', sample: '35% → 55%',
     words: ['retention', 'ltv'],
     money: 'A product people open every week is a product they renew, year after year.',
-    principle: 'Visibility of system status', skills: ['UX design', 'Interaction design'], people: ['Product owner', 'Engineers'],
+    principle: 'Visibility of system status', principlePlain: 'The screen always shows where you are and what comes next.', check: 'A review of the three states against the usability heuristics, then a first-click test.', skills: ['UX design', 'Interaction design'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'The full dashboard from day one', why: 'On day one every chart is empty.', wire: app(tiles(44, 12, 144, 3, -1, 22).replace(/class="h"/g, 'class="d"') + R(44, 42, 144, 70, 'ld', 5) + P('M54,96 H178', 'ld')) },
       { name: 'A setup checklist that stays', why: 'Useful in week one. In the way by month three.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + seq(5).map((i) => C(56, 39 + i * 15, 4, 'a') + T(66, 37.5 + i * 15, 80 - (i % 2) * 14)).join('')) },
@@ -299,7 +325,7 @@ export const decisions: Decision[] = [
     metric: 'Accounts with advanced features switched on', sample: '45% → 70%',
     words: ['expansion', 'nrr'],
     money: 'Customers who use more of the product add seats and modules. That is expansion, and it lifts net revenue retention.',
-    principle: 'Sensible defaults', skills: ['Interaction design', 'UX design'], people: ['Product owner', 'Engineers'],
+    principle: 'Sensible defaults', principlePlain: 'A good starting choice is already made, and it can be changed.', check: 'A walkthrough of each option, once as a beginner and once as an expert.', skills: ['Interaction design', 'UX design'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'A blank list of switches', why: 'A beginner has no idea which ones matter.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + toggles(52, 36, 128, [0, 0, 0, 0, 0])) },
       { name: 'Everything on by default', why: 'It does too much at once, so teams switch everything off.', wire: app(H(44, 12, 60) + banner(44, 24, 144) + R(44, 42, 144, 70, 'o', 5) + toggles(52, 50, 128, [1, 1, 1, 1])) },
@@ -314,7 +340,7 @@ export const decisions: Decision[] = [
     metric: 'Design and build hours for a new screen', sample: '16 hours → 9 hours',
     words: ['serve'],
     money: 'Screens that all work the same way are easier to learn and to support, and each new screen costs less to build.',
-    principle: 'Consistency and standards', skills: ['Visual design', 'UX design'], people: ['Engineers'],
+    principle: 'Consistency and standards', principlePlain: 'The same thing looks and works the same way everywhere.', check: 'A review of every screen against the guide page.', skills: ['Visual design', 'UX design'], people: ['Engineers'],
     options: [
       { name: 'Design each screen on its own', why: 'Every screen ends up slightly different, and slower to build.', wire: frame(R(10, 20, 54, 84, 'o', 5) + H(16, 28, 30) + R(16, 84, 28, 11, 'a', 5.5) + R(73, 20, 54, 84, 'o', 5) + H(79, 34, 22) + R(95, 84, 26, 11, 'o', 1) + R(136, 20, 54, 84, 'o', 5) + H(152, 28, 30) + R(142, 80, 42, 14, 'a', 1)) },
       { name: 'A ready-made kit, as it is', why: 'Fast to start, but it does not fit data-heavy screens.', wire: frame(seq(8).map((i) => R(14 + (i % 4) * 44, 20 + Math.floor(i / 4) * 44, 38, 38, 's', 4)).join('')) },
@@ -330,7 +356,7 @@ export const decisions: Decision[] = [
     evidence: { title: 'Visitors who convert on a landing page (median)', bars: [{ k: 'All industries', v: 6.6, label: '6.6%' }, { k: 'SaaS', v: 3.8, label: '3.8%' }], note: 'SaaS pages convert the least of any industry in the report, so the story on the page has the most to gain.', source: 'Unbounce Conversion Benchmark Report, 2024', url: 'https://unbounce.com/conversion-benchmark-report/' },
     words: ['conversion', 'cac'],
     money: 'More demo requests from the same traffic, with no extra spend on ads.',
-    principle: 'Tell a story: the customer is the hero', skills: ['UX design', 'Business thinking'], people: ['Sales', 'Product owner'],
+    principle: 'Match the visitor’s own words', principlePlain: 'The page starts from the visitor’s problem, in the words they use for it.', check: 'A five-second test: can a new visitor say what the product is for?', skills: ['UX design', 'Business thinking'], people: ['Sales', 'Product owner'],
     options: [
       { name: 'A list of features first', why: 'The visitor does not yet know why they need them.', wire: site(H(60, 34, 80) + seq(3).map((i) => R(14 + i * 59, 50, 54, 58, 'o', 5) + C(26 + i * 59, 62, 5, 'd') + H(20 + i * 59, 74, 30) + T(20 + i * 59, 86, 40) + T(20 + i * 59, 94, 32)).join('')) },
       { name: 'A product tour first', why: 'A big screen means little before the problem is clear.', wire: site(H(70, 32, 60) + img(30, 46, 140, 64)) },
@@ -345,7 +371,7 @@ export const decisions: Decision[] = [
     metric: 'Visitors who pick a starting point', sample: '18% → 34%',
     words: ['conversion'],
     money: 'A visitor who finds their own case fast is more likely to ask for a demo.',
-    principle: 'Fewer, clearer choices (Hick’s law)', skills: ['User research', 'UX design'], people: ['Sales'],
+    principle: 'Fewer, clearer choices (Hick’s law)', principlePlain: 'The more choices there are, the longer a decision takes.', check: 'A first-click test on the four starting points.', skills: ['User research', 'UX design'], people: ['Sales'],
     options: [
       { name: 'One button for everyone', why: 'It asks for a demo before the visitor has found their own case.', wire: site(R(44, 44, 112, 7, 'h', 2) + R(64, 56, 72, 7, 'h', 2) + T(58, 70, 84) + btn(76, 84, 48)) },
       { name: 'A menu sorted by feature', why: 'The visitor has to know the product to use the menu.', wire: site(R(96, 26, 92, 84, 'ob', 5) + seq(6).map((i) => C(106, 37 + i * 12.5, 2.5, 'd') + T(113, 35.5 + i * 12.5, 56 - (i % 3) * 8)).join('') + R(14, 40, 70, 7, 'h', 2) + T(14, 54, 60) + T(14, 62, 44)) },
@@ -361,7 +387,7 @@ export const decisions: Decision[] = [
     evidence: { title: 'Why shoppers abandon a checkout form', bars: [{ k: 'The site wanted an account', v: 18, label: '18%' }, { k: 'Too long or complicated', v: 17, label: '17%' }], note: 'From online shops, the most studied forms on the web. The same study finds most checkouts could show 20% to 60% fewer fields.', source: 'Baymard Institute', url: 'https://baymard.com/blog/cart-abandonment-rate' },
     words: ['conversion', 'cac'],
     money: 'More finished forms from the same visitors means each demo costs less to win.',
-    principle: 'Ask only for what you need', skills: ['UX design', 'Data analysis'], people: ['Sales'],
+    principle: 'Less effort for the same task', principlePlain: 'Every field adds seconds and a chance of error.', check: 'A keystroke-level estimate: the time to fill nine fields against three.', skills: ['UX design', 'Data analysis'], people: ['Sales'],
     options: [
       { name: 'Nine fields, to qualify every lead', why: 'Sales gets every detail, but most visitors leave before the end.', wire: site(fields(14, 32, 82, 5, 16) + fields(104, 32, 82, 4, 16) + btn(146, 100, 40)) },
       { name: 'Only an email address', why: 'Nothing to count, and no way to send the request to the right person.', wire: site(H(60, 46, 80) + T(50, 60, 100) + R(52, 76, 96, 13, 'o', 6.5) + T(62, 81, 56)) },
@@ -377,7 +403,7 @@ export const decisions: Decision[] = [
     evidence: { title: 'More visitors leave as a page gets slower', bars: [{ k: 'Load time 1 s to 3 s', v: 32, label: '+32%' }, { k: 'Load time 1 s to 5 s', v: 90, label: '+90%' }], note: 'The rise in the chance that a visitor leaves without doing anything.', source: 'Google and SOASTA research, 2017', url: 'https://thinkwithgoogle.com/data/page-load-time-statistics' },
     words: ['cac'],
     money: 'A faster page keeps more visitors, and an update takes minutes, so each demo request costs less.',
-    principle: 'Simple, minimal design', skills: ['Visual design', 'Prototyping'], people: ['Engineers'],
+    principle: 'Simple, minimal design', principlePlain: 'Nothing on the page competes with the message.', check: 'Page speed measured before and after, on a slow phone connection.', skills: ['Visual design', 'Prototyping'], people: ['Engineers'],
     options: [
       { name: 'Screenshots', why: 'Out of date after each release, heavy to load, and they can show private data.', wire: site(img(14, 32, 172, 66) + R(14, 104, 172, 5, 'd', 2.5) + R(14, 104, 150, 5, 'h', 2.5)) },
       { name: 'A video walkthrough', why: 'Heavy, and hard to update.', wire: site(R(14, 32, 172, 78, 's', 5) + C(100, 71, 14, 'ob') + P('M96,64 L107,71 L96,78 Z', 'pl')) },
@@ -392,7 +418,7 @@ export const decisions: Decision[] = [
     metric: 'Renewal talks started 30 days or more before the end date', sample: '20% → 60%',
     words: ['churn', 'mrr'],
     money: 'A renewal that starts early is rarely lost, so the recurring revenue stays. One that starts on the last day often is lost.',
-    principle: 'Visibility of system status', skills: ['Data analysis', 'Business thinking'], people: ['Product owner', 'Sales'],
+    principle: 'Visibility of system status', principlePlain: 'People should never be surprised by something the system already knew.', check: 'A usability test of the bar: did people notice it, and did it get in the way?', skills: ['Data analysis', 'Business thinking'], people: ['Product owner', 'Sales'],
     options: [
       { name: 'One email on the last day', why: 'Too late to start a renewal talk.', wire: frame(envelope() + C(140, 32, 7, 'a') + T(78, 100, 44)) },
       { name: 'A pop-up at every login', why: 'It interrupts work, so people learn to close it.', wire: app(tiles(44, 12, 144, 3, -1, 22) + rows(44, 48, 144, 4, 13) + R(8, 8, 184, 108, 'dim', 6) + R(62, 30, 92, 64, 'fr', 6) + H(72, 42, 44) + T(72, 54, 70) + T(72, 62, 54) + btn(104, 76, 40)) },
@@ -407,7 +433,7 @@ export const decisions: Decision[] = [
     metric: 'Days from sign-up to the first finished task', sample: '9 days → 4 days',
     words: ['ttv', 'activation'],
     money: 'The sooner a customer sees value, the sooner a trial becomes a contract.',
-    principle: 'Feedback at every step', skills: ['Data analysis', 'UX design'], people: ['Product owner', 'Engineers'],
+    principle: 'Feedback at every step', principlePlain: 'After every action, the system says what happened and whose turn it is.', check: 'A journey map drawn from the funnel data, then a walkthrough of each hand-off.', skills: ['Data analysis', 'UX design'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'Fewer clicks inside each step', why: 'The steps get shorter, but the waiting between them stays.', wire: frame(R(14, 44, 30, 36, 'o', 5) + P('M48,62 H82', 'ld') + R(86, 44, 30, 36, 'o', 5) + P('M120,62 H154', 'ld') + R(158, 44, 30, 36, 'o', 5) + C(65, 50, 6, 'o') + P('M65,46.5 V50 H68', 'ln') + C(137, 50, 6, 'o') + P('M137,46.5 V50 H140', 'ln')) },
       { name: 'A status page to check', why: 'Nobody remembers to check it.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + rows(52, 38, 128, 5, 14)) },
@@ -422,7 +448,7 @@ export const decisions: Decision[] = [
     metric: 'Accounts using three or more features', sample: '22% → 41%',
     words: ['expansion', 'nrr'],
     money: 'Accounts that use more of the product add seats and modules, and they rarely leave.',
-    principle: 'One clear next step', skills: ['Data analysis', 'Interaction design'], people: ['Product owner', 'Engineers'],
+    principle: 'Recognition over recall', principlePlain: 'The next useful thing is shown, not left for people to find.', check: 'An A/B test: the suggestion card against no card.', skills: ['Data analysis', 'Interaction design'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'A feature tour for everyone', why: 'It shows everything at once, so people skip it.', wire: app(tiles(44, 12, 144, 3, -1, 22) + rows(44, 48, 144, 4, 13) + R(8, 8, 184, 108, 'dim', 6) + R(56, 20, 104, 84, 'fr', 6) + img(64, 28, 88, 36) + T(64, 72, 64) + T(64, 80, 44) + C(100, 94, 2.5, 'a') + C(108, 94, 2.5, 'd') + C(116, 94, 2.5, 'd')) },
       { name: 'A monthly email about features', why: 'It arrives when people are not working in the product.', wire: frame(envelope() + T(72, 100, 56)) },
@@ -437,7 +463,7 @@ export const decisions: Decision[] = [
     metric: 'People who use the AI helper again within a week', sample: '48% → 71%',
     words: ['churn', 'retention'],
     money: 'People keep using a helper they can check. A feature in daily use is a reason to renew.',
-    principle: 'Explain what the system did', skills: ['Usability testing', 'Interaction design'], people: ['Engineers', 'QA'],
+    principle: 'Explain what the system did', principlePlain: 'People trust an answer when they can see where it came from.', check: 'A usability test: can people find and open the source of an answer?', skills: ['Usability testing', 'Interaction design'], people: ['Engineers', 'QA'],
     options: [
       { name: 'The answer only', why: 'One wrong answer, and people stop trusting all of them.', wire: frame(bubR(184, 14, 80) + R(16, 36, 150, 60, 's', 7) + para(24, 46, 134, 5)) },
       { name: 'A long warning under every answer', why: 'Nobody reads it, and it does not help anyone check.', wire: frame(R(16, 12, 150, 38, 's', 7) + para(24, 21, 134, 3) + R(16, 58, 168, 54, 'o', 5) + seq(6).map((i) => R(24, 66 + i * 7, 152 - (i % 3) * 14, 2, 't', 1)).join('')) },
@@ -452,7 +478,7 @@ export const decisions: Decision[] = [
     metric: 'Support tickets about AI answers', sample: '14 a month → 5 a month',
     words: ['serve'],
     money: 'Each ticket avoided is support time saved, and the reasons show what to fix first.',
-    principle: 'Help people recognise and recover from errors', skills: ['Interaction design', 'Usability testing'], people: ['QA', 'Product owner'],
+    principle: 'Help people recover from errors', principlePlain: 'When something goes wrong, a person can say so and move on.', check: 'A usability test of the feedback step: taps needed, and reasons given.', skills: ['Interaction design', 'Usability testing'], people: ['QA', 'Product owner'],
     options: [
       { name: 'A support form', why: 'Slow, and far from the moment the answer went wrong.', wire: app(H(44, 12, 60) + fields(44, 26, 144, 3, 18) + T(44, 82, 40) + R(44, 87, 144, 14, 'o', 2) + btn(148, 105, 40)) },
       { name: 'Thumbs up or down, nothing more', why: 'It counts unhappy people, but not the reason.', wire: frame(R(16, 20, 150, 52, 's', 7) + para(24, 30, 134, 4) + C(26, 90, 8, 'o') + P('M22.5,90 L25,92.5 L29.5,87.5', 'ln') + C(48, 90, 8, 'o') + P('M45,87 L51,93 M51,87 L45,93', 'ln')) },
@@ -469,7 +495,7 @@ export const decisions: Decision[] = [
     real: { value: '90 visitors → 7 button clicks → 1 contact click', source: 'This site, 5 Nov to 2 Dec 2026, Google Analytics' },
     words: ['cac'],
     money: 'Knowing which section earns enquiries shows where the next hour of design should go.',
-    principle: 'Close the loop: measure, then change', skills: ['Data analysis', 'Business thinking'], people: ['Sales'],
+    principle: 'Close the loop: measure, then change', principlePlain: 'A design is finished when its effect has been measured.', check: 'An event on every contact button, read once a month.', skills: ['Data analysis', 'Business thinking'], people: ['Sales'],
     options: [
       { name: 'Count page views only', why: 'It shows visits, not what made a visitor get in touch.', wire: frame(tiles(14, 14, 172, 2, -1, 24) + R(14, 46, 172, 64, 'o', 5) + P('M24,96 L50,84 L76,90 L102,70 L128,76 L154,58 L176,62', 'ln')) },
       { name: 'One total for all enquiries', why: 'It cannot say which section earned them.', wire: frame(R(40, 28, 120, 68, 'o', 6) + R(56, 44, 50, 16, 'h', 3) + T(56, 70, 80) + T(56, 78, 56)) },
