@@ -66,7 +66,16 @@ export interface Stage {
   /** How the step and its words are connected. */
   why: string;
   /** One real, published case where a design decision at this step moved the business number. */
-  example: { who: string; text: string; source: string; url: string };
+  example: {
+    /** The headline number, and what it counts. Shown large, before the story. */
+    stat: string; statLabel: string;
+    who: string; text: string;
+    /** What the case shows about this step, in one line. */
+    lesson: string;
+    /** Which animated drawing illustrates it (components/ExampleArt.astro). */
+    art: 'photos' | 'delay' | 'button' | 'messages' | 'share' | 'race' | 'field' | 'streak' | 'abtest';
+    source: string; url: string;
+  };
   /** Three steps have a brief of their own: research, and the two kinds of analytics. */
   brief?: {
     title: string;
@@ -134,7 +143,7 @@ const envelope = () => R(60, 32, 80, 56, 'o', 4) + P('M60,34 L100,64 L140,34', '
 export const stages: Stage[] = [
   {
     id: 'research', n: 1, when: 'before', name: 'Research', words: ['mrr'],
-    example: { who: 'Airbnb, 2009', text: 'Revenue was stuck at $200 a week. The founders went to New York, met the hosts and saw that poor listing photos were the problem. They replaced the photos, and weekly revenue doubled within a week.', source: 'First Round Review', url: 'https://review.firstround.com/how-design-thinking-transformed-airbnb-from-failing-startup-to-billion-dollar-business/' },
+    example: { stat: '2×', statLabel: 'weekly revenue, within a week', lesson: 'No dashboard showed the problem. Looking at what customers saw did.', art: 'photos', who: 'Airbnb, 2009', text: 'Revenue was stuck at $200 a week. The founders went to New York, met the hosts and saw that poor listing photos were the problem. They replaced the photos, and weekly revenue doubled within a week.', source: 'First Round Review', url: 'https://review.firstround.com/how-design-thinking-transformed-airbnb-from-failing-startup-to-billion-dollar-business/' },
     why: 'Before any screen, research finds where the product loses customers or money. Every step after it adds to recurring revenue, or protects it.',
     brief: {
       title: 'Research, before any screen',
@@ -149,37 +158,37 @@ export const stages: Stage[] = [
   },
   {
     id: 'signup', n: 2, when: 'before', name: 'Sign-up and setup', words: ['activation', 'ttv'],
-    example: { who: 'Duolingo', text: 'People could try a lesson before being asked to sign up. Moving the sign-up screen back a few steps raised daily active users by about 20%.', source: 'First Round Review', url: 'https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker' },
+    example: { stat: '+20%', statLabel: 'daily active users', lesson: 'Let people reach the first useful moment before you ask them for anything.', art: 'delay', who: 'Duolingo', text: 'People could try a lesson before being asked to sign up. Moving the sign-up screen back a few steps raised daily active users by about 20%.', source: 'First Round Review', url: 'https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker' },
     why: 'Sign-up is where a new customer reaches the first useful moment, or leaves. Reaching it is activation. The days it takes are time to value.',
   },
   {
     id: 'task', n: 3, when: 'before', name: 'The first real task', words: ['conversion', 'mrr'],
-    example: { who: 'A large online shop', text: 'New customers had to register before they could pay. Replacing the Register button with Continue, with no account needed, raised purchases by 45%: about $300 million in the first year.', source: 'Jared Spool, The $300 Million Button', url: 'https://articles.centercentre.com/three_hund_million_button/' },
+    example: { stat: '+45%', statLabel: 'purchases, about $300 million in a year', lesson: 'A step that stands between a customer and the task costs sales.', art: 'button', who: 'A large online shop', text: 'New customers had to register before they could pay. Replacing the Register button with Continue, with no account needed, raised purchases by 45%: about $300 million in the first year.', source: 'Jared Spool, The $300 Million Button', url: 'https://articles.centercentre.com/three_hund_million_button/' },
     why: 'The first real task decides whether a trial becomes a paying customer. That share is the conversion rate, and each conversion is new recurring revenue.',
   },
   {
     id: 'use', n: 4, when: 'before', name: 'Results and daily use', words: ['retention', 'ltv'],
-    example: { who: 'Slack', text: 'Slack found that a team which had exchanged 2,000 messages had really tried the product, and 93% of those teams were still customers. Daily use, not sign-up, was the number to design for.', source: 'First Round Review', url: 'https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy' },
+    example: { stat: '93%', statLabel: 'of teams past 2,000 messages stayed', lesson: 'The number that predicts a renewal is use, so design for use.', art: 'messages', who: 'Slack', text: 'Slack found that a team which had exchanged 2,000 messages had really tried the product, and 93% of those teams were still customers. Daily use, not sign-up, was the number to design for.', source: 'First Round Review', url: 'https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy' },
     why: 'A customer who comes back every week renews. The share who stay is retention. The longer they stay, the higher the lifetime value.',
   },
   {
     id: 'grow', n: 5, when: 'before', name: 'Going further', words: ['expansion', 'nrr'],
-    example: { who: 'Figma', text: 'Every file is a link that anyone can open in a browser, so work spreads beyond the design team. About two-thirds of its users are not designers, and its net dollar retention was 132% in early 2025.', source: 'Figma S-1 filing, 2025', url: 'https://www.sec.gov/Archives/edgar/data/1579878/000162828025035381/figma-sx1a.htm' },
+    example: { stat: '132%', statLabel: 'net dollar retention, early 2025', lesson: 'When more people in a company can use the product, the account grows.', art: 'share', who: 'Figma', text: 'Every file is a link that anyone can open in a browser, so work spreads beyond the design team. About two-thirds of its users are not designers, and its net dollar retention was 132% in early 2025.', source: 'Figma S-1 filing, 2025', url: 'https://www.sec.gov/Archives/edgar/data/1579878/000162828025035381/figma-sx1a.htm' },
     why: 'A customer who uses more of the product pays for more of it. That is expansion revenue. Together with retention it makes net revenue retention.',
   },
   {
     id: 'system', n: 6, when: 'before', name: 'One system', words: ['serve'],
-    example: { who: 'Sparkbox and IBM Carbon', text: 'Eight developers built the same form twice: from scratch, then with a design system. The median time fell from 4.2 hours to 2 hours. It was a small test, but the gap is large.', source: 'Sparkbox', url: 'https://sparkbox.com/foundry/design_system_roi_impact_of_design_systems_business_value_carbon_design_system' },
+    example: { stat: '4.2 h → 2 h', statLabel: 'to build the same form', lesson: 'Shared parts cut the time to build, and the cost of every later change.', art: 'race', who: 'Sparkbox and IBM Carbon', text: 'Eight developers built the same form twice: from scratch, then with a design system. The median time fell from 4.2 hours to 2 hours. It was a small test, but the gap is large.', source: 'Sparkbox', url: 'https://sparkbox.com/foundry/design_system_roi_impact_of_design_systems_business_value_carbon_design_system' },
     why: 'Screens that all work the same way need less support and less build time. That lowers the cost to serve each customer.',
   },
   {
     id: 'website', n: 7, when: 'before', name: 'The website', words: ['cac', 'conversion'],
-    example: { who: 'Expedia', text: 'One optional field, Company, confused buyers into typing the wrong address, and their payment failed. Removing the field added about $12 million of profit a year.', source: 'The Mary Sue, from a ZDNet report, 2010', url: 'https://themarysue.com/expedia-12-million-field-delete' },
+    example: { stat: '+$12M', statLabel: 'profit a year, from removing one field', lesson: 'On a form, every extra field has a price.', art: 'field', who: 'Expedia', text: 'One optional field, Company, confused buyers into typing the wrong address, and their payment failed. Removing the field added about $12 million of profit a year.', source: 'The Mary Sue, from a ZDNet report, 2010', url: 'https://themarysue.com/expedia-12-million-field-delete' },
     why: 'The website is the first step for every new customer. It sets what each customer costs to win, and how many visitors ask for a demo.',
   },
   {
     id: 'pa', n: 8, when: 'after', name: 'Product analytics', words: ['churn', 'ttv', 'expansion', 'serve'],
-    example: { who: 'Duolingo', text: 'The team modelled its own usage data, then worked on bringing current users back each day with leaderboards, streaks and better reminders. Daily active users grew 4.5 times in four years.', source: 'Jorge Mazal in Lenny’s Newsletter', url: 'https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth' },
+    example: { stat: '4.5×', statLabel: 'daily active users in four years', lesson: 'Analytics says which number to work on. Design then moves it.', art: 'streak', who: 'Duolingo', text: 'The team modelled its own usage data, then worked on bringing current users back each day with leaderboards, streaks and better reminders. Daily active users grew 4.5 times in four years.', source: 'Jorge Mazal in Lenny’s Newsletter', url: 'https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth' },
     why: 'After launch, the product reports what people really do. Each finding points at one number: customers lost, days to value, features used or tickets raised.',
     brief: {
       title: 'Product analytics, after launch',
@@ -199,7 +208,7 @@ export const stages: Stage[] = [
   },
   {
     id: 'wa', n: 9, when: 'after', name: 'Website analytics', words: ['cac'],
-    example: { who: 'Obama campaign, 2008', text: 'The team tested 24 versions of its sign-up page on 310,382 visitors. The winner lifted sign-ups from 8.26% to 11.6%, which the team estimated at $60 million more in donations.', source: 'Optimizely', url: 'https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/' },
+    example: { stat: '8.26% → 11.6%', statLabel: 'sign-ups on the winning page', lesson: 'The team’s own favourite lost the test. Measure, do not guess.', art: 'abtest', who: 'Obama campaign, 2008', text: 'The team tested 24 versions of its sign-up page on 310,382 visitors. The winner lifted sign-ups from 8.26% to 11.6%, which the team estimated at $60 million more in donations.', source: 'Optimizely', url: 'https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/' },
     why: 'After launch, Google Analytics shows which pages and buttons bring enquiries, so each new customer costs less to win.',
     brief: {
       title: 'Website analytics, after launch',

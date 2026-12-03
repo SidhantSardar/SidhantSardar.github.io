@@ -13,6 +13,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import BowTie from '../../components/BowTie.astro';
+import ExampleArt from '../../components/ExampleArt.astro';
 import { decisions, stages, stops, words } from '../../data/caseStudy';
 import { EMAIL } from '../../data/profile';
 
@@ -279,44 +280,59 @@ const trail = [
       </div>
     </section>
 
-    <!-- Step by step: the business words each step moves, and the decisions made there -->
+    <!-- Step by step. Each step opens with a real case (the number, then the story), then says what the step is,
+         which business words it moves, why that matters, and which decisions were made there. -->
     <section class="pws-board" id="words" aria-labelledby="words-h">
       <div class="section-head">
         <h2 id="words-h">Each step, and the business number it moves</h2>
-        <p>The same story as one table. Every step is tied to the words an owner or a product manager uses, to one real case where design moved that number, and to the decisions made at that step.</p>
+        <p>Every step opens with a real case, where one design decision moved a business number. Then come the step itself, the words an owner uses for it, and the decisions made there.</p>
       </div>
-      <table class="wd">
-        <thead>
-          <tr><th scope="col">Step</th><th scope="col">Business words</th><th scope="col">Why it matters at this step</th><th scope="col">A real example</th><th scope="col">Decisions</th></tr>
-        </thead>
-        <tbody>
-          {stages.map((s, i) => (
-            <tr id={`w-${s.id}`} class:list={{ 'wd-first': i === 0 || stages[i - 1].when !== s.when }}>
-              <th scope="row">
-                <span class="wd-stage mono">{whenLabel(s.when)}</span>
-                <span class="wd-name"><i class="wd-n mono">{two(s.n)}</i>{s.name}</span>
-                <button type="button" class="wd-show" data-stop={firstStop(s.id)}>Show on the map <span aria-hidden="true">↑</span></button>
-              </th>
-              <td data-th="Business words">
+      <ol class="sx">
+        {stages.map((s) => (
+          <li class="sx-row glass" id={`w-${s.id}`}>
+            <!-- the real example: the drawing, the number, the story, the source -->
+            <figure class="sx-ex">
+              <ExampleArt kind={s.example.art} />
+              <figcaption>
+                <p class="sx-stat"><b>{s.example.stat}</b><span>{s.example.statLabel}</span></p>
+                <p class="sx-story"><b>{s.example.who}.</b> {s.example.text}</p>
+                <a class="br-src" href={s.example.url} target="_blank" rel="noopener">Source: {s.example.source} <span aria-hidden="true">↗</span></a>
+              </figcaption>
+            </figure>
+
+            <div class="sx-body">
+              <p class="sx-lesson">{s.example.lesson}</p>
+              <div class="sx-head">
+                <span class="mono">Step {two(s.n)} · {whenLabel(s.when)}</span>
+                <h3>{s.name}</h3>
+              </div>
+              <div class="sx-part">
+                <b class="br-k">Business words</b>
                 <dl class="wd-words">
                   {s.words.map((id) => <div><dt>{word[id].full}</dt><dd>{word[id].plain}</dd></div>)}
                 </dl>
-              </td>
-              <td data-th="Why it matters at this step">{s.why}</td>
-              <td data-th="A real example" class="wd-ex">
-                <b>{s.example.who}</b>
-                <p>{s.example.text}</p>
-                <a class="br-src" href={s.example.url} target="_blank" rel="noopener">Source: {s.example.source} <span aria-hidden="true">↗</span></a>
-              </td>
-              <td data-th="Decisions">
+              </div>
+              <div class="sx-part">
+                <b class="br-k">Why it matters at this step</b>
+                <p>{s.why}</p>
+              </div>
+              <div class="sx-part">
+                <b class="br-k">Decisions at this step</b>
                 {of(s.id).length
-                  ? <div class="wd-dots">{of(s.id).map((d) => <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}</div>
-                  : <span class="wd-none">It feeds every decision before the build.</span>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  ? (
+                    <ul class="sx-dec">
+                      {of(s.id).map((d) => (
+                        <li><a href={`#d-${d.n}`} data-pick={d.n}><span class:list={['wd-dot', d.lane]} aria-hidden="true">{two(d.n)}</span><span>{d.title}</span></a></li>
+                      ))}
+                    </ul>
+                  )
+                  : <p class="wd-none">Research feeds every decision before the build.</p>}
+              </div>
+              <button type="button" class="wd-show" data-stop={firstStop(s.id)}>Show this step on the map <span aria-hidden="true">↑</span></button>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <!-- People: one feature across roles -->
@@ -656,41 +672,44 @@ const trail = [
   .sk .pl{fill:#262A35}
   .sk .dim{fill:rgba(255,255,255,.7)}
 
-  /* the table: each step, its business words, and its decisions */
+  /* step by step: a real example first, then the step, its business words and its decisions */
   .pws-board{margin-bottom:clamp(72px,9vw,120px)}
-  .wd{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
-  :root[data-theme="dark"] .wd{border-color:rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
-  .wd th,.wd td{text-align:left;vertical-align:top;padding:16px 18px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
-  .wd thead th{border-top:0;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--bg-2);white-space:nowrap}
-  .wd tbody th{font-weight:400;width:15%}
-  .wd td{color:var(--muted)}
-  .wd td:nth-child(2){width:21%}
-  .wd td:nth-child(3){width:22%}
-  .wd td:nth-child(4){width:29%}
-  .wd td:nth-child(5){width:13%}
-  .wd-ex b{display:block;color:var(--ink);font-weight:600;font-size:14.5px;margin-bottom:2px}
-  .wd-ex p{font-size:14px;line-height:1.5}
-  .br-src{display:inline-block;margin-top:6px;font-size:12.5px;line-height:1.35;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-  .br-src:hover{text-decoration-color:currentColor}
-  .wd tr.wd-first>*{border-top-color:var(--line-2)}
-  .wd-stage{display:none;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
-  .wd tr.wd-first .wd-stage{display:block}
-  .wd-name{display:flex;gap:8px;align-items:baseline;font:600 16.5px/1.25 var(--display);letter-spacing:-.015em;color:var(--ink)}
-  .wd-n{font:500 11.5px/1 var(--mono);color:var(--dim);letter-spacing:0}
-  .wd-show{margin-top:8px;padding:0;border:0;background:none;font:500 12.5px/1.2 var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:text-decoration-color .2s}
+  .sx{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.2vw,28px)}
+  .sx-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(22px,3.4vw,56px);align-items:start;padding:clamp(16px,2vw,26px);scroll-margin-top:96px}
+  .sx-ex{margin:0;display:grid;gap:16px;min-width:0}
+  .sx-ex .ea{box-shadow:0 1px 2px rgba(10,12,30,.08),0 22px 40px -26px rgba(10,12,60,.55)}
+  :root[data-theme="dark"] .sx-ex .ea{box-shadow:0 0 0 1px rgba(255,255,255,.4),0 26px 50px -24px rgba(46,59,255,.75)}
+  .sx-ex figcaption{display:grid;gap:10px}
+  .sx-stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  .sx-stat b{font:700 clamp(34px,3.8vw,52px)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:var(--soft-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sx-stat span{color:var(--muted);font-size:15px}
+  .sx-story{color:var(--muted);font-size:15.5px;line-height:1.55}
+  .sx-story b{color:var(--ink);font-weight:600}
+  .sx-body{display:grid;gap:18px;align-content:start;min-width:0}
+  .sx-lesson{font-size:clamp(18px,1.7vw,22px);line-height:1.3;font-weight:600;letter-spacing:-.02em;padding-left:14px;border-left:2px solid var(--accent);text-wrap:balance}
+  .sx-head{display:grid;gap:6px}
+  .sx-head .mono{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .sx-head h3{font-size:clamp(24px,2.6vw,34px);line-height:1.05;letter-spacing:-.035em}
+  .sx-part{display:grid;gap:2px}
+  .sx-part>p{color:var(--muted);font-size:15.5px;line-height:1.55}
+  .sx-dec{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+  .sx-dec a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;text-decoration:none;font-size:15.5px;font-weight:500;color:var(--ink)}
+  .sx-dec a:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
+  .sx-dec a:hover .wd-dot{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
+  .wd-show{justify-self:start;padding:0;border:0;background:none;font:500 13px/1.2 var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:text-decoration-color .2s}
   .wd-show:hover{text-decoration-color:currentColor}
   .pws:not(.js) .wd-show{display:none}
   .wd-words{margin:0;display:grid;gap:10px}
-  .wd-words dt{font-weight:600;color:var(--ink);font-size:14.5px}
-  .wd-words dd{margin:1px 0 0;font-size:13.5px;line-height:1.45}
-  .wd-dots{display:flex;flex-wrap:wrap;gap:6px}
+  .wd-words dt{font-weight:600;color:var(--ink);font-size:15px}
+  .wd-words dd{margin:1px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted)}
   .wd-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:500 11px/1 var(--mono);border:1.5px solid var(--ink);color:var(--ink);transition:scale .2s,box-shadow .25s}
   .wd-dot.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
-  .wd-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
+  a.wd-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
   :root[data-theme="dark"] .wd-dot{border-color:rgba(255,255,255,.7)}
   :root[data-theme="dark"] .wd-dot.product{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
-  .wd-none{font-size:13.5px;color:var(--dim)}
-  .wd tr{scroll-margin-top:96px}
+  .wd-none{font-size:15px;color:var(--muted)}
+  .br-src{display:inline-block;justify-self:start;font-size:12.5px;line-height:1.35;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  .br-src:hover{text-decoration-color:currentColor}
 
   /* one feature across roles */
   .pws-team{margin-bottom:clamp(56px,7vw,96px)}
@@ -719,14 +738,7 @@ const trail = [
     .pws-trail li::after{display:none}
   }
   @media (max-width:900px){
-    .wd,.wd tbody,.wd tr,.wd th,.wd td{display:block;width:auto!important}
-    .wd{border:0;background:none!important;overflow:visible}
-    .wd thead{display:none}
-    .wd tbody{display:grid;gap:12px}
-    .wd tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:12px}
-    .wd th,.wd td{padding:0;border:0}
-    .wd-stage{display:block}
-    .wd td[data-th]::before{content:attr(data-th);display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+    .sx-row{grid-template-columns:1fr}
     .pws-method{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pws-method li::after{display:none}
   }
