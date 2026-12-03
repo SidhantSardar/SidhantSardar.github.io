@@ -261,7 +261,7 @@ export const decisions: Decision[] = [
     data: 'New admins faced one long setup form before they could do anything useful.',
     design: 'Three short steps. The first project is created during setup, so the product is useful on day one.',
     metric: 'Sign-ups that create a first project', sample: '40% → 65%',
-    evidence: { title: 'Sign-ups that reach the first useful moment', bars: [{ k: 'AI and machine learning', v: 54.8, label: '54.8%' }, { k: 'CRM and sales', v: 42.6, label: '42.6%' }, { k: 'All SaaS, average', v: 37.5, label: '37.5%' }, { k: 'Marketing tools', v: 24, label: '24%' }], note: 'On average, more than six sign-ups in ten never reach the first useful moment.', source: 'Userpilot benchmark report, 2024', url: 'https://userpilot.com/blog/?p=196703' },
+    evidence: { title: 'Sign-ups that reach the first useful moment', bars: [{ k: 'AI and machine learning', v: 54.8, label: '54.8%' }, { k: 'CRM and sales', v: 42.6, label: '42.6%' }, { k: 'All SaaS, average', v: 37.5, label: '37.5%' }, { k: 'Marketing tools', v: 24, label: '24%' }], note: 'On average, more than six sign-ups in ten never reach the first useful moment.', source: 'Userpilot benchmark report, 2024', url: 'https://userpilot.com/saas-product-metrics/' },
     words: ['activation', 'ttv'],
     money: 'A customer who reaches the first useful moment is far more likely to become a paying customer.',
     principle: 'Progressive disclosure', principlePlain: 'Show only what is needed now. The rest waits until it is useful.', check: 'A walkthrough of each option as a new admin, then a usability test: time to the first project.', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
