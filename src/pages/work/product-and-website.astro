@@ -9,11 +9,12 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import BowTie from '../../components/BowTie.astro';
-import { decisions, story, results, statusLabel } from '../../data/caseStudy';
+import { decisions, story, words, statusLabel } from '../../data/caseStudy';
 import { EMAIL } from '../../data/profile';
 
 const two = (n: number) => String(n).padStart(2, '0');
 const order = story.map((d) => d.n);
+const word = Object.fromEntries(words.map((w) => [w.id, w]));
 const counts = {
   before: decisions.filter((d) => d.when === 'before').length,
   after: decisions.filter((d) => d.when === 'after').length,
@@ -41,7 +42,7 @@ const trail = [
   active="work"
   noindex
 >
-  <div class="in pws">
+  <div class="in pws" data-pws>
     <header class="page-head">
       <a class="back" href="/work/">← Work</a>
       <span class="spec">Case study / Product and website · <span class="kind">Sample</span></span>
@@ -75,6 +76,14 @@ const trail = [
       <div class="section-head">
         <h2 id="story-h">The whole story, decision by decision</h2>
         <p>{counts.before} decisions were made before the product was built, from data. {counts.after} came after launch, from analytics. Pick one to see the options I weighed.</p>
+      </div>
+
+      <div class="pws-words">
+        <span class="mono">Business word</span>
+        <div class="pws-chips" role="group" aria-label="Show the decisions that move one business word">
+          {words.map((w) => <button type="button" class="pws-chip" data-word={w.id} data-plain={w.plain} aria-pressed="false">{w.name}</button>)}
+        </div>
+        <p class="pws-wordline" data-wordline data-idle="Pick a word to light up the decisions that move it." aria-live="polite">Pick a word to light up the decisions that move it.</p>
       </div>
 
       <div class="pws-grid">
@@ -144,7 +153,11 @@ const trail = [
                 </li>
                 <li class="is-money">
                   <span class="ico-tile"><Icon name="trending-up" size={16} /></span>
-                  <div><b class="br-k">Money · {d.word}</b><p>{d.money}</p></div>
+                  <div>
+                    <b class="br-k">Money</b>
+                    <p class="br-words">{d.words.map((id) => <a class="br-word" href={`#w-${id}`} title={word[id].plain}>{word[id].name}</a>)}</p>
+                    <p>{d.money}</p>
+                  </div>
                 </li>
               </ol>
 
@@ -159,27 +172,42 @@ const trail = [
       </div>
     </section>
 
-    <!-- Money: the four things the business gets, and the decisions that feed each one -->
-    <section class="pws-money" aria-labelledby="money-h">
+    <!-- The eleven business words: what each one means, how design moves it,
+         and the decisions that move it before the build and after launch -->
+    <section class="pws-board" id="words" aria-labelledby="words-h">
       <div class="section-head">
-        <h2 id="money-h">What the business gets</h2>
-        <p>Each decision moves one number, and that number feeds one of four results. Pick a dot to open its decision.</p>
+        <h2 id="words-h">Eleven business words, and the decisions that move them</h2>
+        <p>These are the words owners and product managers use, in the order a customer meets them. Each row shows what the word means, how design moves it, and which decisions move it at each stage. Pick a dot to open its decision.</p>
       </div>
-      <div class="pws-results">
-        {results.map((r) => {
-          const list = decisions.filter((d) => d.result === r.id);
-          return (
-            <div class="glass pws-res">
-              <span class="mono">{list.length} decisions</span>
-              <h3>{r.name}</h3>
-              <p>{r.line}</p>
-              <div class="res-dots">
-                {list.map((d) => <a class:list={['res-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <table class="wd">
+        <thead>
+          <tr><th scope="col">Word</th><th scope="col">In plain words</th><th scope="col">Design moves it by</th><th scope="col">Before the build</th><th scope="col">After launch</th></tr>
+        </thead>
+        <tbody>
+          {words.map((w, i) => {
+            const mine = decisions.filter((d) => d.words.includes(w.id));
+            const dots = (when: 'before' | 'after') => {
+              const list = mine.filter((d) => d.when === when);
+              return list.length
+                ? <div class="wd-dots">{list.map((d) => <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}</div>
+                : <span class="wd-none">None yet</span>;
+            };
+            return (
+              <tr id={`w-${w.id}`} class:list={{ 'wd-first': i === 0 || words[i - 1].stage !== w.stage }}>
+                <th scope="row">
+                  <span class="wd-stage mono">{w.stage}</span>
+                  <span class="wd-name">{w.full}</span>
+                  <button type="button" class="wd-show" data-word-show={w.id}>Show on the map <span aria-hidden="true">↑</span></button>
+                </th>
+                <td data-th="In plain words">{w.plain}</td>
+                <td data-th="Design moves it by">{w.design}</td>
+                <td data-th="Before the build">{dots('before')}</td>
+                <td data-th="After launch">{dots('after')}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </section>
 
     <!-- People: one feature across roles -->
@@ -255,6 +283,47 @@ const trail = [
       if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + 20, behavior: calm ? 'auto' : 'smooth' });
       if (o.url) history.replaceState(null, '', `#d-${n}`);
     }
+    // the business-word filter: light up only the decisions that move the picked word
+    const scope = document.querySelector<HTMLElement>('[data-pws]');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.pws-chip'));
+    const wordline = root.querySelector<HTMLElement>('[data-wordline]');
+    let picked = '';
+    const moves = (el: Element | undefined, id: string) => !!el && !!id && ((el as HTMLElement).dataset.words ?? '').split(' ').includes(id);
+    function setWord(id: string, keep = false) {
+      picked = !keep && picked === id ? '' : id;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.word === picked)));
+      bt!.classList.toggle('has-word', !!picked);
+      nodes.forEach((a) => a.classList.toggle('is-w', moves(a, picked)));
+      groups.forEach((g) => g.classList.toggle('is-w', moves(g, picked)));
+      const hits = order.filter((n) => moves(node(n), picked));
+      if (wordline) {
+        const chip = chips.find((c) => c.dataset.word === picked);
+        if (!chip) wordline.textContent = wordline.dataset.idle ?? '';
+        else {
+          const name = document.createElement('b');
+          name.textContent = `${chip.textContent}. `;
+          const list = hits.length > 1 ? `${hits.slice(0, -1).join(', ')} and ${hits[hits.length - 1]}` : String(hits[0]);
+          wordline.replaceChildren(name, `${chip.dataset.plain} Moved by ${hits.length > 1 ? 'decisions' : 'decision'} ${list}.`);
+        }
+      }
+      // on phones the words are one row: keep the picked word in view
+      const on = chips.find((c) => c.dataset.word === picked), box = on?.parentElement;
+      if (on && box && box.scrollWidth > box.clientWidth) {
+        const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+        box.scrollTo({ left: box.scrollLeft + a.left - b.left - (box.clientWidth - a.width) / 2, behavior: calm ? 'auto' : 'smooth' });
+      }
+      if (picked && hits.length && !hits.includes(current)) select(hits[0], { url: true });
+    }
+    chips.forEach((c) => c.addEventListener('click', () => setWord(c.dataset.word ?? '')));
+    // "Show on the map" in the board of words
+    document.querySelectorAll<HTMLButtonElement>('[data-word-show]').forEach((b) => {
+      b.addEventListener('click', () => {
+        setWord(b.dataset.wordShow ?? '', true);
+        root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+    scope?.classList.add('js');
+
     const stepBy = (by: number) => select(order[(order.indexOf(current) + by + order.length) % order.length], { url: true });
 
     root.classList.add('js');
@@ -415,19 +484,49 @@ const trail = [
   :root[data-theme="dark"] .sk :is(.o,.ob){stroke:rgba(255,255,255,.2)}
   .br-opts li:not(.is-chosen) .sk{opacity:.82}
 
-  /* what the business gets */
-  .pws-money{margin-bottom:clamp(72px,9vw,120px)}
-  .pws-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .pws-res{padding:20px;display:grid;gap:8px;align-content:start}
-  .pws-res .mono{color:var(--dim);font-size:11px}
-  .pws-res h3{font-size:20px;line-height:1.15;letter-spacing:-.02em}
-  .pws-res p{color:var(--muted);font-size:14.5px;line-height:1.5}
-  .res-dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .res-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:500 11.5px/1 var(--mono);border:1.5px solid var(--ink);color:var(--ink);transition:scale .2s,box-shadow .25s}
-  .res-dot.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
-  .res-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
-  :root[data-theme="dark"] .res-dot{border-color:rgba(255,255,255,.7)}
-  :root[data-theme="dark"] .res-dot.product{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
+  /* the business-word filter above the map */
+  .pws-words{display:grid;gap:10px;margin-bottom:clamp(24px,3vw,36px)}
+  .pws-words>.mono{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .pws-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .pws-chip{font:500 13.5px/1 var(--body);padding:9px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);white-space:nowrap;transition:border-color .2s,background-color .2s,color .2s,box-shadow .25s}
+  .pws-chip:hover{border-color:var(--accent)}
+  .pws-chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  :root[data-theme="dark"] .pws-chip{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+  :root[data-theme="dark"] .pws-chip[aria-pressed="true"]{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF;box-shadow:0 12px 24px -14px rgba(46,59,255,.9)}
+  .pws-wordline{color:var(--muted);font-size:15px;max-width:78ch;min-height:1.55em}
+  .pws-wordline b{color:var(--ink);font-weight:600}
+  .pws-story:not(.js) .pws-words{display:none}
+
+  /* the business words inside a brief */
+  .br-words{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+  .br-word{font:500 12.5px/1 var(--body);padding:6px 10px;border-radius:999px;text-decoration:none;background:var(--accent-fill);color:var(--on-accent);transition:box-shadow .25s}
+  .br-word:hover{box-shadow:0 0 0 4px var(--accent-soft)}
+
+  /* the board of eleven words */
+  .pws-board{margin-bottom:clamp(72px,9vw,120px)}
+  .wd{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  :root[data-theme="dark"] .wd{border-color:rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+  .wd th,.wd td{text-align:left;vertical-align:top;padding:16px 18px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+  .wd thead th{border-top:0;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--bg-2);white-space:nowrap}
+  .wd tbody th{font-weight:400;width:22%}
+  .wd td{color:var(--muted)}
+  .wd td:nth-child(n+4){width:13%}
+  .wd tr.wd-first>*{border-top-color:var(--line-2)}
+  .wd-stage{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;visibility:hidden}
+  .wd tr.wd-first .wd-stage{visibility:visible}
+  .wd-name{display:block;font:600 16.5px/1.25 var(--display);letter-spacing:-.015em;color:var(--ink)}
+  .wd-show{margin-top:8px;padding:0;border:0;background:none;font:500 12.5px/1.2 var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:text-decoration-color .2s}
+  .wd-show:hover{text-decoration-color:currentColor}
+  .pws:not(.js) .wd-show{display:none}
+  .wd-dots{display:flex;flex-wrap:wrap;gap:6px}
+  .wd-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:500 11px/1 var(--mono);border:1.5px solid var(--ink);color:var(--ink);transition:scale .2s,box-shadow .25s}
+  .wd-dot.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  .wd-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
+  :root[data-theme="dark"] .wd-dot{border-color:rgba(255,255,255,.7)}
+  :root[data-theme="dark"] .wd-dot.product{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
+  .wd-none{font-size:13px;color:var(--dim)}
+  .wd tr:target>*{background:var(--accent-soft)}
+  .wd tr{scroll-margin-top:96px}
 
   /* one feature across roles */
   .pws-team{margin-bottom:clamp(56px,7vw,96px)}
@@ -445,11 +544,22 @@ const trail = [
   @media (max-width:1120px){
     .pws-grid{grid-template-columns:1fr}
     .pws-map{position:static;max-width:860px;margin-inline:auto;width:100%;padding-bottom:48px}
-    .pws-results{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pws-trail{grid-template-columns:repeat(3,minmax(0,1fr))}
     .pws-trail li::after{display:none}
   }
   @media (max-width:900px){
+    .wd,.wd tbody,.wd tr,.wd th,.wd td{display:block;width:auto!important}
+    .wd{border:0;background:none!important;overflow:visible}
+    .wd thead{display:none}
+    .wd tbody{display:grid;gap:12px}
+    .wd tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:10px}
+    .wd th,.wd td{padding:0;border:0}
+    .wd-stage{visibility:visible}
+    .wd td[data-th]::before{content:attr(data-th);display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+    .wd tr:target>*{background:none}
+    .wd tr:target{border-color:var(--accent)}
+    .pws-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scrollbar-width:none}
+    .pws-chips::-webkit-scrollbar{display:none}
     .pws-method{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pws-method li::after{display:none}
   }
@@ -458,7 +568,7 @@ const trail = [
     .pws-story:not(.js) .pws-map{position:static}
   }
   @media (max-width:560px){
-    .pws-method,.pws-results,.pws-trail{grid-template-columns:1fr}
+    .pws-method,.pws-trail{grid-template-columns:1fr}
     .br-opts li{grid-template-columns:104px minmax(0,1fr);gap:10px}
     .br-chain>li{grid-template-columns:32px minmax(0,1fr);gap:10px}
     .br-chain .ico-tile{width:32px;height:32px}

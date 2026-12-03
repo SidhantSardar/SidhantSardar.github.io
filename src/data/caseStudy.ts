@@ -12,7 +12,7 @@
 export type Lane = 'product' | 'website';
 export type When = 'before' | 'after';
 export type Status = 'shipped' | 'proposed' | 'confirm';
-export type Result = 'new' | 'keep' | 'cost' | 'win';
+export type WordId = 'cac' | 'conversion' | 'ttv' | 'activation' | 'mrr' | 'retention' | 'churn' | 'ltv' | 'expansion' | 'nrr' | 'serve';
 
 export interface Option {
   name: string;
@@ -41,10 +41,9 @@ export interface Decision {
   sample: string;
   /** Real numbers, where they exist. Shown with a "Real" tag, above the sample. */
   real?: { value: string; source: string };
-  /** The business word. */
-  word: string;
+  /** The business words this decision moves (see `words` below). The first one is the main one. */
+  words: WordId[];
   money: string;
-  result: Result;
   /** One named design principle. */
   principle: string;
   skills: string[];
@@ -116,7 +115,7 @@ export const decisions: Decision[] = [
     data: 'New admins faced one long setup form before they could do anything useful.',
     design: 'Three short steps. The first AI system is added during setup, so the product is useful on day one.',
     metric: 'Sign-ups that add a first AI system', sample: '40% → 65%',
-    word: 'Activation', result: 'new',
+    words: ['activation', 'ttv'],
     money: 'A customer who reaches the first useful moment is far more likely to become a paying customer.',
     principle: 'Progressive disclosure', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
     options: [
@@ -131,8 +130,8 @@ export const decisions: Decision[] = [
     data: 'A risk assessment had dozens of questions. As one form, people gave up halfway.',
     design: 'One question at a time, one-tap answers, and progress always in view.',
     metric: 'Assessments finished, out of assessments started', sample: '55% → 78%',
-    word: 'Trial-to-paid conversion', result: 'new',
-    money: 'A finished assessment is the step before a live system, and a live system is what turns a trial into a paying customer.',
+    words: ['conversion', 'mrr'],
+    money: 'A finished assessment is the step before a live system. A live system turns a trial into a paying customer, and that is new recurring revenue.',
     principle: 'Recognition over recall', skills: ['Interaction design', 'Prototyping'], people: ['Product owner', 'Engineers'],
     rounds: ['18 card layouts', '3 layouts in 7 states', '7 versions of the flow', 'Final chat'],
     options: [
@@ -147,8 +146,8 @@ export const decisions: Decision[] = [
     data: 'One results page tried to serve managers and reviewers, and worked for neither.',
     design: 'A summary for decisions and a detailed view for evidence, plus a locked view for approvers.',
     metric: 'Days from a result to its approval', sample: '6 days → 2 days',
-    word: 'Retention', result: 'keep',
-    money: 'Faster approvals mean more systems go live, and customers with live systems renew.',
+    words: ['retention', 'ltv'],
+    money: 'Faster approvals mean more systems go live. Customers with live systems renew, and they stay for longer.',
     principle: 'Flexibility for new and expert users', skills: ['UX design', 'User research'], people: ['Product owner', 'QA'],
     options: [
       { name: 'One long report', why: 'Managers have to dig for the answer.', wire: app(H(44, 12, 70) + para(44, 24, 144, 4) + rows(44, 62, 144, 4, 12) + para(44, 112, 144, 1) + scrollbar()) },
@@ -162,7 +161,7 @@ export const decisions: Decision[] = [
     data: 'Guardrails need expertise. Beginners did not know where to start, and experts did not want hand-holding.',
     design: 'Two ways in, one shared screen: start from the assessment’s recommendations, or start from scratch.',
     metric: 'Live systems with guardrails switched on', sample: '45% → 70%',
-    word: 'Retention and expansion', result: 'keep',
+    words: ['retention', 'expansion'],
     money: 'Guardrails in daily use are the reason to renew, and the reason to add more systems.',
     principle: 'Sensible defaults', skills: ['Interaction design', 'UX design'], people: ['Product owner', 'Engineers'],
     options: [
@@ -177,8 +176,8 @@ export const decisions: Decision[] = [
     data: 'A dashboard with no data is an empty page. New users did not know what to do first.',
     design: 'One home screen in three states, from a single next step on day one to a full cost and usage dashboard.',
     metric: 'People active each week', sample: '35% → 55%',
-    word: 'Retention', result: 'keep',
-    money: 'A product people open every week is a product they renew.',
+    words: ['retention', 'ltv'],
+    money: 'A product people open every week is a product they renew, year after year.',
     principle: 'Visibility of system status', skills: ['UX design', 'Interaction design'], people: ['Product owner', 'Engineers'],
     options: [
       { name: 'The full dashboard from day one', why: 'On day one every chart is empty.', wire: app(tiles(44, 12, 144, 3, -1, 22).replace(/class="h"/g, 'class="d"') + R(44, 42, 144, 70, 'ld', 5) + P('M54,96 H178', 'ld')) },
@@ -192,8 +191,8 @@ export const decisions: Decision[] = [
     data: 'Every new feature added screens, and each one drifted a little from the last.',
     design: 'A guide page and shared components, so one change updates the whole product.',
     metric: 'Design and build hours for a new screen', sample: '16 hours → 9 hours',
-    word: 'Cost to build', result: 'cost',
-    money: 'Less time for each screen means more features shipped for the same cost.',
+    words: ['serve'],
+    money: 'Screens that all work the same way are easier to learn and to support, and each new screen costs less to build.',
     principle: 'Consistency and standards', skills: ['Visual design', 'UX design'], people: ['Engineers'],
     options: [
       { name: 'Design each screen on its own', why: 'Every screen ends up slightly different, and slower to build.', wire: frame(R(10, 20, 54, 84, 'o', 5) + H(16, 28, 30) + R(16, 84, 28, 11, 'a', 5.5) + R(73, 20, 54, 84, 'o', 5) + H(79, 34, 22) + R(95, 84, 26, 11, 'o', 1) + R(136, 20, 54, 84, 'o', 5) + H(152, 28, 30) + R(142, 80, 42, 14, 'a', 1)) },
@@ -207,8 +206,8 @@ export const decisions: Decision[] = [
     data: 'A plan ended on its end date, with no warning inside the product.',
     design: 'Show the days left, and give one button to start the renewal talk.',
     metric: 'Renewal talks started 30 days or more before the end date', sample: '20% → 60%',
-    word: 'Churn', result: 'keep',
-    money: 'A renewal that starts early is rarely lost. One that starts on the last day often is.',
+    words: ['churn', 'mrr'],
+    money: 'A renewal that starts early is rarely lost, so the recurring revenue stays. One that starts on the last day often is lost.',
     principle: 'Visibility of system status', skills: ['Data analysis', 'Business thinking'], people: ['Product owner', 'Sales'],
     options: [
       { name: 'One email on the last day', why: 'Too late to start a renewal talk.', wire: frame(R(60, 32, 80, 56, 'o', 4) + P('M60,34 L100,64 L140,34', 'ln') + C(140, 32, 7, 'a') + T(78, 100, 44)) },
@@ -222,7 +221,7 @@ export const decisions: Decision[] = [
     data: 'The time from registering a system to its first live day was mostly waiting between steps, not clicking.',
     design: 'Tell the next person it is their turn, and show who everyone is waiting for.',
     metric: 'Days from registering a system to its first live day', sample: '9 days → 4 days',
-    word: 'Time to value', result: 'new',
+    words: ['ttv', 'activation'],
     money: 'The sooner a customer sees value, the sooner a trial becomes a contract.',
     principle: 'Feedback at every step', skills: ['Data analysis', 'UX design'], people: ['Product owner', 'Engineers'],
     options: [
@@ -237,7 +236,7 @@ export const decisions: Decision[] = [
     data: 'In testing, requests were refused right after a discovered system was registered.',
     design: 'Keep the system running, mark it as not yet assessed, and prompt the owner to finish.',
     metric: 'Requests refused right after registering', sample: '120 a week → 5 a week',
-    word: 'Net revenue retention', result: 'keep',
+    words: ['nrr', 'expansion'],
     money: 'If registering a system breaks it, people stop registering. Each registered system is how an account grows.',
     principle: 'Error prevention', skills: ['Usability testing', 'Interaction design'], people: ['QA', 'Engineers'],
     options: [
@@ -252,7 +251,7 @@ export const decisions: Decision[] = [
     data: 'In testing, a privacy guardrail hid an ordinary word, and a simple question got a wrong answer.',
     design: 'Set the strictness for each kind of data, and let a team test a guardrail on examples before switching it on.',
     metric: 'False alarms in every 1,000 checks', sample: '18 → 4',
-    word: 'Churn and cost to serve', result: 'keep',
+    words: ['churn', 'serve'],
     money: 'Teams keep guardrails they trust switched on, and they renew. Fewer wrong blocks also means fewer support tickets.',
     principle: 'Error prevention', skills: ['Usability testing', 'Data analysis'], people: ['QA', 'Engineers'],
     options: [
@@ -267,8 +266,8 @@ export const decisions: Decision[] = [
     data: 'When a guardrail hid part of a message, the user saw only a strange answer, with no reason.',
     design: 'Mark the place where text was hidden, and ask one question: was this right?',
     metric: 'Support tickets about wrong answers', sample: '14 a month → 5 a month',
-    word: 'Cost to serve', result: 'cost',
-    money: 'Each ticket avoided is support time saved, and the answers tune the guardrails.',
+    words: ['serve', 'retention'],
+    money: 'Each ticket avoided is support time saved. People who understand what happened keep using the product.',
     principle: 'Help people recognise and recover from errors', skills: ['Interaction design', 'Usability testing'], people: ['QA', 'Product owner'],
     options: [
       { name: 'Hide it silently', why: 'The answer is wrong and the user cannot tell why.', wire: frame(R(84, 16, 100, 26, 'a', 7) + T(92, 24, 80, 'ta') + T(92, 32, 54, 'ta') + R(16, 54, 120, 34, 's', 7) + T(24, 63, 100) + T(24, 71, 92) + T(24, 79, 50)) },
@@ -282,7 +281,7 @@ export const decisions: Decision[] = [
     data: 'The buyers are risk, compliance and security leaders. They feel the problem before they know the product.',
     design: 'The page opens with the risk and its cost, then shows the product as the guide.',
     metric: 'Demo requests for every 100 visitors', sample: '1.2 → 2.0',
-    word: 'Conversion rate', result: 'win',
+    words: ['conversion', 'cac'],
     money: 'More demo requests from the same traffic, with no extra spend on ads.',
     principle: 'Tell a story: the customer is the hero', skills: ['UX design', 'Business thinking'], people: ['Sales', 'Product owner'],
     options: [
@@ -297,7 +296,7 @@ export const decisions: Decision[] = [
     data: 'Visitors arrive with different urgent jobs, so one button does not fit all of them.',
     design: 'Four starting points on the page, each named after an urgent job.',
     metric: 'Visitors who pick a starting point', sample: '18% → 34%',
-    word: 'Conversion rate', result: 'win',
+    words: ['conversion'],
     money: 'A visitor who finds their own case fast is more likely to ask for a demo.',
     principle: 'Fewer, clearer choices (Hick’s law)', skills: ['User research', 'UX design'], people: ['Sales'],
     options: [
@@ -312,7 +311,7 @@ export const decisions: Decision[] = [
     data: 'The product had its own website, apart from the company site. Two sites split the search traffic and doubled the upkeep.',
     design: 'The product pages moved into the company site, with a redirect for every old page.',
     metric: 'Search visits kept after the move', sample: '96% kept',
-    word: 'Cost to win a customer', result: 'win',
+    words: ['cac'],
     money: 'One site to run, and every visit builds the same domain, so each new customer costs less to reach.',
     principle: 'Consistency', skills: ['Data analysis', 'UX design'], people: ['Engineers', 'Sales'],
     options: [
@@ -327,8 +326,8 @@ export const decisions: Decision[] = [
     data: 'Screenshots go out of date with every release, load slowly and can show private data.',
     design: 'Every product picture is drawn in code: sharp, light, and changed with a text edit.',
     metric: 'Page load time', sample: '3.1 s → 1.4 s',
-    word: 'Cost to build', result: 'cost',
-    money: 'A faster page keeps more visitors, and an update takes minutes instead of a design round.',
+    words: ['cac'],
+    money: 'A faster page keeps more visitors, and an update takes minutes, so each demo request costs less.',
     principle: 'Simple, minimal design', skills: ['Visual design', 'Prototyping'], people: ['Engineers'],
     options: [
       { name: 'Screenshots', why: 'Out of date after each release, heavy to load, and they can show private data.', wire: site(img(14, 32, 172, 66) + R(14, 104, 172, 5, 'd', 2.5) + R(14, 104, 150, 5, 'h', 2.5)) },
@@ -344,7 +343,7 @@ export const decisions: Decision[] = [
     metric: 'Enquiries by section', sample: 'Footer 5 · Case study 3 · Menu 2',
     // Google Analytics, property "Sidhant Sardar", events report, 5 Nov to 2 Dec 2026 (read on 3 Dec 2026).
     real: { value: '90 visitors → 7 button clicks → 1 contact click', source: 'This site, 5 Nov to 2 Dec 2026, Google Analytics' },
-    word: 'Cost to win a customer', result: 'win',
+    words: ['cac'],
     money: 'Knowing which section earns enquiries shows where the next hour of design should go.',
     principle: 'Close the loop: measure, then change', skills: ['Data analysis', 'Business thinking'], people: ['Sales'],
     options: [
@@ -358,12 +357,20 @@ export const decisions: Decision[] = [
 /** Story order: everything decided before the build, then everything decided after launch. */
 export const story = [...decisions.filter((d) => d.when === 'before'), ...decisions.filter((d) => d.when === 'after')];
 
-/** What the business gets, and which decisions feed it. */
-export const results: { id: Result; name: string; line: string }[] = [
-  { id: 'new', name: 'New recurring revenue', line: 'More trials reach value and become contracts.' },
-  { id: 'keep', name: 'Retention', line: 'Customers keep using the product, renew and grow.' },
-  { id: 'cost', name: 'Lower cost', line: 'Less time to build, and fewer support tickets.' },
-  { id: 'win', name: 'Cost to win a customer', line: 'More enquiries from the same traffic.' },
+/** The eleven business words, in the order a customer meets them: won, started, kept, grown, served.
+    `name` is the short form (chips), `full` adds the abbreviation (the board). */
+export const words: { id: WordId; name: string; full: string; stage: string; plain: string; design: string }[] = [
+  { id: 'cac', name: 'Cost to win a customer', full: 'Cost to win a customer (CAC)', stage: 'Win a customer', plain: 'Sales and marketing spend, divided by new customers.', design: 'A website that turns more visitors into demos.' },
+  { id: 'conversion', name: 'Conversion rate', full: 'Conversion rate', stage: 'Win a customer', plain: 'The share of people who take the step you want: visitor to demo, trial to paid.', design: 'A clear story and one ask per section.' },
+  { id: 'ttv', name: 'Time to value', full: 'Time to value', stage: 'First value', plain: 'Days from sign-up to the first useful moment.', design: 'Removing waiting, not only clicks.' },
+  { id: 'activation', name: 'Activation', full: 'Activation', stage: 'First value', plain: 'A new customer reaches the first useful moment. Here: the first live AI system.', design: 'A shorter setup and a clear next step.' },
+  { id: 'mrr', name: 'Recurring revenue', full: 'Recurring revenue (MRR, ARR)', stage: 'Keep the customer', plain: 'Subscription money that comes in every month or every year.', design: 'Every other word here adds to it or protects it.' },
+  { id: 'retention', name: 'Retention', full: 'Retention', stage: 'Keep the customer', plain: 'The share of customers who stay. The other side of churn.', design: 'A product people come back to every week.' },
+  { id: 'churn', name: 'Churn rate', full: 'Churn rate', stage: 'Keep the customer', plain: 'The share of customers, or of revenue, lost in a period.', design: 'Warnings before trouble, and a product people trust.' },
+  { id: 'ltv', name: 'Lifetime value', full: 'Lifetime value (LTV)', stage: 'Keep the customer', plain: 'All the money one customer pays before they leave.', design: 'Keeping customers longer.' },
+  { id: 'expansion', name: 'Expansion revenue', full: 'Expansion revenue', stage: 'Grow the account', plain: 'Extra money from customers you already have: more seats, more modules.', design: 'Showing people what they do not have yet.' },
+  { id: 'nrr', name: 'Net revenue retention', full: 'Net revenue retention (NRR)', stage: 'Grow the account', plain: 'Revenue from last year’s customers, one year later. Above 100% means growth with no new customers.', design: 'Retention and expansion together.' },
+  { id: 'serve', name: 'Cost to serve', full: 'Cost to serve', stage: 'Run the service', plain: 'Support and onboarding cost per customer.', design: 'Fewer confusing screens, so fewer tickets.' },
 ];
 
 export const statusLabel: Record<Status, string> = { shipped: 'Shipped', proposed: 'Proposed', confirm: 'To confirm' };

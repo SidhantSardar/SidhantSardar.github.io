@@ -42,7 +42,7 @@ const mid = knot.y + knot.h / 2;
   <svg class="bt-svg" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" focusable="false">
     <path class="bt-launch" d={`M${VW / 2},34 V${knot.y - 10} M${VW / 2},${knot.y + knot.h + 10} V${VH - 14}`} />
     {lines.map((l, i) => (
-      <g class:list={['bt-g', `bt-${l.d.lane}`]} data-n={l.d.n} style={`--i:${i}`}>
+      <g class:list={['bt-g', `bt-${l.d.lane}`]} data-n={l.d.n} data-words={l.d.words.join(' ')} style={`--i:${i}`}>
         <path class="bt-line" d={l.path} pathLength="1" />
         <path class="bt-hit" d={l.path} />
       </g>
@@ -69,7 +69,7 @@ const mid = knot.y + knot.h / 2;
       const num = String(l.d.n).padStart(2, '0');
       return interactive
         ? (
-          <a class:list={cls} href={`#d-${l.d.n}`} data-n={l.d.n} style={style} aria-label={`Decision ${l.d.n}: ${l.d.title}. ${l.d.lane === 'product' ? 'Product' : 'Website'}, ${l.d.when === 'before' ? 'before the build' : 'after launch'}.`}>
+          <a class:list={cls} href={`#d-${l.d.n}`} data-n={l.d.n} data-words={l.d.words.join(' ')} style={style} aria-label={`Decision ${l.d.n}: ${l.d.title}. ${l.d.lane === 'product' ? 'Product' : 'Website'}, ${l.d.when === 'before' ? 'before the build' : 'after launch'}.`}>
             <span class="bt-dot" aria-hidden="true">{num}</span>
             <span class="bt-lbl" aria-hidden="true">{l.d.short}</span>
           </a>
@@ -107,6 +107,12 @@ const mid = knot.y + knot.h / 2;
   .bt-g.is-hot .bt-line{stroke:var(--accent);stroke-width:2}
   .bt-g.is-on .bt-line{stroke:var(--accent);stroke-width:2.5}
   .bt.has-on .bt-g:not(.is-on):not(.is-hot) .bt-line{opacity:.55}
+
+  /* one business word is picked: only the decisions that move it stay lit */
+  .bt.bt-live.has-word .bt-g:not(.is-w):not(.is-hot) .bt-line{opacity:.22}
+  .bt.bt-live.has-word .bt-g.is-w:not(.x) .bt-line{stroke:var(--accent);opacity:1}
+  .bt.has-word .bt-node:not(.is-w) :is(.bt-dot,.bt-lbl){opacity:.28}
+  .bt.has-word .bt-node.is-w .bt-lbl{color:var(--ink)}
 
   /* the lines draw themselves the first time the map is seen */
   .bt.will-draw .bt-line{stroke-dasharray:1;stroke-dashoffset:1}
