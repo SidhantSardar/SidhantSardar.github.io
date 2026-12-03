@@ -28,8 +28,9 @@ const todoGuard = {
 // when you publish one, remove its slug from this list.
 const DRAFT_POSTS = ['handoff-files', 'plan-cms-collections', 'webflow-designer-week-one-claude-code'];
 
-// Pages that are still drafts (they also carry noindex). Remove a path from this list when the page is ready.
-const DRAFT_PAGES = ['/work/product-and-website/'];
+// Pages that are still drafts: list a path here (for example '/work/some-page/') and give the page `noindex`.
+// Both keep it out of search until it is ready. Empty when every page is public.
+const DRAFT_PAGES = [];
 
 export default defineConfig({
   site: 'https://www.sidhantsardar.com',
