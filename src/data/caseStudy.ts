@@ -43,6 +43,9 @@ export interface Decision {
   sample: string;
   /** Real numbers, where they exist. Shown with a "Real" tag, above the sample. */
   real?: { value: string; source: string };
+  /** Evidence looked at before the design: a published benchmark, drawn as bars, with its source.
+      `v` sets the length of the bar, `label` is the number shown. Only figures checked against the source. */
+  evidence?: { title: string; bars: { k: string; v: number; label: string }[]; note: string; source: string; url: string };
   /** The business words this decision moves. The first one is the main one. */
   words: WordId[];
   money: string;
@@ -62,6 +65,8 @@ export interface Stage {
   words: WordId[];
   /** How the step and its words are connected. */
   why: string;
+  /** One real, published case where a design decision at this step moved the business number. */
+  example: { who: string; text: string; source: string; url: string };
   /** Three steps have a brief of their own: research, and the two kinds of analytics. */
   brief?: {
     title: string;
@@ -129,44 +134,52 @@ const envelope = () => R(60, 32, 80, 56, 'o', 4) + P('M60,34 L100,64 L140,34', '
 export const stages: Stage[] = [
   {
     id: 'research', n: 1, when: 'before', name: 'Research', words: ['mrr'],
+    example: { who: 'Airbnb, 2009', text: 'Revenue was stuck at $200 a week. The founders went to New York, met the hosts and saw that poor listing photos were the problem. They replaced the photos, and weekly revenue doubled within a week.', source: 'First Round Review', url: 'https://review.firstround.com/how-design-thinking-transformed-airbnb-from-failing-startup-to-billion-dollar-business/' },
     why: 'Before any screen, research finds where the product loses customers or money. Every step after it adds to recurring revenue, or protects it.',
     brief: {
       title: 'Research, before any screen',
-      lead: 'Before I design, I find where the product loses customers or money. That gives every later decision a number to move.',
+      lead: 'Before I design, I collect evidence from three places. Together they show where the product loses customers or money, and give every later decision a number to move.',
       rows: [
-        { icon: 'users-round', k: 'Users', line: 'Who they are, what they are trying to do and what blocks them. From interviews, sales notes and support tickets.' },
-        { icon: 'search-check', k: 'Competitors', line: 'How other products handle the same steps: sign-up, the first task, the price page.' },
-        { icon: 'chart-line', k: 'Current numbers', line: 'Where people drop off today, from the analytics already in place.' },
+        { icon: 'chart-column', k: 'Published benchmarks', line: 'Numbers other teams measured across many products: activation, trial conversion, page conversion. They give a baseline and a fair target.' },
+        { icon: 'search-check', k: 'A teardown of other products', line: 'Go through the same step in five to ten comparable products: sign-up, the first task, the price page. Count the steps, the fields and the minutes, and chart them.' },
+        { icon: 'users-round', k: 'Users and your own numbers', line: 'Interviews, sales notes and support tickets say why. The funnel you already have says where people stop, and how many.' },
       ],
       out: 'A short list of problems, each with a number on it. The ten decisions before the build start from that list.',
     },
   },
   {
     id: 'signup', n: 2, when: 'before', name: 'Sign-up and setup', words: ['activation', 'ttv'],
+    example: { who: 'Duolingo', text: 'People could try a lesson before being asked to sign up. Moving the sign-up screen back a few steps raised daily active users by about 20%.', source: 'First Round Review', url: 'https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker' },
     why: 'Sign-up is where a new customer reaches the first useful moment, or leaves. Reaching it is activation. The days it takes are time to value.',
   },
   {
     id: 'task', n: 3, when: 'before', name: 'The first real task', words: ['conversion', 'mrr'],
+    example: { who: 'A large online shop', text: 'New customers had to register before they could pay. Replacing the Register button with Continue, with no account needed, raised purchases by 45%: about $300 million in the first year.', source: 'Jared Spool, The $300 Million Button', url: 'https://articles.centercentre.com/three_hund_million_button/' },
     why: 'The first real task decides whether a trial becomes a paying customer. That share is the conversion rate, and each conversion is new recurring revenue.',
   },
   {
     id: 'use', n: 4, when: 'before', name: 'Results and daily use', words: ['retention', 'ltv'],
+    example: { who: 'Slack', text: 'Slack found that a team which had exchanged 2,000 messages had really tried the product, and 93% of those teams were still customers. Daily use, not sign-up, was the number to design for.', source: 'First Round Review', url: 'https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy' },
     why: 'A customer who comes back every week renews. The share who stay is retention. The longer they stay, the higher the lifetime value.',
   },
   {
     id: 'grow', n: 5, when: 'before', name: 'Going further', words: ['expansion', 'nrr'],
+    example: { who: 'Figma', text: 'Every file is a link that anyone can open in a browser, so work spreads beyond the design team. About two-thirds of its users are not designers, and its net dollar retention was 132% in early 2025.', source: 'Figma S-1 filing, 2025', url: 'https://www.sec.gov/Archives/edgar/data/1579878/000162828025035381/figma-sx1a.htm' },
     why: 'A customer who uses more of the product pays for more of it. That is expansion revenue. Together with retention it makes net revenue retention.',
   },
   {
     id: 'system', n: 6, when: 'before', name: 'One system', words: ['serve'],
+    example: { who: 'Sparkbox and IBM Carbon', text: 'Eight developers built the same form twice: from scratch, then with a design system. The median time fell from 4.2 hours to 2 hours. It was a small test, but the gap is large.', source: 'Sparkbox', url: 'https://sparkbox.com/foundry/design_system_roi_impact_of_design_systems_business_value_carbon_design_system' },
     why: 'Screens that all work the same way need less support and less build time. That lowers the cost to serve each customer.',
   },
   {
     id: 'website', n: 7, when: 'before', name: 'The website', words: ['cac', 'conversion'],
+    example: { who: 'Expedia', text: 'One optional field, Company, confused buyers into typing the wrong address, and their payment failed. Removing the field added about $12 million of profit a year.', source: 'The Mary Sue, from a ZDNet report, 2010', url: 'https://themarysue.com/expedia-12-million-field-delete' },
     why: 'The website is the first step for every new customer. It sets what each customer costs to win, and how many visitors ask for a demo.',
   },
   {
     id: 'pa', n: 8, when: 'after', name: 'Product analytics', words: ['churn', 'ttv', 'expansion', 'serve'],
+    example: { who: 'Duolingo', text: 'The team modelled its own usage data, then worked on bringing current users back each day with leaderboards, streaks and better reminders. Daily active users grew 4.5 times in four years.', source: 'Jorge Mazal in Lenny’s Newsletter', url: 'https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth' },
     why: 'After launch, the product reports what people really do. Each finding points at one number: customers lost, days to value, features used or tickets raised.',
     brief: {
       title: 'Product analytics, after launch',
@@ -186,6 +199,7 @@ export const stages: Stage[] = [
   },
   {
     id: 'wa', n: 9, when: 'after', name: 'Website analytics', words: ['cac'],
+    example: { who: 'Obama campaign, 2008', text: 'The team tested 24 versions of its sign-up page on 310,382 visitors. The winner lifted sign-ups from 8.26% to 11.6%, which the team estimated at $60 million more in donations.', source: 'Optimizely', url: 'https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/' },
     why: 'After launch, Google Analytics shows which pages and buttons bring enquiries, so each new customer costs less to win.',
     brief: {
       title: 'Website analytics, after launch',
@@ -212,6 +226,7 @@ export const decisions: Decision[] = [
     data: 'New admins faced one long setup form before they could do anything useful.',
     design: 'Three short steps. The first project is created during setup, so the product is useful on day one.',
     metric: 'Sign-ups that create a first project', sample: '40% → 65%',
+    evidence: { title: 'Sign-ups that reach the first useful moment', bars: [{ k: 'AI and machine learning', v: 54.8, label: '54.8%' }, { k: 'CRM and sales', v: 42.6, label: '42.6%' }, { k: 'All SaaS, average', v: 37.5, label: '37.5%' }, { k: 'Marketing tools', v: 24, label: '24%' }], note: 'On average, more than six sign-ups in ten never reach the first useful moment.', source: 'Userpilot benchmark report, 2024', url: 'https://userpilot.com/blog/?p=196703' },
     words: ['activation', 'ttv'],
     money: 'A customer who reaches the first useful moment is far more likely to become a paying customer.',
     principle: 'Progressive disclosure', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
@@ -227,6 +242,7 @@ export const decisions: Decision[] = [
     data: 'The first real task was a questionnaire with dozens of questions. As one form, people gave up halfway.',
     design: 'One question at a time, one-tap answers, and progress always in view.',
     metric: 'Questionnaires finished, out of questionnaires started', sample: '55% → 78%',
+    evidence: { title: 'Free trials that become paying customers', bars: [{ k: 'Card needed to start', v: 48.8, label: '48.8%' }, { k: 'No card needed', v: 18.2, label: '18.2%' }], note: 'With no card on file, fewer than one trial in five pays. The first real task has to earn it.', source: 'First Page Sage, 86 SaaS companies, 2022 to 2025', url: 'https://firstpagesage.com/seo-blog/saas-free-trial-conversion-rate-benchmarks/' },
     words: ['conversion', 'mrr'],
     money: 'Finishing the first real task is what turns a trial into a paying customer, and that is new recurring revenue.',
     principle: 'Recognition over recall', skills: ['Interaction design', 'Prototyping'], people: ['Product owner', 'Engineers'],
@@ -302,6 +318,7 @@ export const decisions: Decision[] = [
     data: 'The buyers are busy managers. They feel the problem before they know the product.',
     design: 'The page opens with the problem and its cost, then shows the product as the way out.',
     metric: 'Demo requests for every 100 visitors', sample: '1.2 → 2.0',
+    evidence: { title: 'Visitors who convert on a landing page (median)', bars: [{ k: 'All industries', v: 6.6, label: '6.6%' }, { k: 'SaaS', v: 3.8, label: '3.8%' }], note: 'SaaS pages convert the least of any industry in the report, so the story on the page has the most to gain.', source: 'Unbounce Conversion Benchmark Report, 2024', url: 'https://unbounce.com/conversion-benchmark-report/' },
     words: ['conversion', 'cac'],
     money: 'More demo requests from the same traffic, with no extra spend on ads.',
     principle: 'Tell a story: the customer is the hero', skills: ['UX design', 'Business thinking'], people: ['Sales', 'Product owner'],
@@ -332,6 +349,7 @@ export const decisions: Decision[] = [
     data: 'The demo form asked nine questions. Many visitors started it and left.',
     design: 'Three fields on the form. The other questions are asked on the call.',
     metric: 'Forms finished, out of forms started', sample: '30% → 55%',
+    evidence: { title: 'Why shoppers abandon a checkout form', bars: [{ k: 'The site wanted an account', v: 18, label: '18%' }, { k: 'Too long or complicated', v: 17, label: '17%' }], note: 'From online shops, the most studied forms on the web. The same study finds most checkouts could show 20% to 60% fewer fields.', source: 'Baymard Institute', url: 'https://baymard.com/blog/cart-abandonment-rate' },
     words: ['conversion', 'cac'],
     money: 'More finished forms from the same visitors means each demo costs less to win.',
     principle: 'Ask only for what you need', skills: ['UX design', 'Data analysis'], people: ['Sales'],
@@ -347,6 +365,7 @@ export const decisions: Decision[] = [
     data: 'Screenshots go out of date with every release, load slowly and can show private data.',
     design: 'Every product picture is drawn in code: sharp, light, and changed with a text edit.',
     metric: 'Page load time', sample: '3.1 s → 1.4 s',
+    evidence: { title: 'More visitors leave as a page gets slower', bars: [{ k: 'Load time 1 s to 3 s', v: 32, label: '+32%' }, { k: 'Load time 1 s to 5 s', v: 90, label: '+90%' }], note: 'The rise in the chance that a visitor leaves without doing anything.', source: 'Google and SOASTA research, 2017', url: 'https://thinkwithgoogle.com/data/page-load-time-statistics' },
     words: ['cac'],
     money: 'A faster page keeps more visitors, and an update takes minutes, so each demo request costs less.',
     principle: 'Simple, minimal design', skills: ['Visual design', 'Prototyping'], people: ['Engineers'],
