@@ -1,82 +1,144 @@
 ---
-// The story map of the sample case study, shaped like a bow tie.
-// Left: decisions made before the product was built, from data. They run into the knot.
-// The knot: the Product and its Website.
-// Right: decisions made after launch, from analytics. They run out of the knot.
+// The story map of the sample case study, shaped like a bow tie. It reads left to right, as one loop:
+//
+//   Research  →  decisions before the build  →  [ Product · Website ]  →  launch
+//   →  analytics (product, website)  →  decisions after launch  →  next release  →  back into the product
+//
+// Left: research sits on top of a line that feeds every decision; each decision runs into the knot.
+// Right: the knot feeds two analytics boxes; each one leads to its decisions; a line along the bottom
+// carries every decision back into the product ("Next release").
 // A filled dot is a product decision. An outlined dot is a website decision.
 //
-// interactive (the case study page): every dot is a link to its brief (#d-1 … #d-16); the page script
-//   turns the links into a switcher. On phones the map becomes one row of dots that scrolls sideways.
-// not interactive (the home page teaser): the same drawing with no links and no names, as decoration.
+// interactive (the case study page): dots and boxes are links to their briefs (#d-1 … #d-16, #s-research,
+//   #s-pa, #s-wa); the page script turns the links into a switcher. On phones the map becomes one row.
+// not interactive (the home page teaser): the same drawing with no links and no decision names.
+import Icon from './Icon.astro';
 import { decisions } from '../data/caseStudy';
 
 interface Props { interactive?: boolean }
 const { interactive = true } = Astro.props;
 
-const VW = 760, VH = 580;
-const knot = { x: 318, y: 253, w: 124, h: 110 };
+const VW = 880, VH = 644;
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const pc = (v: number, of: number) => `${r1((v / of) * 100)}%`;
+const spread = (k: number, top: number, bottom: number) => Array.from({ length: k }, (_, i) => (k === 1 ? (top + bottom) / 2 : top + (i * (bottom - top)) / (k - 1)));
+
+const LX = 34, RX = VW - 34;                       // the two upright lines the dots sit on
+const knot = { x: 340, y: 289, w: 124, h: 110 };
+const kcx = knot.x + knot.w / 2, kr = knot.x + knot.w, kb = knot.y + knot.h;
+const RES = { y: 66 };                             // research, on top of the left line
+const NODE_HW = 76;                                // half the width of an analytics box, in drawing units
+const PA = { x: 572, y: 268 }, WA = { x: 572, y: 524 };
+const RAIL = 602;                                  // the line along the bottom that leads back into the product
 
 const before = decisions.filter((d) => d.when === 'before');
 const after = decisions.filter((d) => d.when === 'after');
-const spread = (k: number, top: number, bottom: number) => Array.from({ length: k }, (_, i) => (k === 1 ? (top + bottom) / 2 : top + (i * (bottom - top)) / (k - 1)));
 
-// where each line meets the knot: product lines on its top half, website lines on its bottom half
-function ends(list: typeof decisions) {
-  const p = list.filter((d) => d.lane === 'product'), w = list.filter((d) => d.lane === 'website');
-  const py = spread(p.length, knot.y + 13, knot.y + 44), wy = spread(w.length, knot.y + 68, knot.y + 98);
-  return list.map((d) => (d.lane === 'product' ? py[p.indexOf(d)] : wy[w.indexOf(d)]));
-}
-const by = spread(before.length, 88, 528), be = ends(before);
-const ay = spread(after.length, 118, 498), ae = ends(after);
+// before the build: ten rows; product lines meet the top half of the knot, website lines the bottom half
+const by = spread(before.length, 124, 564);
+const bp = before.filter((d) => d.lane === 'product'), bw = before.filter((d) => d.lane === 'website');
+const bpe = spread(bp.length, knot.y + 13, knot.y + 44), bwe = spread(bw.length, knot.y + 68, knot.y + 98);
+// after launch: product decisions hang off product analytics, website decisions off website analytics
+const ap = after.filter((d) => d.lane === 'product'), aw = after.filter((d) => d.lane === 'website');
+const apy = spread(ap.length, 124, 412), awy = spread(aw.length, WA.y, WA.y);
 
-const LX = 32, RX = VW - 32; // dot centres
+const linkP = `M${kr},${knot.y + 28} C${kr + 18},${knot.y + 28} ${PA.x - NODE_HW - 18},${PA.y} ${PA.x - NODE_HW},${PA.y}`;
+const linkW = `M${kr},${knot.y + 82} C${kr + 36},${knot.y + 82} ${WA.x - NODE_HW - 34},${WA.y} ${WA.x - NODE_HW},${WA.y}`;
+const back = (y: number) => `V${RAIL - 8} Q${RX},${RAIL} ${RX - 8},${RAIL} H${kcx + 8} Q${kcx},${RAIL} ${kcx},${RAIL - 8} V${kb + 9}`;
+
 const lines = [
-  ...before.map((d, i) => ({ d, side: 'l', x: LX, y: by[i], ye: be[i], path: `M${LX + 14},${r1(by[i])} C286,${r1(by[i])} 252,${r1(be[i])} ${knot.x},${r1(be[i])}` })),
-  ...after.map((d, i) => ({ d, side: 'r', x: RX, y: ay[i], ye: ae[i], path: `M${knot.x + knot.w},${r1(ae[i])} C508,${r1(ae[i])} 474,${r1(ay[i])} ${RX - 14},${r1(ay[i])}` })),
+  ...before.map((d, i) => {
+    const y = r1(by[i]), ye = r1(d.lane === 'product' ? bpe[bp.indexOf(d)] : bwe[bw.indexOf(d)]);
+    const curve = `C306,${y} 274,${ye} ${knot.x},${ye}`;
+    return { d, side: 'l', x: LX, y, under: y > ye + 2, path: `M${LX + 14},${y} ${curve}`, full: `M${LX},${RES.y + 18} V${y} H${LX + 14} ${curve}` };
+  }),
+  ...after.map((d) => {
+    const prod = d.lane === 'product';
+    const y = r1(prod ? apy[ap.indexOf(d)] : awy[aw.indexOf(d)]);
+    const N = prod ? PA : WA, nx = N.x + NODE_HW;
+    const curve = `C${nx + 80},${N.y} ${RX - 126},${y} ${RX - 14},${y}`;
+    return {
+      d, side: 'r', x: RX, y, under: y > N.y + 2,
+      path: `M${nx},${N.y} ${curve}`,
+      full: `${prod ? linkP : linkW} H${nx} ${curve} H${RX} ${back(y)}`,
+    };
+  }),
 ];
-const pc = (v: number, of: number) => `${r1((v / of) * 100)}%`;
-const mid = knot.y + knot.h / 2;
+
+const dot = (l: (typeof lines)[number]) => ({
+  cls: ['bt-node', `bt-${l.d.lane}`, `bt-${l.side}`, l.under ? 'bt-under' : 'bt-over'],
+  style: `left:${pc(l.x, VW)};top:${pc(l.y, VH)}`,
+  num: String(l.d.n).padStart(2, '0'),
+  label: `Decision ${l.d.n}: ${l.d.title}. ${l.d.lane === 'product' ? 'Product' : 'Website'}, ${l.d.when === 'before' ? 'before the build' : 'after launch'}.`,
+});
+const boxes = [
+  { id: 'research', name: 'Research', icon: 'search-check', cls: 'bt-sr', style: `left:${pc(LX - 14, VW)};top:${pc(RES.y, VH)}` },
+  { id: 'pa', name: 'Product analytics', icon: 'chart-line', cls: 'bt-sa', style: `left:${pc(PA.x, VW)};top:${pc(PA.y, VH)};width:${pc(NODE_HW * 2, VW)}` },
+  { id: 'wa', name: 'Website analytics', icon: 'chart-column', cls: 'bt-sa', style: `left:${pc(WA.x, VW)};top:${pc(WA.y, VH)};width:${pc(NODE_HW * 2, VW)}` },
+];
+const box = (id: string) => boxes.find((b) => b.id === id)!;
 ---
 <div class:list={['bt', interactive ? 'bt-live' : 'bt-still']} data-bowtie={interactive ? '' : undefined} style={`--bt-ratio:${VW}/${VH}`}>
   <svg class="bt-svg" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true" focusable="false">
-    <path class="bt-launch" d={`M${VW / 2},34 V${knot.y - 10} M${VW / 2},${knot.y + knot.h + 10} V${VH - 14}`} />
+    <path class="bt-launch" d={`M${kcx},34 V${knot.y - 10}`} />
+    <!-- the shared lines: research down the left, the product to its analytics, and the way back along the bottom -->
+    <path class="bt-rail bt-rail-research" d={`M${LX},${RES.y + 18} V${r1(by[by.length - 1])}`} />
+    <path class="bt-rail bt-rail-pa" d={linkP} />
+    <path class="bt-rail bt-rail-wa" d={linkW} />
+    <path class="bt-rail bt-rail-back" d={`M${RX},${r1(apy[0])} ${back(0)}`} />
+    <polygon class="bt-arrow" points={`${kcx},${kb} ${kcx - 5},${kb + 10} ${kcx + 5},${kb + 10}`} />
     {lines.map((l, i) => (
-      <g class:list={['bt-g', `bt-${l.d.lane}`]} data-n={l.d.n} data-words={l.d.words.join(' ')} style={`--i:${i}`}>
+      <g class:list={['bt-g', `bt-${l.d.lane}`]} data-n={l.d.n} data-stage={l.d.stage} style={`--i:${i}`}>
         <path class="bt-line" d={l.path} pathLength="1" />
+        <path class="bt-full" d={l.full} />
         <path class="bt-hit" d={l.path} />
       </g>
     ))}
     <circle class="bt-run" r="4" />
     <rect class="bt-knot" x={knot.x} y={knot.y} width={knot.w} height={knot.h} rx="18" />
-    <path class="bt-split" d={`M${knot.x + 14},${mid} H${knot.x + knot.w - 14}`} />
-    <text class="bt-kt" x={VW / 2} y={knot.y + 34} text-anchor="middle">Product</text>
-    <text class="bt-kt bt-kw" x={VW / 2} y={knot.y + 89} text-anchor="middle">Website</text>
+    <path class="bt-split" d={`M${knot.x + 14},${knot.y + knot.h / 2} H${kr - 14}`} />
+    <text class="bt-kt" x={kcx} y={knot.y + 34} text-anchor="middle">Product</text>
+    <text class="bt-kt bt-kw" x={kcx} y={knot.y + 89} text-anchor="middle">Website</text>
   </svg>
 
   {interactive && (
     <>
-      <p class="bt-cap bt-cap-l"><b>Before the product is built</b><span>Decisions from data</span></p>
-      <p class="bt-cap bt-cap-c"><span>Launch</span></p>
-      <p class="bt-cap bt-cap-r"><b>After launch</b><span>Decisions from analytics</span></p>
+      <p class="bt-cap bt-cap-l"><b>Before the build</b></p>
+      <p class="bt-cap bt-cap-c" style={`left:${pc(kcx, VW)}`}><span>Launch</span></p>
+      <p class="bt-cap bt-cap-r"><b>After launch</b></p>
+      <p class="bt-cap bt-cap-n" style={`left:${pc((kcx + RX) / 2, VW)};top:${pc(RAIL + 9, VH)}`}><span>Next release: back into the product</span></p>
     </>
   )}
 
+  <!-- dots and boxes, in the order of the story (on phones they are one row, read left to right) -->
   <div class="bt-nodes">
-    {lines.map((l) => {
-      const cls = ['bt-node', `bt-${l.d.lane}`, `bt-${l.side}`, l.y > l.ye + 2 ? 'bt-under' : 'bt-over'];
-      const style = `left:${pc(l.x, VW)};top:${pc(l.y, VH)}`;
-      const num = String(l.d.n).padStart(2, '0');
+    {[box('research')].map((b) => interactive
+      ? <a class:list={['bt-stage', b.cls]} href={`#s-${b.id}`} data-stage={b.id} style={b.style}><Icon name={b.icon} size={14} /><span>{b.name}</span></a>
+      : <span class:list={['bt-stage', b.cls]} style={b.style}><Icon name={b.icon} size={12} /><span>{b.name}</span></span>)}
+    {lines.filter((l) => l.side === 'l').map((l) => {
+      const n = dot(l);
       return interactive
-        ? (
-          <a class:list={cls} href={`#d-${l.d.n}`} data-n={l.d.n} data-words={l.d.words.join(' ')} style={style} aria-label={`Decision ${l.d.n}: ${l.d.title}. ${l.d.lane === 'product' ? 'Product' : 'Website'}, ${l.d.when === 'before' ? 'before the build' : 'after launch'}.`}>
-            <span class="bt-dot" aria-hidden="true">{num}</span>
-            <span class="bt-lbl" aria-hidden="true">{l.d.short}</span>
-          </a>
-        )
-        : <span class:list={cls} style={style}><span class="bt-dot">{num}</span></span>;
+        ? <a class:list={n.cls} href={`#d-${l.d.n}`} data-n={l.d.n} data-stage={l.d.stage} style={n.style} aria-label={n.label}><span class="bt-dot" aria-hidden="true">{n.num}</span><span class="bt-lbl" aria-hidden="true">{l.d.short}</span></a>
+        : <span class:list={n.cls} style={n.style}><span class="bt-dot">{n.num}</span></span>;
     })}
     {interactive && <span class="bt-sep" aria-hidden="true">Launch</span>}
+    {(['pa', 'wa'] as const).map((id) => {
+      const b = box(id);
+      const mine = lines.filter((l) => l.side === 'r' && l.d.stage === id);
+      return (
+        <>
+          {interactive
+            ? <a class:list={['bt-stage', b.cls]} href={`#s-${b.id}`} data-stage={b.id} style={b.style}><Icon name={b.icon} size={14} /><span>{b.name}</span></a>
+            : <span class:list={['bt-stage', b.cls]} style={b.style}><Icon name={b.icon} size={12} /><span>{b.name}</span></span>}
+          {mine.map((l) => {
+            const n = dot(l);
+            return interactive
+              ? <a class:list={n.cls} href={`#d-${l.d.n}`} data-n={l.d.n} data-stage={l.d.stage} style={n.style} aria-label={n.label}><span class="bt-dot" aria-hidden="true">{n.num}</span><span class="bt-lbl" aria-hidden="true">{l.d.short}</span></a>
+              : <span class:list={n.cls} style={n.style}><span class="bt-dot">{n.num}</span></span>;
+          })}
+        </>
+      );
+    })}
   </div>
 
   {interactive && (
@@ -92,7 +154,14 @@ const mid = knot.y + knot.h / 2;
   .bt{position:relative;width:100%;aspect-ratio:var(--bt-ratio)}
   .bt-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .bt-launch{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 5}
-  .bt-line{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-linecap:round;transition:stroke .25s,stroke-width .25s,opacity .25s}
+  .bt-rail{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-linecap:round;transition:stroke .25s}
+  .bt-rail-back{stroke-dasharray:2 6}
+  .bt-arrow{fill:var(--line-2);transition:fill .25s}
+  .bt-line{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-linecap:round;transition:stroke .25s,opacity .25s}
+  /* the whole route of one decision, from where it starts to where it is used: shown when the decision is picked */
+  .bt-full{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+  .bt-g.is-hot .bt-full{opacity:.55}
+  .bt-g.is-on .bt-full{opacity:1}
   .bt-hit{fill:none;stroke:transparent;stroke-width:22;pointer-events:stroke;cursor:pointer}
   .bt-still .bt-hit{pointer-events:none}
   .bt-knot{fill:var(--accent-fill)}
@@ -100,23 +169,14 @@ const mid = knot.y + knot.h / 2;
   .bt-kt{font:600 17px var(--display);letter-spacing:-.02em;fill:#fff}
   .bt-kw{font-weight:500;font-size:15px;fill:rgba(255,255,255,.86)}
   .bt-run{fill:var(--accent);opacity:0;offset-rotate:0deg}
-  .bt.has-run .bt-run{opacity:1;animation:btRun 2.4s cubic-bezier(.5,0,.3,1) infinite}
-  @keyframes btRun{0%{offset-distance:0%;opacity:0}12%{opacity:1}85%{opacity:1}100%{offset-distance:100%;opacity:0}}
-
-  /* a line that is pointed at, or chosen */
-  .bt-g.is-hot .bt-line{stroke:var(--accent);stroke-width:2}
-  .bt-g.is-on .bt-line{stroke:var(--accent);stroke-width:2.5}
-  .bt.has-on .bt-g:not(.is-on):not(.is-hot) .bt-line{opacity:.55}
-
-  /* one business word is picked: only the decisions that move it stay lit */
-  .bt.bt-live.has-word .bt-g:not(.is-w):not(.is-hot) .bt-line{opacity:.22}
-  .bt.bt-live.has-word .bt-g.is-w:not(.x) .bt-line{stroke:var(--accent);opacity:1}
-  .bt.has-word .bt-node:not(.is-w) :is(.bt-dot,.bt-lbl){opacity:.28}
-  .bt.has-word .bt-node.is-w .bt-lbl{color:var(--ink)}
+  .bt.has-run .bt-run{opacity:1;animation:btRun var(--run,2.6s) cubic-bezier(.45,0,.35,1) infinite}
+  @keyframes btRun{0%{offset-distance:0%;opacity:0}8%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+  /* a step with its own brief is picked: its line lights up */
+  .bt[data-on="research"] .bt-rail-research,.bt[data-on="pa"] .bt-rail-pa,.bt[data-on="wa"] .bt-rail-wa{stroke:var(--accent)}
 
   /* the lines draw themselves the first time the map is seen */
   .bt.will-draw .bt-line{stroke-dasharray:1;stroke-dashoffset:1}
-  .bt.will-draw.is-in .bt-line{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1) calc(var(--i) * 45ms),stroke .25s,stroke-width .25s,opacity .25s}
+  .bt.will-draw.is-in .bt-line{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1) calc(var(--i) * 45ms),stroke .25s,opacity .25s}
 
   /* dots and names: plain HTML laid over the drawing, so the type stays sharp and readable */
   .bt-node{position:absolute;width:0;height:0;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
@@ -130,7 +190,7 @@ const mid = knot.y + knot.h / 2;
   .bt-over .bt-lbl{bottom:7px}
   .bt-under .bt-lbl{top:7px}
   .bt-node:hover .bt-dot,.bt-node.is-hot .bt-dot{scale:1.12}
-  .bt-node:hover .bt-lbl,.bt-node.is-hot .bt-lbl{color:var(--ink)}
+  .bt-node:hover .bt-lbl,.bt-node.is-hot .bt-lbl,.bt-node.is-s .bt-lbl{color:var(--ink)}
   .bt-node[aria-current="true"] .bt-dot{scale:1.18;box-shadow:0 0 0 5px var(--accent-soft)}
   .bt-node.bt-website[aria-current="true"] .bt-dot{border-color:var(--accent);color:var(--accent)}
   .bt-node[aria-current="true"] .bt-lbl{color:var(--ink);font-weight:600}
@@ -141,31 +201,47 @@ const mid = knot.y + knot.h / 2;
   .bt-l .bt-lbl::before,.bt-r .bt-lbl::before{content:"";position:absolute;inset:-8px -6px}
   .bt-sep{display:none}
 
+  /* the three boxes: research, product analytics, website analytics */
+  .bt-stage{position:absolute;translate:0 -50%;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:10px;text-decoration:none;
+    font:500 12.5px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line-2);
+    transition:border-color .2s,box-shadow .25s,background-color .2s,color .2s}
+  .bt-stage .ico{flex:none;color:var(--accent)}
+  .bt-sa{translate:-50% -50%;justify-content:center;text-align:left;padding:9px 10px}
+  a.bt-stage:hover{border-color:var(--accent)}
+  .bt-stage[aria-current="true"],.bt-stage.is-rel{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .bt-stage[aria-current="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  .bt-stage[aria-current="true"] .ico{color:var(--on-accent)}
+
   .bt-cap{position:absolute;top:0;margin:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}
   .bt-cap b{font:600 15px/1.2 var(--display);letter-spacing:-.01em;color:var(--ink)}
   .bt-cap-l{left:0}
   .bt-cap-r{right:0;text-align:right}
-  .bt-cap-c{left:50%;translate:-50% 0;top:6px;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-  .bt-legend{position:absolute;left:50%;bottom:-6px;translate:-50% 100%;margin:0;display:flex;gap:18px;white-space:nowrap;font-size:12.5px;color:var(--muted)}
+  .bt-cap-c,.bt-cap-n{translate:-50% 0;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+  .bt-cap-c{top:6px}
+  .bt-legend{position:absolute;left:0;bottom:0;margin:0;display:flex;gap:18px;white-space:nowrap;font-size:12.5px;color:var(--muted)}
   .bt-legend span{display:inline-flex;align-items:center;gap:7px}
   .lg{width:12px;height:12px;border-radius:50%;display:inline-block}
   .lg-p{background:var(--accent-fill)}
   .lg-w{border:1.5px solid var(--ink)}
 
-  /* dark theme: the knot and the chosen line carry a soft blue light */
+  /* dark theme: the knot and the chosen route carry a soft blue light */
   :root[data-theme="dark"] .bt-knot{fill:#2E3BFF;filter:drop-shadow(0 18px 28px rgba(46,59,255,.45))}
-  :root[data-theme="dark"] .bt-g.is-on .bt-line{filter:drop-shadow(0 0 5px rgba(143,155,255,.55))}
+  :root[data-theme="dark"] .bt-g.is-on .bt-full{filter:drop-shadow(0 0 5px rgba(143,155,255,.55))}
   :root[data-theme="dark"] .bt-dot{background:#0B0B0F;border-color:rgba(255,255,255,.7)}
   :root[data-theme="dark"] .bt-node.bt-product .bt-dot{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
   :root[data-theme="dark"] .bt-node[aria-current="true"] .bt-dot{box-shadow:0 0 0 5px rgba(46,59,255,.22),0 10px 22px -10px rgba(46,59,255,.9)}
   :root[data-theme="dark"] .bt-run{fill:#DADEFF;filter:drop-shadow(0 0 5px rgba(143,155,255,.9))}
+  :root[data-theme="dark"] .bt-stage{background:#101015;border-color:rgba(255,255,255,.18)}
+  :root[data-theme="dark"] .bt-stage[aria-current="true"]{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
 
-  /* the still version (home page): no names, a slow pulse runs along the lines */
+  /* the still version (home page): no decision names, a slow pulse runs along the lines */
   .bt-still .bt-dot{left:-11px;top:-11px;width:22px;height:22px;font-size:9.5px}
+  .bt-still .bt-stage{font-size:11px;padding:5px 8px;gap:5px}
+  .bt-still .bt-sa{padding:6px 7px}
   .bt-still .bt-line{animation:btPulse 6.4s ease-in-out calc(var(--i) * .4s) infinite}
   @keyframes btPulse{0%,18%,100%{stroke:var(--line-2)}6%{stroke:var(--accent)}}
 
-  /* phones and narrow screens: the map is one row of dots that scrolls sideways */
+  /* phones and narrow screens: the map is one row that scrolls sideways, in the order of the story */
   @media (max-width:760px){
     .bt-live{aspect-ratio:auto}
     .bt-live .bt-svg,.bt-live .bt-cap,.bt-live .bt-legend{display:none}
@@ -176,8 +252,8 @@ const mid = knot.y + knot.h / 2;
     .bt-live .bt-node::before{display:none}
     .bt-live .bt-dot{left:0;top:0;width:40px;height:40px;font-size:12.5px}
     .bt-live .bt-lbl{display:none}
-    .bt-live .bt-sep{display:inline-flex;order:0;flex:none;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);
+    .bt-live .bt-stage{position:relative;left:auto!important;top:auto!important;width:auto!important;translate:none;flex:none;height:40px;white-space:nowrap;scroll-snap-align:center}
+    .bt-live .bt-sep{display:inline-flex;flex:none;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);
       font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
-    .bt-live .bt-node.bt-r{order:1}
   }
 </style>

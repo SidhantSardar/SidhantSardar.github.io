@@ -1,27 +1,30 @@
 ---
-// Sample case study: one B2B product ("Product") and the website that sells it ("Website").
-// 16 design decisions, each told in four steps: data, design, analytics, money.
-// The map is a bow tie (components/BowTie.astro): decisions before the build run into the product,
-// decisions after launch run out of it. Picking one opens its brief: the options that were weighed,
-// drawn as simple wireframes, and the four steps.
-// All content is in data/caseStudy.ts. Names are removed and every number is a sample.
-// The page is kept out of search (noindex) until Sidhant has confirmed the decisions marked "To confirm".
+// Sample case study: a made-up AI B2B SaaS web application ("Product") and the website that sells it ("Website").
+// Nothing here describes a real company's product. It shows a way of working.
+//
+// The story runs in order (data/caseStudy.ts): research, ten decisions before the build, launch,
+// product analytics and five decisions, website analytics and one decision, then back into the product.
+// Each step carries the business words it moves, so the words appear in the order a product meets them.
+//
+// Layout of the story: a rail of the nine steps, then the map (components/BowTie.astro) beside the brief
+// of whatever is picked. The brief is a card as tall as the map and scrolls inside itself; nothing on
+// this page sticks to the window.
+// The page is kept out of search (noindex) and out of the sitemap while it is a draft.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import BowTie from '../../components/BowTie.astro';
-import { decisions, story, words, statusLabel } from '../../data/caseStudy';
+import { decisions, stages, stops, words } from '../../data/caseStudy';
 import { EMAIL } from '../../data/profile';
 
 const two = (n: number) => String(n).padStart(2, '0');
-const order = story.map((d) => d.n);
 const word = Object.fromEntries(words.map((w) => [w.id, w]));
-const counts = {
-  before: decisions.filter((d) => d.when === 'before').length,
-  after: decisions.filter((d) => d.when === 'after').length,
-};
+const stage = Object.fromEntries(stages.map((s) => [s.id, s]));
+const of = (id: string) => decisions.filter((d) => d.stage === id);
+const firstStop = (id: string) => (stage[id].brief ? `s-${id}` : `d-${of(id)[0].n}`);
+const whenLabel = (w: string) => (w === 'before' ? 'Before the build' : 'After launch');
 
 const method = [
-  { icon: 'database', k: 'Data', q: 'What is true today?', line: 'Research, sales and support notes, old analytics, regulation.' },
+  { icon: 'database', k: 'Data', q: 'What is true today?', line: 'Research, competitors, sales and support notes, the numbers already there.' },
   { icon: 'pen-tool', k: 'Design', q: 'What do we change?', line: 'Options weighed, one chosen, and what was left out.' },
   { icon: 'chart-line', k: 'Analytics', q: 'What do people do now?', line: 'One number that should move, watched after launch.' },
   { icon: 'trending-up', k: 'Money', q: 'What does the business get?', line: 'Churn, retention, recurring revenue or cost.' },
@@ -33,12 +36,12 @@ const trail = [
   { k: 'Design questions', who: 'Me', line: 'The problem, the simplest flow, the risks and what is unclear.', me: true },
   { k: 'Design in Figma', who: 'Me', line: 'The flow and every state. The requirements link to it.', me: true },
   { k: 'Build questions', who: 'Engineers', line: 'How to build it, what can break and how to roll back.', me: false },
-  { k: 'Release and test', who: 'QA and me', line: 'A test log and my own notes from testing the live app.', me: false },
+  { k: 'Release and test', who: 'QA and me', line: 'A test log, and my own notes from testing the live product.', me: false },
 ];
 ---
 <Base
   title="Product and Website · Sample case study · Sidhant Sardar"
-  description="A sample case study: one B2B product and its website, told through 16 design decisions. Each one starts from data and ends in money."
+  description="A sample case study: an AI B2B SaaS product and its website, told step by step through 16 design decisions. Each one starts from data and ends in money."
   active="work"
   noindex
 >
@@ -46,18 +49,18 @@ const trail = [
     <header class="page-head">
       <a class="back" href="/work/">← Work</a>
       <span class="spec">Case study / Product and website · <span class="kind">Sample</span></span>
-      <span class="eyebrow">One B2B AI product · and the website that sells it</span>
+      <span class="eyebrow">An AI B2B SaaS web application · and the website that sells it</span>
       <h1>16 design decisions, from data to money.</h1>
-      <p class="sum">Every decision here follows the same four steps: the data that started it, the design, the analytics that check it, and what the business gets.</p>
+      <p class="sum">The story runs in order: research, design, launch, analytics, then back into the product. Each step names the business number it moves.</p>
       <div class="snap">
-        <div><span>Product</span><b>A B2B AI web app</b></div>
+        <div><span>Product</span><b>An AI B2B SaaS web app</b></div>
         <div><span>Website</span><b>Its marketing site</b></div>
-        <div><span>My role</span><b>UX designer: research, flows, screens, plan rules</b></div>
+        <div><span>My role</span><b>UX designer: research, flows, screens, analytics</b></div>
         <div><span>Team</span><b>Product owner, engineers, QA</b></div>
       </div>
     </header>
 
-    <p class="pd-note pws-note"><b>Sample case study.</b> Based on my real work on a B2B AI product. Names are removed and every number is a sample.</p>
+    <p class="pd-note pws-note"><b>Sample case study.</b> The product and the website are made up to show how I work. Every number is a sample, unless it is marked Real.</p>
 
     <!-- The method: four steps, always in this order -->
     <ol class="pws-method" aria-label="The four steps of every decision">
@@ -71,19 +74,30 @@ const trail = [
       ))}
     </ol>
 
-    <!-- The story: the map on the left, the brief of the chosen decision on the right -->
-    <section class="pws-story" id="story" data-pws-story data-order={order.join(',')} aria-labelledby="story-h">
+    <!-- The story: the steps in order, then the map beside the brief of whatever is picked -->
+    <section class="pws-story" id="story" data-pws-story data-order={stops.join(',')} aria-labelledby="story-h">
       <div class="section-head">
-        <h2 id="story-h">The whole story, decision by decision</h2>
-        <p>{counts.before} decisions were made before the product was built, from data. {counts.after} came after launch, from analytics. Pick one to see the options I weighed.</p>
+        <h2 id="story-h">The whole story, step by step</h2>
+        <p>Research comes first. Ten decisions follow before the build. After launch, analytics lead to six more, and each one goes back into the product.</p>
       </div>
 
-      <div class="pws-words">
-        <span class="mono">Business word</span>
-        <div class="pws-chips" role="group" aria-label="Show the decisions that move one business word">
-          {words.map((w) => <button type="button" class="pws-chip" data-word={w.id} data-plain={w.plain} aria-pressed="false">{w.name}</button>)}
-        </div>
-        <p class="pws-wordline" data-wordline data-idle="Pick a word to light up the decisions that move it." aria-live="polite">Pick a word to light up the decisions that move it.</p>
+      <!-- the nine steps, in order, each with the business word it moves -->
+      <div class="pws-steps">
+        <ol class="pws-rail" aria-label="The steps of the story, in order">
+          {stages.map((s) => (
+            <>
+              {s.id === 'pa' && <li class="rl-launch" aria-hidden="true"><span>Launch</span></li>}
+              <li>
+                <button type="button" class="rl" data-rail={s.id} data-first={firstStop(s.id)} data-why={s.why} data-name={`Step ${s.n}: ${s.name}`}>
+                  <span class="rl-n mono">{two(s.n)}</span>
+                  <span class="rl-name">{s.name}</span>
+                  <span class="rl-word">{word[s.words[0]].name}</span>
+                </button>
+              </li>
+            </>
+          ))}
+        </ol>
+        <p class="pws-why" data-whyline aria-live="polite"></p>
       </div>
 
       <div class="pws-grid">
@@ -92,120 +106,193 @@ const trail = [
         </div>
 
         <div class="pws-side">
-          <div class="pws-nav">
-            <span class="mono">Design brief</span>
-            <div class="pws-step">
-              <button type="button" data-prev aria-label="Previous decision">←</button>
-              <span class="mono" data-pws-count aria-live="polite">1 / {order.length}</span>
-              <button type="button" data-next aria-label="Next decision">→</button>
+          <div class="pws-side-in">
+            <div class="pws-nav">
+              <span class="mono">Design brief</span>
+              <div class="pws-step">
+                <button type="button" data-prev aria-label="Previous step">←</button>
+                <span class="mono" data-pws-count aria-live="polite">1 / {stops.length}</span>
+                <button type="button" data-next aria-label="Next step">→</button>
+              </div>
+            </div>
+
+            <div class="pws-scroll glass" data-scroll tabindex="0" role="region" aria-label="Design brief">
+              {stages.map((s) => (
+                <>
+                  {s.brief && (
+                    <article class="brief" id={`s-${s.id}`} data-key={`s-${s.id}`} data-stage={s.id} aria-labelledby={`s-${s.id}-h`}>
+                      <header class="br-head">
+                        <div class="br-meta">
+                          <span class="br-n br-n-step">{two(s.n)}</span>
+                          <span class="pws-pill">Step {s.n} of {stages.length}</span>
+                          <span class="pws-pill">{whenLabel(s.when)}</span>
+                        </div>
+                        <h3 id={`s-${s.id}-h`}>{s.brief.title}</h3>
+                        <p class="br-lead">{s.brief.lead}</p>
+                      </header>
+
+                      {s.brief.rows && (
+                        <ul class="br-rows">
+                          {s.brief.rows.map((r) => (
+                            <li><span class="ico-tile"><Icon name={r.icon} size={16} /></span><div><b>{r.k}</b><p>{r.line}</p></div></li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {s.brief.funnel && (
+                        <div class="br-funnel">
+                          <p class:list={['br-sample', { 'br-real': s.brief.funnel.tag === 'Real' }]}>
+                            <span class="mono">{s.brief.funnel.tag}</span>
+                            {s.brief.funnel.source && <small>{s.brief.funnel.source}</small>}
+                          </p>
+                          <ul>
+                            {s.brief.funnel.steps.map((f) => (
+                              <li style={`--w:${Math.max(2, Math.round((f.v / s.brief!.funnel!.steps[0].v) * 100))}%`}>
+                                <span class="fn-k">{f.k}</span><i aria-hidden="true"></i><span class="fn-v mono">{f.v}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div class="br-out">
+                        <b class="br-k">What it leads to</b>
+                        <p>{s.brief.out}</p>
+                        <div class="br-dots">
+                          {(s.id === 'research' ? decisions.filter((d) => d.when === 'before') : of(s.id)).map((d) => (
+                            <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} data-stay aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>
+                          ))}
+                        </div>
+                      </div>
+
+                      <footer class="br-tags">
+                        {s.words.map((id) => <span class="chip br-principle" title={word[id].plain}>{word[id].name}</span>)}
+                      </footer>
+                    </article>
+                  )}
+
+                  {of(s.id).map((d) => {
+                    const pick = d.options.find((o) => o.chosen)!;
+                    const rest = d.options.filter((o) => !o.chosen);
+                    const art = (o: (typeof d.options)[number]) => o.image
+                      ? <img class="sk" src={o.image} alt="" loading="lazy" />
+                      : <svg class="sk" viewBox="0 0 200 124" aria-hidden="true" focusable="false" set:html={o.wire} />;
+                    return (
+                      <article class="brief" id={`d-${d.n}`} data-key={`d-${d.n}`} data-stage={d.stage} aria-labelledby={`d-${d.n}-h`}>
+                        <header class="br-head">
+                          <div class="br-meta">
+                            <span class:list={['br-n', d.lane]}>{two(d.n)}</span>
+                            <span class="pws-pill">{d.lane === 'product' ? 'Product' : 'Website'}</span>
+                            <span class="pws-pill">{whenLabel(d.when)}</span>
+                          </div>
+                          <h3 id={`d-${d.n}-h`}>{d.title}</h3>
+                        </header>
+
+                        <!-- where this decision sits in the story, and why that step matters to the business -->
+                        <div class="br-stage">
+                          <span class="mono">Step {s.n} · {s.name}</span>
+                          <p>{s.why}</p>
+                        </div>
+
+                        <ol class="br-chain">
+                          <li>
+                            <span class="ico-tile"><Icon name="database" size={16} /></span>
+                            <div><b class="br-k">Data</b><p>{d.data}</p></div>
+                          </li>
+                          <li>
+                            <span class="ico-tile"><Icon name="pen-tool" size={16} /></span>
+                            <div>
+                              <b class="br-k">Design</b>
+                              <p>{d.design}</p>
+                              <!-- the chosen design, large and in full colour -->
+                              <figure class="br-pick">
+                                {art(pick)}
+                                <figcaption>
+                                  <span class="opt-state"><Icon name="circle-check" size={13} />Chosen</span>
+                                  <b>{pick.name}</b>
+                                  <p>{pick.why}</p>
+                                </figcaption>
+                              </figure>
+                              <ul class="br-rest" aria-label="Options not chosen">
+                                {rest.map((o) => (
+                                  <li>
+                                    {art(o)}
+                                    <div>
+                                      <span class="opt-state">Not chosen</span>
+                                      <b>{o.name}</b>
+                                      <p>{o.why}</p>
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </li>
+                          <li>
+                            <span class="ico-tile"><Icon name="chart-line" size={16} /></span>
+                            <div>
+                              <b class="br-k">Analytics</b>
+                              <p>{d.metric}.</p>
+                              {d.real && <p class="br-sample br-real"><span class="mono">Real</span><b>{d.real.value}</b><small>{d.real.source}</small></p>}
+                              <p class="br-sample"><span class="mono">Sample</span><b>{d.sample}</b></p>
+                            </div>
+                          </li>
+                          <li class="is-money">
+                            <span class="ico-tile"><Icon name="trending-up" size={16} /></span>
+                            <div>
+                              <b class="br-k">Money</b>
+                              <p class="br-words">{d.words.map((id) => <span class="br-word" title={word[id].plain}>{word[id].name}</span>)}</p>
+                              <p>{d.money}</p>
+                            </div>
+                          </li>
+                        </ol>
+
+                        <footer class="br-tags">
+                          <span class="chip br-principle">{d.principle}</span>
+                          {d.skills.map((x) => <span class="chip">{x}</span>)}
+                          {d.people.map((p) => <span class="chip br-who">With {p.toLowerCase()}</span>)}
+                        </footer>
+                      </article>
+                    );
+                  })}
+                </>
+              ))}
             </div>
           </div>
-
-          {story.map((d) => (
-            <article class="brief glass" id={`d-${d.n}`} data-n={d.n} aria-labelledby={`d-${d.n}-h`}>
-              <header class="br-head">
-                <div class="br-meta">
-                  <span class:list={['br-n', d.lane]}>{two(d.n)}</span>
-                  <span class="pws-pill">{d.lane === 'product' ? 'Product' : 'Website'}</span>
-                  <span class="pws-pill">{d.when === 'before' ? 'Before the build' : 'After launch'}</span>
-                  <span class:list={['pws-pill', `st-${d.status}`]}>{statusLabel[d.status]}</span>
-                </div>
-                <h3 id={`d-${d.n}-h`}>{d.title}</h3>
-              </header>
-
-              <ol class="br-chain">
-                <li>
-                  <span class="ico-tile"><Icon name="database" size={16} /></span>
-                  <div><b class="br-k">Data</b><p>{d.data}</p></div>
-                </li>
-                <li>
-                  <span class="ico-tile"><Icon name="pen-tool" size={16} /></span>
-                  <div>
-                    <b class="br-k">Design</b>
-                    <p>{d.design}</p>
-                    <ul class="br-opts" aria-label="Options I weighed">
-                      {d.options.map((o) => (
-                        <li class:list={{ 'is-chosen': o.chosen }}>
-                          {o.image
-                            ? <img class="sk" src={o.image} alt="" loading="lazy" />
-                            : <svg class="sk" viewBox="0 0 200 124" aria-hidden="true" focusable="false" set:html={o.wire} />}
-                          <div>
-                            <span class="opt-state">{o.chosen ? <><Icon name="circle-check" size={13} />Chosen</> : 'Not chosen'}</span>
-                            <b>{o.name}</b>
-                            <p>{o.why}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    {d.rounds && (
-                      <p class="br-rounds"><span class="mono">Rounds</span>{d.rounds.map((r, i) => <>{i > 0 && <i aria-hidden="true">→</i>}<span>{r}</span></>)}</p>
-                    )}
-                  </div>
-                </li>
-                <li>
-                  <span class="ico-tile"><Icon name="chart-line" size={16} /></span>
-                  <div>
-                    <b class="br-k">Analytics</b>
-                    <p>{d.metric}.</p>
-                    {d.real && <p class="br-sample br-real"><span class="mono">Real</span><b>{d.real.value}</b><small>{d.real.source}</small></p>}
-                    <p class="br-sample"><span class="mono">Sample</span><b>{d.sample}</b></p>
-                  </div>
-                </li>
-                <li class="is-money">
-                  <span class="ico-tile"><Icon name="trending-up" size={16} /></span>
-                  <div>
-                    <b class="br-k">Money</b>
-                    <p class="br-words">{d.words.map((id) => <a class="br-word" href={`#w-${id}`} title={word[id].plain}>{word[id].name}</a>)}</p>
-                    <p>{d.money}</p>
-                  </div>
-                </li>
-              </ol>
-
-              <footer class="br-tags">
-                <span class="chip br-principle">{d.principle}</span>
-                {d.skills.map((s) => <span class="chip">{s}</span>)}
-                {d.people.map((p) => <span class="chip br-who">With {p.toLowerCase()}</span>)}
-              </footer>
-            </article>
-          ))}
         </div>
       </div>
     </section>
 
-    <!-- The eleven business words: what each one means, how design moves it,
-         and the decisions that move it before the build and after launch -->
+    <!-- Step by step: the business words each step moves, and the decisions made there -->
     <section class="pws-board" id="words" aria-labelledby="words-h">
       <div class="section-head">
-        <h2 id="words-h">Eleven business words, and the decisions that move them</h2>
-        <p>These are the words owners and product managers use, in the order a customer meets them. Each row shows what the word means, how design moves it, and which decisions move it at each stage. Pick a dot to open its decision.</p>
+        <h2 id="words-h">Each step, and the business number it moves</h2>
+        <p>The same story as one table. Every step of the work is tied to the words an owner or a product manager uses, and to the decisions made at that step. Pick a dot to open its decision.</p>
       </div>
       <table class="wd">
         <thead>
-          <tr><th scope="col">Word</th><th scope="col">In plain words</th><th scope="col">Design moves it by</th><th scope="col">Before the build</th><th scope="col">After launch</th></tr>
+          <tr><th scope="col">Step</th><th scope="col">Business words</th><th scope="col">Why it matters at this step</th><th scope="col">Decisions</th></tr>
         </thead>
         <tbody>
-          {words.map((w, i) => {
-            const mine = decisions.filter((d) => d.words.includes(w.id));
-            const dots = (when: 'before' | 'after') => {
-              const list = mine.filter((d) => d.when === when);
-              return list.length
-                ? <div class="wd-dots">{list.map((d) => <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}</div>
-                : <span class="wd-none">None yet</span>;
-            };
-            return (
-              <tr id={`w-${w.id}`} class:list={{ 'wd-first': i === 0 || words[i - 1].stage !== w.stage }}>
-                <th scope="row">
-                  <span class="wd-stage mono">{w.stage}</span>
-                  <span class="wd-name">{w.full}</span>
-                  <button type="button" class="wd-show" data-word-show={w.id}>Show on the map <span aria-hidden="true">↑</span></button>
-                </th>
-                <td data-th="In plain words">{w.plain}</td>
-                <td data-th="Design moves it by">{w.design}</td>
-                <td data-th="Before the build">{dots('before')}</td>
-                <td data-th="After launch">{dots('after')}</td>
-              </tr>
-            );
-          })}
+          {stages.map((s, i) => (
+            <tr id={`w-${s.id}`} class:list={{ 'wd-first': i === 0 || stages[i - 1].when !== s.when }}>
+              <th scope="row">
+                <span class="wd-stage mono">{whenLabel(s.when)}</span>
+                <span class="wd-name"><i class="wd-n mono">{two(s.n)}</i>{s.name}</span>
+                <button type="button" class="wd-show" data-stop={firstStop(s.id)}>Show on the map <span aria-hidden="true">↑</span></button>
+              </th>
+              <td data-th="Business words">
+                <dl class="wd-words">
+                  {s.words.map((id) => <div><dt>{word[id].full}</dt><dd>{word[id].plain}</dd></div>)}
+                </dl>
+              </td>
+              <td data-th="Why it matters at this step">{s.why}</td>
+              <td data-th="Decisions">
+                {of(s.id).length
+                  ? <div class="wd-dots">{of(s.id).map((d) => <a class:list={['wd-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}</div>
+                  : <span class="wd-none">It feeds every decision before the build.</span>}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </section>
@@ -214,7 +301,7 @@ const trail = [
     <section class="pws-team" aria-labelledby="team-h">
       <div class="section-head">
         <h2 id="team-h">How one feature moves through the team</h2>
-        <p>On onboarding and plans I did both: the screens, and the rules behind them. My two steps are in blue.</p>
+        <p>Five hand-offs, each with one owner. My two steps are in blue, and I stay close to the other three.</p>
       </div>
       <ol class="pws-trail">
         {trail.map((t, i) => (
@@ -239,126 +326,128 @@ const trail = [
 
     <div class="next">
       <span class="eyebrow">Next</span>
-      <a href="/work/altrum-product-design/"><span class="eyebrow">Product design · Client project</span><b>The design process, step by step →</b></a>
+      <a href="/work/"><span class="eyebrow">Work</span><b>All work →</b></a>
     </div>
   </div>
 </Base>
 
 <script>
   // The story switcher. Without this script every brief is simply shown, one after another,
-  // and each dot on the map jumps to its brief.
+  // and each dot or box on the map jumps to its brief.
   const root = document.querySelector<HTMLElement>('[data-pws-story]');
   const bt = root?.querySelector<HTMLElement>('[data-bowtie]');
   if (root && bt) {
-    const nodes = Array.from(bt.querySelectorAll<HTMLAnchorElement>('a.bt-node'));
+    const dots = Array.from(bt.querySelectorAll<HTMLAnchorElement>('a.bt-node'));
+    const boxes = Array.from(bt.querySelectorAll<HTMLAnchorElement>('a.bt-stage'));
     const groups = Array.from(bt.querySelectorAll<SVGGElement>('.bt-g'));
     const strip = bt.querySelector<HTMLElement>('.bt-nodes')!;
     const run = bt.querySelector<SVGCircleElement>('.bt-run');
     const briefs = Array.from(root.querySelectorAll<HTMLElement>('.brief'));
+    const scroller = root.querySelector<HTMLElement>('[data-scroll]');
     const count = root.querySelector<HTMLElement>('[data-pws-count]');
-    const order = (root.dataset.order ?? '').split(',').map(Number);
+    const rail = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rail]'));
+    const why = root.querySelector<HTMLElement>('[data-whyline]');
+    const order = (root.dataset.order ?? '').split(',');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const node = (n: number) => nodes.find((a) => Number(a.dataset.n) === n);
-    const group = (n: number) => groups.find((g) => Number(g.dataset.n) === n);
+    const keyOf = (a: HTMLElement) => (a.dataset.n ? `d-${a.dataset.n}` : `s-${a.dataset.stage}`);
+    const links = [...dots, ...boxes];
     let current = order[0];
 
-    function select(n: number, o: { url?: boolean } = {}) {
-      if (!order.includes(n)) return;
-      current = n;
-      nodes.forEach((a) => (Number(a.dataset.n) === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-      groups.forEach((g) => g.classList.toggle('is-on', Number(g.dataset.n) === n));
-      bt!.classList.add('has-on');
-      briefs.forEach((b) => (b.hidden = Number(b.dataset.n) !== n));
-      if (count) count.textContent = `${order.indexOf(n) + 1} / ${order.length}`;
-      // a small light runs along the chosen line: into the product before the build, out of it after launch
-      const d = group(n)?.querySelector('.bt-line')?.getAttribute('d');
-      if (run && d && !calm) {
-        bt!.classList.remove('has-run');
-        run.style.setProperty('offset-path', `path("${d}")`);
+    // keep the picked item in view inside a row that scrolls sideways (the map and the rail on phones)
+    const centre = (el: HTMLElement | undefined, row: HTMLElement | null | undefined) => {
+      if (!el || !row || row.scrollWidth <= row.clientWidth) return;
+      const a = el.getBoundingClientRect(), b = row.getBoundingClientRect();
+      row.scrollTo({ left: row.scrollLeft + a.left - b.left - (row.clientWidth - a.width) / 2, behavior: calm ? 'auto' : 'smooth' });
+    };
+
+    function select(key: string, o: { url?: boolean } = {}) {
+      if (!order.includes(key)) return;
+      current = key;
+      const brief = briefs.find((b) => b.dataset.key === key);
+      const stage = brief?.dataset.stage ?? '';
+      const isStep = key.startsWith('s-');
+
+      links.forEach((a) => (keyOf(a) === key ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      // the step a decision belongs to: its box on the map and its decisions are marked
+      boxes.forEach((b) => b.classList.toggle('is-rel', !isStep && (b.dataset.stage === stage || (b.dataset.stage === 'research' && !!brief && dots.find((d) => keyOf(d) === key)?.classList.contains('bt-l')))));
+      dots.forEach((d) => d.classList.toggle('is-s', d.dataset.stage === stage));
+      groups.forEach((g) => g.classList.toggle('is-on', `d-${g.dataset.n}` === key));
+      bt!.dataset.on = isStep ? stage : '';
+
+      briefs.forEach((b) => (b.hidden = b !== brief));
+      if (scroller) scroller.scrollTop = 0;
+      if (count) count.textContent = `${order.indexOf(key) + 1} / ${order.length}`;
+
+      // the rail of steps follows along, and says why this step matters
+      const step = rail.find((b) => b.dataset.rail === stage);
+      rail.forEach((b) => (b === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      if (why && step) {
+        const name = document.createElement('b');
+        name.textContent = `${step.dataset.name}. `;
+        why.replaceChildren(name, step.dataset.why ?? '');
+      }
+      centre(step, step?.closest<HTMLElement>('.pws-rail'));
+
+      // a small light runs along the whole route of a decision:
+      //   before the build   research → the decision → into the product
+      //   after launch       the product → its analytics → the decision → back into the product
+      const route = groups.find((g) => `d-${g.dataset.n}` === key)?.querySelector<SVGPathElement>('.bt-full');
+      bt!.classList.remove('has-run');
+      if (run && route && !calm) {
+        run.style.setProperty('offset-path', `path("${route.getAttribute('d')}")`);
+        bt!.style.setProperty('--run', `${Math.max(2.4, route.getTotalLength() / 240).toFixed(1)}s`);
         void run.getBoundingClientRect();
         bt!.classList.add('has-run');
       }
-      // on phones the dots are one row: keep the chosen dot in view
-      const a = node(n);
-      if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + 20, behavior: calm ? 'auto' : 'smooth' });
-      if (o.url) history.replaceState(null, '', `#d-${n}`);
+      centre(links.find((a) => keyOf(a) === key), strip);
+      if (o.url) history.replaceState(null, '', `#${key}`);
     }
-    // the business-word filter: light up only the decisions that move the picked word
-    const scope = document.querySelector<HTMLElement>('[data-pws]');
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.pws-chip'));
-    const wordline = root.querySelector<HTMLElement>('[data-wordline]');
-    let picked = '';
-    const moves = (el: Element | undefined, id: string) => !!el && !!id && ((el as HTMLElement).dataset.words ?? '').split(' ').includes(id);
-    function setWord(id: string, keep = false) {
-      picked = !keep && picked === id ? '' : id;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.word === picked)));
-      bt!.classList.toggle('has-word', !!picked);
-      nodes.forEach((a) => a.classList.toggle('is-w', moves(a, picked)));
-      groups.forEach((g) => g.classList.toggle('is-w', moves(g, picked)));
-      const hits = order.filter((n) => moves(node(n), picked));
-      if (wordline) {
-        const chip = chips.find((c) => c.dataset.word === picked);
-        if (!chip) wordline.textContent = wordline.dataset.idle ?? '';
-        else {
-          const name = document.createElement('b');
-          name.textContent = `${chip.textContent}. `;
-          const list = hits.length > 1 ? `${hits.slice(0, -1).join(', ')} and ${hits[hits.length - 1]}` : String(hits[0]);
-          wordline.replaceChildren(name, `${chip.dataset.plain} Moved by ${hits.length > 1 ? 'decisions' : 'decision'} ${list}.`);
-        }
-      }
-      // on phones the words are one row: keep the picked word in view
-      const on = chips.find((c) => c.dataset.word === picked), box = on?.parentElement;
-      if (on && box && box.scrollWidth > box.clientWidth) {
-        const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
-        box.scrollTo({ left: box.scrollLeft + a.left - b.left - (box.clientWidth - a.width) / 2, behavior: calm ? 'auto' : 'smooth' });
-      }
-      if (picked && hits.length && !hits.includes(current)) select(hits[0], { url: true });
-    }
-    chips.forEach((c) => c.addEventListener('click', () => setWord(c.dataset.word ?? '')));
-    // "Show on the map" in the board of words
-    document.querySelectorAll<HTMLButtonElement>('[data-word-show]').forEach((b) => {
-      b.addEventListener('click', () => {
-        setWord(b.dataset.wordShow ?? '', true);
-        root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-      });
-    });
-    scope?.classList.add('js');
-
     const stepBy = (by: number) => select(order[(order.indexOf(current) + by + order.length) % order.length], { url: true });
 
     root.classList.add('js');
-    nodes.forEach((a) => {
-      const n = Number(a.dataset.n);
-      a.addEventListener('click', (e) => { e.preventDefault(); select(n, { url: true }); });
-      const hot = (on: boolean) => group(n)?.classList.toggle('is-hot', on);
+    document.querySelector('[data-pws]')?.classList.add('js');
+
+    links.forEach((a) => {
+      const key = keyOf(a);
+      a.addEventListener('click', (e) => { e.preventDefault(); select(key, { url: true }); });
+      if (!a.dataset.n) return;
+      const g = groups.find((x) => x.dataset.n === a.dataset.n);
+      const hot = (on: boolean) => g?.classList.toggle('is-hot', on);
       a.addEventListener('pointerenter', () => hot(true));
       a.addEventListener('pointerleave', () => hot(false));
       a.addEventListener('focus', () => hot(true));
       a.addEventListener('blur', () => hot(false));
     });
     groups.forEach((g) => {
-      const n = Number(g.dataset.n);
+      const dot = dots.find((a) => a.dataset.n === g.dataset.n);
       const hit = g.querySelector('.bt-hit');
-      hit?.addEventListener('pointerenter', () => { g.classList.add('is-hot'); node(n)?.classList.add('is-hot'); });
-      hit?.addEventListener('pointerleave', () => { g.classList.remove('is-hot'); node(n)?.classList.remove('is-hot'); });
-      hit?.addEventListener('click', () => select(n, { url: true }));
+      hit?.addEventListener('pointerenter', () => { g.classList.add('is-hot'); dot?.classList.add('is-hot'); });
+      hit?.addEventListener('pointerleave', () => { g.classList.remove('is-hot'); dot?.classList.remove('is-hot'); });
+      hit?.addEventListener('click', () => select(`d-${g.dataset.n}`, { url: true }));
     });
+    rail.forEach((b) => b.addEventListener('click', () => select(b.dataset.first ?? '', { url: true })));
     root.querySelector('[data-prev]')?.addEventListener('click', () => stepBy(-1));
     root.querySelector('[data-next]')?.addEventListener('click', () => stepBy(1));
-    root.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); node(current)?.focus({ preventScroll: true }); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); node(current)?.focus({ preventScroll: true }); }
+    bt.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      stepBy(e.key === 'ArrowRight' ? 1 : -1);
+      links.find((a) => keyOf(a) === current)?.focus({ preventScroll: true });
     });
-    // the dots under "What the business gets" open their decision in the story
+    // dots elsewhere on the page open their decision; from the table they also bring the story into view
+    const toStory = () => root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        select(Number(a.dataset.pick), { url: true });
-        root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        select(`d-${a.dataset.pick}`, { url: true });
+        if (!('stay' in a.dataset)) toStory();
       });
     });
+    document.querySelectorAll<HTMLButtonElement>('[data-stop]').forEach((b) => {
+      b.addEventListener('click', () => { select(b.dataset.stop ?? '', { url: true }); toStory(); });
+    });
 
-    const fromHash = Number((location.hash.match(/^#d-(\d+)$/) ?? [])[1]);
+    const fromHash = location.hash.slice(1);
     select(order.includes(fromHash) ? fromHash : order[0]);
 
     // the lines draw themselves the first time the map comes into view
@@ -373,7 +462,7 @@ const trail = [
 </script>
 
 <style is:global>
-  /* ---------- sample case study page (.cs) ---------- */
+  /* ---------- sample case study page (.pws) ---------- */
   .pws-note{margin-bottom:28px}
   .pws .page-head h1{max-width:14ch}
   .pws .section-head h2{font-size:clamp(28px,3.6vw,44px)}
@@ -392,18 +481,45 @@ const trail = [
   .pws-method li.is-money .ico-tile{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
   :root[data-theme="dark"] .pws-method li.is-money{background:linear-gradient(160deg,#3A46FF,#2330E6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 26px 44px -30px rgba(46,59,255,.9)}
 
-  /* the story: map and brief side by side */
+  /* the rail of steps: the story in order, each step with its business word */
   .pws-story{margin-bottom:clamp(72px,9vw,120px)}
-  .pws-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:clamp(24px,3.2vw,52px);align-items:start}
-  .pws-map{position:sticky;top:88px;padding-bottom:40px;min-width:0}
-  .pws-side{min-width:0;display:grid;gap:12px}
-  .pws-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .pws-steps{display:grid;gap:12px;margin-bottom:clamp(28px,3.4vw,44px)}
+  .pws-rail{list-style:none;margin:0;padding:0;display:flex;gap:8px;align-items:stretch}
+  .pws-rail>li{flex:1 1 0;min-width:0;display:flex}
+  .pws-rail>li.rl-launch{flex:none;align-items:center}
+  .rl-launch span{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent-fill);padding:6px 8px;border-radius:999px;writing-mode:vertical-rl;rotate:180deg}
+  .rl{flex:1;min-width:0;display:grid;gap:4px;align-content:start;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);transition:border-color .2s,background-color .2s,box-shadow .25s}
+  .rl:hover{border-color:var(--accent)}
+  .rl-n{color:var(--dim);font-size:11px}
+  .rl-name{font:600 13.5px/1.2 var(--display);letter-spacing:-.01em;color:var(--ink)}
+  .rl-word{font-size:12px;line-height:1.25;color:var(--accent)}
+  .rl[aria-current="step"]{background:var(--accent-fill);border-color:var(--accent-fill)}
+  .rl[aria-current="step"] :is(.rl-n,.rl-name,.rl-word){color:var(--on-accent)}
+  .rl[aria-current="step"] .rl-word{opacity:.86}
+  :root[data-theme="dark"] .rl{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.1)}
+  :root[data-theme="dark"] .rl[aria-current="step"]{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF;box-shadow:0 14px 28px -16px rgba(46,59,255,.9)}
+  .pws-why{color:var(--muted);font-size:15.5px;line-height:1.5;max-width:86ch;min-height:3em}
+  .pws-why b{color:var(--ink);font-weight:600}
+  .pws-story:not(.js) .pws-steps{display:none}
+
+  /* the map beside the brief. The brief is as tall as the map and scrolls inside its own card. */
+  .pws-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:clamp(24px,3.2vw,52px);align-items:stretch}
+  .pws-map{min-width:0}
+  .pws-side{position:relative;min-width:0}
+  .pws-side-in{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px}
+  .pws-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .pws-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .pws-nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .pws-nav>.mono{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .pws-step{display:flex;align-items:center;gap:10px}
   .pws-step .mono{color:var(--muted);min-width:52px;text-align:center}
   .pws-step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);display:grid;place-items:center;font-size:15px;transition:border-color .2s,background-color .2s,color .2s}
   .pws-step button:hover{border-color:var(--accent);color:var(--accent)}
+  /* without the script every brief is listed, so the card grows instead of scrolling */
   .pws-story:not(.js) .pws-nav{display:none}
+  .pws-story:not(.js) .pws-side-in{position:static}
+  .pws-story:not(.js) .pws-scroll{overflow:visible}
+  .pws-story:not(.js) .brief+.brief{border-top:1px solid var(--line)}
 
   /* one brief */
   .brief{padding:clamp(18px,2vw,24px);display:grid;gap:18px;scroll-margin-top:96px}
@@ -414,18 +530,22 @@ const trail = [
   .br-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .br-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 11.5px/1 var(--mono);margin-right:4px;border:1.5px solid var(--ink)}
   .br-n.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  .br-n-step{border-radius:9px;border-color:var(--accent);color:var(--accent)}
   .pws-pill{font:500 11px/1 var(--mono);padding:5px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
-  .pws-pill.st-shipped{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
-  .pws-pill.st-proposed{border-style:dashed}
-  .pws-pill.st-confirm{border-style:dashed;color:var(--ink);border-color:var(--ink)}
   .brief h3{font-size:clamp(22px,2.2vw,28px);line-height:1.1;letter-spacing:-.03em}
+  .br-lead{color:var(--muted);font-size:15.5px;line-height:1.5}
+
+  /* where a decision sits in the story */
+  .br-stage{display:grid;gap:5px;padding:2px 0 2px 14px;border-left:2px solid var(--accent)}
+  .br-stage .mono{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .br-stage p{color:var(--muted);font-size:14.5px;line-height:1.5}
 
   /* the four steps, down a line */
   .br-chain{list-style:none;margin:0;padding:0;display:grid;gap:18px;position:relative}
   .br-chain>li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start;position:relative}
   .br-chain>li:not(:last-child)::before{content:"";position:absolute;left:17.5px;top:40px;bottom:-14px;width:1px;background:var(--line-2)}
   .br-chain .ico-tile{position:relative;z-index:1}
-  .br-chain .br-k{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:3px 0 5px}
+  .br-k{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:3px 0 5px}
   .br-chain p{font-size:15px;line-height:1.5}
   .br-chain>li.is-money{padding:14px;margin:0 -2px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
   .br-chain>li.is-money .br-k{color:var(--accent)}
@@ -435,97 +555,103 @@ const trail = [
   .br-sample .mono{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:4px;border:1px dashed var(--line-2);color:var(--muted)}
   .br-sample b{font:600 17px/1.2 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .br-real .mono{border-style:solid;border-color:var(--accent);color:var(--accent)}
-  .br-real small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+  .br-sample small{font-size:12.5px;color:var(--muted)}
+  .br-real b+small{flex-basis:100%}
+  .br-words{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+  .br-word{font:500 12.5px/1 var(--body);padding:6px 10px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent)}
 
-  /* the options that were weighed */
-  .br-opts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-  .br-opts li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line)}
-  .br-opts li>div{display:grid;gap:3px}
-  .br-opts b{font-size:14.5px;line-height:1.25;letter-spacing:-.01em}
-  .br-opts p{font-size:13.5px;line-height:1.45;color:var(--muted)}
+  /* the options. The chosen design is large, on white paper, in full colour.
+     The ones not chosen are small and grey, so the eye goes to the choice first. */
+  .br-pick{margin:14px 0 0;display:grid;gap:12px;padding:10px;border-radius:16px;border:1.5px solid var(--accent);background:var(--accent-soft)}
+  .br-pick figcaption{display:grid;gap:3px;padding:0 4px 4px}
+  .br-pick b{font-size:16px;line-height:1.25;letter-spacing:-.01em}
+  .br-pick p{font-size:14px;line-height:1.45;color:var(--muted)}
+  .br-pick .sk{box-shadow:0 1px 2px rgba(10,12,30,.08),0 18px 34px -20px rgba(10,12,60,.5)}
+  :root[data-theme="dark"] .br-pick{background:linear-gradient(180deg,rgba(92,104,255,.22),rgba(92,104,255,.08));box-shadow:0 22px 44px -30px rgba(46,59,255,.95)}
+  :root[data-theme="dark"] .br-pick .sk{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 22px 44px -18px rgba(46,59,255,.8)}
+  .br-rest{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .br-rest li{display:grid;gap:8px;align-content:start;padding:8px;border-radius:12px;border:1px solid var(--line)}
+  .br-rest li>div{display:grid;gap:3px;padding:0 2px 2px}
+  .br-rest b{font-size:13.5px;line-height:1.25}
+  .br-rest p{font-size:13px;line-height:1.4;color:var(--muted)}
+  .br-rest .sk{filter:grayscale(1);opacity:.78}
   .opt-state{display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .br-opts li.is-chosen{border-color:var(--accent);background:var(--accent-soft)}
-  .br-opts li.is-chosen .opt-state{color:var(--accent)}
-  :root[data-theme="dark"] .br-opts li.is-chosen{box-shadow:0 14px 28px -22px rgba(46,59,255,.9)}
-  .br-rounds{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px!important;color:var(--muted)}
-  .br-rounds .mono{font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-right:2px}
-  .br-rounds span:not(.mono){padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);white-space:nowrap}
-  .br-rounds i{color:var(--dim)}
+  .br-pick .opt-state{color:var(--accent)}
   .br-tags{display:flex;flex-wrap:wrap;gap:6px}
   .br-tags .br-principle{color:var(--ink);border-color:var(--ink)}
   .br-tags .br-who{border-style:dashed}
 
-  /* simplified drawings */
-  .sk{display:block;width:100%;height:auto;border-radius:8px}
-  .sk .fr{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
-  .sk .o{fill:none;stroke:var(--line-2);stroke-width:1.2}
-  .sk .ob{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
-  .sk .s{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
-  .sk .d{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
-  .sk .t{fill:color-mix(in srgb,var(--ink) 26%,transparent)}
-  .sk .h{fill:color-mix(in srgb,var(--ink) 72%,transparent)}
-  .sk .a{fill:var(--accent-fill)}
-  .sk .ac{fill:var(--accent)}
-  .sk .as{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
-  .sk .ao{fill:none;stroke:var(--accent);stroke-width:1.4}
-  .sk .ln{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .sk .la{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .sk .ld{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.2;stroke-dasharray:3 3}
-  .sk .lk{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  /* a step's own brief: what is looked at, a funnel, and what it leads to */
+  .br-rows{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .br-rows li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start}
+  .br-rows b{display:block;font-size:15.5px;letter-spacing:-.01em;margin-top:2px}
+  .br-rows p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .br-funnel{display:grid;gap:10px}
+  .br-funnel .br-sample{margin-top:0}
+  .br-funnel ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .br-funnel li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.6fr) 34px;align-items:center;gap:10px}
+  .fn-k{font-size:14px;line-height:1.25}
+  .br-funnel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--accent-fill),var(--accent)) 0 0/var(--w) 100% no-repeat,var(--line)}
+  .fn-v{text-align:right;color:var(--muted)}
+  .br-out{display:grid;gap:8px;padding:14px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
+  .br-out .br-k{color:var(--accent);margin:0}
+  .br-out p{font-size:15px;line-height:1.5;font-weight:500}
+  .br-dots{display:flex;flex-wrap:wrap;gap:6px}
+  :root[data-theme="dark"] .br-out{background:linear-gradient(180deg,rgba(92,104,255,.2),rgba(92,104,255,.08));border-color:rgba(143,155,255,.34)}
+
+  /* simplified drawings: always on white paper, whatever the theme, so the design stands apart from the page */
+  .sk{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+  .sk .fr{fill:#fff;stroke:#DFE2EA;stroke-width:1.5}
+  .sk .o{fill:none;stroke:#C5C9D6;stroke-width:1.2}
+  .sk .ob{fill:#fff;stroke:#C5C9D6;stroke-width:1.2}
+  .sk .s{fill:#EEF0F5}
+  .sk .d{fill:#D3D7E0}
+  .sk .t{fill:#C2C6D2}
+  .sk .h{fill:#262A35}
+  .sk .a{fill:#0000FF}
+  .sk .ac{fill:#0000FF}
+  .sk .as{fill:#E6E8FF;stroke:#0000FF;stroke-width:1}
+  .sk .ao{fill:none;stroke:#0000FF;stroke-width:1.4}
+  .sk .ln{fill:none;stroke:#9AA0B0;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .sk .la{fill:none;stroke:#0000FF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sk .ld{fill:none;stroke:#9AA0B0;stroke-width:1.2;stroke-dasharray:3 3}
+  .sk .lk{fill:none;stroke:#262A35;stroke-width:2;stroke-linecap:round}
   .sk .lw{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .sk .hl{fill:none;stroke:var(--line);stroke-width:1}
+  .sk .hl{fill:none;stroke:#E6E8EE;stroke-width:1}
   .sk .kn{fill:#fff}
-  .sk .kn2{fill:var(--surface);stroke:var(--accent);stroke-width:2}
-  .sk .ta{fill:rgba(255,255,255,.86)}
-  .sk .pl{fill:color-mix(in srgb,var(--ink) 72%,transparent)}
-  .sk .dim{fill:color-mix(in srgb,var(--bg) 66%,transparent)}
-  :root[data-theme="dark"] .sk .fr{fill:#0B0B0F;stroke:rgba(255,255,255,.16)}
-  :root[data-theme="dark"] .sk .ob{fill:#0B0B0F}
-  :root[data-theme="dark"] .sk :is(.o,.ob){stroke:rgba(255,255,255,.2)}
-  .br-opts li:not(.is-chosen) .sk{opacity:.82}
+  .sk .kn2{fill:#fff;stroke:#0000FF;stroke-width:2}
+  .sk .ta{fill:rgba(255,255,255,.88)}
+  .sk .pl{fill:#262A35}
+  .sk .dim{fill:rgba(255,255,255,.7)}
 
-  /* the business-word filter above the map */
-  .pws-words{display:grid;gap:10px;margin-bottom:clamp(24px,3vw,36px)}
-  .pws-words>.mono{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .pws-chips{display:flex;flex-wrap:wrap;gap:8px}
-  .pws-chip{font:500 13.5px/1 var(--body);padding:9px 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);white-space:nowrap;transition:border-color .2s,background-color .2s,color .2s,box-shadow .25s}
-  .pws-chip:hover{border-color:var(--accent)}
-  .pws-chip[aria-pressed="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
-  :root[data-theme="dark"] .pws-chip{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
-  :root[data-theme="dark"] .pws-chip[aria-pressed="true"]{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF;box-shadow:0 12px 24px -14px rgba(46,59,255,.9)}
-  .pws-wordline{color:var(--muted);font-size:15px;max-width:78ch;min-height:1.55em}
-  .pws-wordline b{color:var(--ink);font-weight:600}
-  .pws-story:not(.js) .pws-words{display:none}
-
-  /* the business words inside a brief */
-  .br-words{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
-  .br-word{font:500 12.5px/1 var(--body);padding:6px 10px;border-radius:999px;text-decoration:none;background:var(--accent-fill);color:var(--on-accent);transition:box-shadow .25s}
-  .br-word:hover{box-shadow:0 0 0 4px var(--accent-soft)}
-
-  /* the board of eleven words */
+  /* the table: each step, its business words, and its decisions */
   .pws-board{margin-bottom:clamp(72px,9vw,120px)}
   .wd{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
   :root[data-theme="dark"] .wd{border-color:rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
   .wd th,.wd td{text-align:left;vertical-align:top;padding:16px 18px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
   .wd thead th{border-top:0;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--bg-2);white-space:nowrap}
-  .wd tbody th{font-weight:400;width:22%}
+  .wd tbody th{font-weight:400;width:19%}
   .wd td{color:var(--muted)}
-  .wd td:nth-child(n+4){width:13%}
+  .wd td:nth-child(2){width:30%}
+  .wd td:nth-child(4){width:17%}
   .wd tr.wd-first>*{border-top-color:var(--line-2)}
-  .wd-stage{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;visibility:hidden}
-  .wd tr.wd-first .wd-stage{visibility:visible}
-  .wd-name{display:block;font:600 16.5px/1.25 var(--display);letter-spacing:-.015em;color:var(--ink)}
+  .wd-stage{display:none;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .wd tr.wd-first .wd-stage{display:block}
+  .wd-name{display:flex;gap:8px;align-items:baseline;font:600 16.5px/1.25 var(--display);letter-spacing:-.015em;color:var(--ink)}
+  .wd-n{font:500 11.5px/1 var(--mono);color:var(--dim);letter-spacing:0}
   .wd-show{margin-top:8px;padding:0;border:0;background:none;font:500 12.5px/1.2 var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent;transition:text-decoration-color .2s}
   .wd-show:hover{text-decoration-color:currentColor}
   .pws:not(.js) .wd-show{display:none}
+  .wd-words{margin:0;display:grid;gap:10px}
+  .wd-words dt{font-weight:600;color:var(--ink);font-size:14.5px}
+  .wd-words dd{margin:1px 0 0;font-size:13.5px;line-height:1.45}
   .wd-dots{display:flex;flex-wrap:wrap;gap:6px}
   .wd-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:500 11px/1 var(--mono);border:1.5px solid var(--ink);color:var(--ink);transition:scale .2s,box-shadow .25s}
   .wd-dot.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
   .wd-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
   :root[data-theme="dark"] .wd-dot{border-color:rgba(255,255,255,.7)}
   :root[data-theme="dark"] .wd-dot.product{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
-  .wd-none{font-size:13px;color:var(--dim)}
-  .wd tr:target>*{background:var(--accent-soft)}
+  .wd-none{font-size:13.5px;color:var(--dim)}
   .wd tr{scroll-margin-top:96px}
 
   /* one feature across roles */
@@ -541,9 +667,16 @@ const trail = [
   .pws-trail li.is-me .pws-who{color:var(--accent)}
   :root[data-theme="dark"] .pws-trail li.is-me{background:linear-gradient(180deg,rgba(92,104,255,.2),rgba(92,104,255,.06));border-color:rgba(143,155,255,.34)}
 
+  /* narrower than a laptop: one column. The brief sits under the map at its full height, with no inner scroll. */
   @media (max-width:1120px){
     .pws-grid{grid-template-columns:1fr}
-    .pws-map{position:static;max-width:860px;margin-inline:auto;width:100%;padding-bottom:48px}
+    .pws-map{max-width:900px;margin-inline:auto;width:100%}
+    .pws-side-in{position:static}
+    .pws-scroll{overflow:visible}
+    .pws-rail{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter)}
+    .pws-rail::-webkit-scrollbar{display:none}
+    .pws-rail>li{flex:none;width:150px}
+    .pws-rail>li.rl-launch{width:auto}
     .pws-trail{grid-template-columns:repeat(3,minmax(0,1fr))}
     .pws-trail li::after{display:none}
   }
@@ -552,26 +685,19 @@ const trail = [
     .wd{border:0;background:none!important;overflow:visible}
     .wd thead{display:none}
     .wd tbody{display:grid;gap:12px}
-    .wd tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:10px}
+    .wd tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:12px}
     .wd th,.wd td{padding:0;border:0}
-    .wd-stage{visibility:visible}
-    .wd td[data-th]::before{content:attr(data-th);display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
-    .wd tr:target>*{background:none}
-    .wd tr:target{border-color:var(--accent)}
-    .pws-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scrollbar-width:none}
-    .pws-chips::-webkit-scrollbar{display:none}
+    .wd-stage{display:block}
+    .wd td[data-th]::before{content:attr(data-th);display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
     .pws-method{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pws-method li::after{display:none}
   }
-  @media (max-width:760px){
-    .pws-map{position:sticky;top:60px;z-index:5;padding:6px 0 0;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);width:auto;background:var(--bg);border-bottom:1px solid var(--line)}
-    .pws-story:not(.js) .pws-map{position:static}
-  }
   @media (max-width:560px){
     .pws-method,.pws-trail{grid-template-columns:1fr}
-    .br-opts li{grid-template-columns:104px minmax(0,1fr);gap:10px}
     .br-chain>li{grid-template-columns:32px minmax(0,1fr);gap:10px}
-    .br-chain .ico-tile{width:32px;height:32px}
+    .br-chain .ico-tile,.br-rows .ico-tile{width:32px;height:32px}
+    .br-rows li{grid-template-columns:32px minmax(0,1fr);gap:10px}
     .br-chain>li:not(:last-child)::before{left:15.5px;top:36px}
+    .br-funnel li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 30px}
   }
 </style>
