@@ -10,6 +10,7 @@ import Capabilities from '../components/Capabilities.astro';
 import ToolText from '../components/ToolText.astro';
 import Icon from '../components/Icon.astro';
 import RoleTitle from '../components/RoleTitle.astro';
+import BowTie from '../components/BowTie.astro';
 import { Image } from 'astro:assets';
 import { asset } from '../data/images';
 import gaShot from '../assets/ga-prabuddha.png';
@@ -130,6 +131,23 @@ const services = [
       </figure>
     </div>
   </header>
+
+  <Gap size={120} />
+
+  <!-- FEATURED CASE STUDY: one product and its website, told through 16 decisions. The whole card opens it. -->
+  <section id="featured">
+    <div class="in">
+      <a class="feat glass" href="/work/product-and-website/" data-reveal data-track="cta_click" data-track-cta="featured_case_study" data-track-location="home">
+        <div class="feat-copy">
+          <span class="eyebrow">Case study · Sample</span>
+          <h2>One product, one website, 16 design decisions.</h2>
+          <p>Each decision starts from data and ends in money. See the options I weighed, before the product was built and after launch.</p>
+          <span class="btn primary">Open the case study <span class="ar">→</span></span>
+        </div>
+        <div class="feat-art" aria-hidden="true"><BowTie interactive={false} /></div>
+      </a>
+    </div>
+  </section>
 
   <Gap size={120} />
 
@@ -285,6 +303,15 @@ const services = [
 </Base>
 
 <style>
+  /* Featured case study: copy on the left, the story map on the right */
+  .feat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,64px);align-items:center;padding:clamp(22px,3.4vw,48px);text-decoration:none;transition:border-color .2s,box-shadow .35s}
+  .feat:hover{border-color:var(--accent)}
+  .feat-copy{display:grid;gap:16px;justify-items:start}
+  .feat h2{font-size:clamp(30px,4vw,52px);line-height:1.02}
+  .feat p{color:var(--muted);font-size:17px;max-width:44ch}
+  .feat-art{min-width:0}
+  @media (max-width:900px){.feat{grid-template-columns:1fr}}
+
   /* Case studies: four group cards in a row on wide screens */
   .cs-groups{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .cs-groups .case-body{padding:16px 18px 20px}

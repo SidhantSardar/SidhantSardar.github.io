@@ -1,0 +1,467 @@
+---
+// Sample case study: one B2B product ("Product") and the website that sells it ("Website").
+// 16 design decisions, each told in four steps: data, design, analytics, money.
+// The map is a bow tie (components/BowTie.astro): decisions before the build run into the product,
+// decisions after launch run out of it. Picking one opens its brief: the options that were weighed,
+// drawn as simple wireframes, and the four steps.
+// All content is in data/caseStudy.ts. Names are removed and every number is a sample.
+// The page is kept out of search (noindex) until Sidhant has confirmed the decisions marked "To confirm".
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import BowTie from '../../components/BowTie.astro';
+import { decisions, story, results, statusLabel } from '../../data/caseStudy';
+import { EMAIL } from '../../data/profile';
+
+const two = (n: number) => String(n).padStart(2, '0');
+const order = story.map((d) => d.n);
+const counts = {
+  before: decisions.filter((d) => d.when === 'before').length,
+  after: decisions.filter((d) => d.when === 'after').length,
+};
+
+const method = [
+  { icon: 'database', k: 'Data', q: 'What is true today?', line: 'Research, sales and support notes, old analytics, regulation.' },
+  { icon: 'pen-tool', k: 'Design', q: 'What do we change?', line: 'Options weighed, one chosen, and what was left out.' },
+  { icon: 'chart-line', k: 'Analytics', q: 'What do people do now?', line: 'One number that should move, watched after launch.' },
+  { icon: 'trending-up', k: 'Money', q: 'What does the business get?', line: 'Churn, retention, recurring revenue or cost.' },
+];
+
+// One feature, from requirement to release, with the role that owns each step.
+const trail = [
+  { k: 'Requirements', who: 'Product owner', line: 'Rules, fields, emails and what is out of scope.', me: false },
+  { k: 'Design questions', who: 'Me', line: 'The problem, the simplest flow, the risks and what is unclear.', me: true },
+  { k: 'Design in Figma', who: 'Me', line: 'The flow and every state. The requirements link to it.', me: true },
+  { k: 'Build questions', who: 'Engineers', line: 'How to build it, what can break and how to roll back.', me: false },
+  { k: 'Release and test', who: 'QA and me', line: 'A test log and my own notes from testing the live app.', me: false },
+];
+---
+<Base
+  title="Product and Website · Sample case study · Sidhant Sardar"
+  description="A sample case study: one B2B product and its website, told through 16 design decisions. Each one starts from data and ends in money."
+  active="work"
+  noindex
+>
+  <div class="in pws">
+    <header class="page-head">
+      <a class="back" href="/work/">← Work</a>
+      <span class="spec">Case study / Product and website · <span class="kind">Sample</span></span>
+      <span class="eyebrow">One B2B AI product · and the website that sells it</span>
+      <h1>16 design decisions, from data to money.</h1>
+      <p class="sum">Every decision here follows the same four steps: the data that started it, the design, the analytics that check it, and what the business gets.</p>
+      <div class="snap">
+        <div><span>Product</span><b>A B2B AI web app</b></div>
+        <div><span>Website</span><b>Its marketing site</b></div>
+        <div><span>My role</span><b>UX designer: research, flows, screens, plan rules</b></div>
+        <div><span>Team</span><b>Product owner, engineers, QA</b></div>
+      </div>
+    </header>
+
+    <p class="pd-note pws-note"><b>Sample case study.</b> Based on my real work on a B2B AI product. Names are removed and every number is a sample.</p>
+
+    <!-- The method: four steps, always in this order -->
+    <ol class="pws-method" aria-label="The four steps of every decision">
+      {method.map((m, i) => (
+        <li class:list={['glass', { 'is-money': i === 3 }]}>
+          <span class="ico-tile"><Icon name={m.icon} size={18} /></span>
+          <h2>{m.k}</h2>
+          <p class="pws-q">{m.q}</p>
+          <p>{m.line}</p>
+        </li>
+      ))}
+    </ol>
+
+    <!-- The story: the map on the left, the brief of the chosen decision on the right -->
+    <section class="pws-story" id="story" data-pws-story data-order={order.join(',')} aria-labelledby="story-h">
+      <div class="section-head">
+        <h2 id="story-h">The whole story, decision by decision</h2>
+        <p>{counts.before} decisions were made before the product was built, from data. {counts.after} came after launch, from analytics. Pick one to see the options I weighed.</p>
+      </div>
+
+      <div class="pws-grid">
+        <div class="pws-map">
+          <BowTie />
+        </div>
+
+        <div class="pws-side">
+          <div class="pws-nav">
+            <span class="mono">Design brief</span>
+            <div class="pws-step">
+              <button type="button" data-prev aria-label="Previous decision">←</button>
+              <span class="mono" data-pws-count aria-live="polite">1 / {order.length}</span>
+              <button type="button" data-next aria-label="Next decision">→</button>
+            </div>
+          </div>
+
+          {story.map((d) => (
+            <article class="brief glass" id={`d-${d.n}`} data-n={d.n} aria-labelledby={`d-${d.n}-h`}>
+              <header class="br-head">
+                <div class="br-meta">
+                  <span class:list={['br-n', d.lane]}>{two(d.n)}</span>
+                  <span class="pws-pill">{d.lane === 'product' ? 'Product' : 'Website'}</span>
+                  <span class="pws-pill">{d.when === 'before' ? 'Before the build' : 'After launch'}</span>
+                  <span class:list={['pws-pill', `st-${d.status}`]}>{statusLabel[d.status]}</span>
+                </div>
+                <h3 id={`d-${d.n}-h`}>{d.title}</h3>
+              </header>
+
+              <ol class="br-chain">
+                <li>
+                  <span class="ico-tile"><Icon name="database" size={16} /></span>
+                  <div><b class="br-k">Data</b><p>{d.data}</p></div>
+                </li>
+                <li>
+                  <span class="ico-tile"><Icon name="pen-tool" size={16} /></span>
+                  <div>
+                    <b class="br-k">Design</b>
+                    <p>{d.design}</p>
+                    <ul class="br-opts" aria-label="Options I weighed">
+                      {d.options.map((o) => (
+                        <li class:list={{ 'is-chosen': o.chosen }}>
+                          {o.image
+                            ? <img class="sk" src={o.image} alt="" loading="lazy" />
+                            : <svg class="sk" viewBox="0 0 200 124" aria-hidden="true" focusable="false" set:html={o.wire} />}
+                          <div>
+                            <span class="opt-state">{o.chosen ? <><Icon name="circle-check" size={13} />Chosen</> : 'Not chosen'}</span>
+                            <b>{o.name}</b>
+                            <p>{o.why}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    {d.rounds && (
+                      <p class="br-rounds"><span class="mono">Rounds</span>{d.rounds.map((r, i) => <>{i > 0 && <i aria-hidden="true">→</i>}<span>{r}</span></>)}</p>
+                    )}
+                  </div>
+                </li>
+                <li>
+                  <span class="ico-tile"><Icon name="chart-line" size={16} /></span>
+                  <div>
+                    <b class="br-k">Analytics</b>
+                    <p>{d.metric}.</p>
+                    {d.real && <p class="br-sample br-real"><span class="mono">Real</span><b>{d.real.value}</b><small>{d.real.source}</small></p>}
+                    <p class="br-sample"><span class="mono">Sample</span><b>{d.sample}</b></p>
+                  </div>
+                </li>
+                <li class="is-money">
+                  <span class="ico-tile"><Icon name="trending-up" size={16} /></span>
+                  <div><b class="br-k">Money · {d.word}</b><p>{d.money}</p></div>
+                </li>
+              </ol>
+
+              <footer class="br-tags">
+                <span class="chip br-principle">{d.principle}</span>
+                {d.skills.map((s) => <span class="chip">{s}</span>)}
+                {d.people.map((p) => <span class="chip br-who">With {p.toLowerCase()}</span>)}
+              </footer>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Money: the four things the business gets, and the decisions that feed each one -->
+    <section class="pws-money" aria-labelledby="money-h">
+      <div class="section-head">
+        <h2 id="money-h">What the business gets</h2>
+        <p>Each decision moves one number, and that number feeds one of four results. Pick a dot to open its decision.</p>
+      </div>
+      <div class="pws-results">
+        {results.map((r) => {
+          const list = decisions.filter((d) => d.result === r.id);
+          return (
+            <div class="glass pws-res">
+              <span class="mono">{list.length} decisions</span>
+              <h3>{r.name}</h3>
+              <p>{r.line}</p>
+              <div class="res-dots">
+                {list.map((d) => <a class:list={['res-dot', d.lane]} href={`#d-${d.n}`} data-pick={d.n} aria-label={`Decision ${d.n}: ${d.title}`} title={d.title}>{two(d.n)}</a>)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- People: one feature across roles -->
+    <section class="pws-team" aria-labelledby="team-h">
+      <div class="section-head">
+        <h2 id="team-h">How one feature moves through the team</h2>
+        <p>On onboarding and plans I did both: the screens, and the rules behind them. My two steps are in blue.</p>
+      </div>
+      <ol class="pws-trail">
+        {trail.map((t, i) => (
+          <li class:list={['glass', { 'is-me': t.me }]}>
+            <span class="mono">{two(i + 1)}</span>
+            <h3>{t.k}</h3>
+            <p>{t.line}</p>
+            <span class="pws-who"><Icon name={t.who === 'Me' ? 'user-round' : 'users-round'} size={14} />{t.who}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="case-cta" aria-labelledby="cta-h">
+      <h2 id="cta-h">Need a designer who brings the data?</h2>
+      <p>I design B2B products and their websites end to end, and I can show what each design decision is worth.</p>
+      <div class="row">
+        <a class="btn primary" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Design (from the Product and Website case study)')}`} data-track="contact_click" data-track-method="email" data-track-location="case_study_product_website">Email me <span class="ar">→</span></a>
+        <a class="btn" href="/resume/">See my resume <span class="ar">→</span></a>
+      </div>
+    </section>
+
+    <div class="next">
+      <span class="eyebrow">Next</span>
+      <a href="/work/altrum-product-design/"><span class="eyebrow">Product design · Client project</span><b>The design process, step by step →</b></a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // The story switcher. Without this script every brief is simply shown, one after another,
+  // and each dot on the map jumps to its brief.
+  const root = document.querySelector<HTMLElement>('[data-pws-story]');
+  const bt = root?.querySelector<HTMLElement>('[data-bowtie]');
+  if (root && bt) {
+    const nodes = Array.from(bt.querySelectorAll<HTMLAnchorElement>('a.bt-node'));
+    const groups = Array.from(bt.querySelectorAll<SVGGElement>('.bt-g'));
+    const strip = bt.querySelector<HTMLElement>('.bt-nodes')!;
+    const run = bt.querySelector<SVGCircleElement>('.bt-run');
+    const briefs = Array.from(root.querySelectorAll<HTMLElement>('.brief'));
+    const count = root.querySelector<HTMLElement>('[data-pws-count]');
+    const order = (root.dataset.order ?? '').split(',').map(Number);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const node = (n: number) => nodes.find((a) => Number(a.dataset.n) === n);
+    const group = (n: number) => groups.find((g) => Number(g.dataset.n) === n);
+    let current = order[0];
+
+    function select(n: number, o: { url?: boolean } = {}) {
+      if (!order.includes(n)) return;
+      current = n;
+      nodes.forEach((a) => (Number(a.dataset.n) === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      groups.forEach((g) => g.classList.toggle('is-on', Number(g.dataset.n) === n));
+      bt!.classList.add('has-on');
+      briefs.forEach((b) => (b.hidden = Number(b.dataset.n) !== n));
+      if (count) count.textContent = `${order.indexOf(n) + 1} / ${order.length}`;
+      // a small light runs along the chosen line: into the product before the build, out of it after launch
+      const d = group(n)?.querySelector('.bt-line')?.getAttribute('d');
+      if (run && d && !calm) {
+        bt!.classList.remove('has-run');
+        run.style.setProperty('offset-path', `path("${d}")`);
+        void run.getBoundingClientRect();
+        bt!.classList.add('has-run');
+      }
+      // on phones the dots are one row: keep the chosen dot in view
+      const a = node(n);
+      if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + 20, behavior: calm ? 'auto' : 'smooth' });
+      if (o.url) history.replaceState(null, '', `#d-${n}`);
+    }
+    const stepBy = (by: number) => select(order[(order.indexOf(current) + by + order.length) % order.length], { url: true });
+
+    root.classList.add('js');
+    nodes.forEach((a) => {
+      const n = Number(a.dataset.n);
+      a.addEventListener('click', (e) => { e.preventDefault(); select(n, { url: true }); });
+      const hot = (on: boolean) => group(n)?.classList.toggle('is-hot', on);
+      a.addEventListener('pointerenter', () => hot(true));
+      a.addEventListener('pointerleave', () => hot(false));
+      a.addEventListener('focus', () => hot(true));
+      a.addEventListener('blur', () => hot(false));
+    });
+    groups.forEach((g) => {
+      const n = Number(g.dataset.n);
+      const hit = g.querySelector('.bt-hit');
+      hit?.addEventListener('pointerenter', () => { g.classList.add('is-hot'); node(n)?.classList.add('is-hot'); });
+      hit?.addEventListener('pointerleave', () => { g.classList.remove('is-hot'); node(n)?.classList.remove('is-hot'); });
+      hit?.addEventListener('click', () => select(n, { url: true }));
+    });
+    root.querySelector('[data-prev]')?.addEventListener('click', () => stepBy(-1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => stepBy(1));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); node(current)?.focus({ preventScroll: true }); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); node(current)?.focus({ preventScroll: true }); }
+    });
+    // the dots under "What the business gets" open their decision in the story
+    document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        select(Number(a.dataset.pick), { url: true });
+        root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+      });
+    });
+
+    const fromHash = Number((location.hash.match(/^#d-(\d+)$/) ?? [])[1]);
+    select(order.includes(fromHash) ? fromHash : order[0]);
+
+    // the lines draw themselves the first time the map comes into view
+    if (!calm && 'IntersectionObserver' in window) {
+      bt.classList.add('will-draw');
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((x) => x.isIntersecting)) { bt.classList.add('is-in'); io.disconnect(); }
+      }, { threshold: 0.2 });
+      io.observe(bt);
+    }
+  }
+</script>
+
+<style is:global>
+  /* ---------- sample case study page (.cs) ---------- */
+  .pws-note{margin-bottom:28px}
+  .pws .page-head h1{max-width:14ch}
+  .pws .section-head h2{font-size:clamp(28px,3.6vw,44px)}
+  .pws section{scroll-margin-top:84px}
+
+  /* the method: four steps in a row, the last one filled blue */
+  .pws-method{list-style:none;margin:0 0 clamp(64px,8vw,104px);padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .pws-method li{position:relative;padding:18px;display:grid;gap:6px;align-content:start}
+  .pws-method h2{font-size:22px;letter-spacing:-.02em;margin-top:6px}
+  .pws-method .pws-q{color:var(--ink);font-weight:500;font-size:15px}
+  .pws-method p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .pws-method li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:36px;width:7px;height:7px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);rotate:45deg}
+  .pws-method li.is-money{background:var(--accent-fill);border-color:var(--accent-fill)}
+  .pws-method li.is-money :is(h2,p,.pws-q){color:#fff}
+  .pws-method li.is-money p:not(.pws-q){color:rgba(255,255,255,.84)}
+  .pws-method li.is-money .ico-tile{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+  :root[data-theme="dark"] .pws-method li.is-money{background:linear-gradient(160deg,#3A46FF,#2330E6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 26px 44px -30px rgba(46,59,255,.9)}
+
+  /* the story: map and brief side by side */
+  .pws-story{margin-bottom:clamp(72px,9vw,120px)}
+  .pws-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:clamp(24px,3.2vw,52px);align-items:start}
+  .pws-map{position:sticky;top:88px;padding-bottom:40px;min-width:0}
+  .pws-side{min-width:0;display:grid;gap:12px}
+  .pws-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .pws-nav>.mono{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .pws-step{display:flex;align-items:center;gap:10px}
+  .pws-step .mono{color:var(--muted);min-width:52px;text-align:center}
+  .pws-step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);display:grid;place-items:center;font-size:15px;transition:border-color .2s,background-color .2s,color .2s}
+  .pws-step button:hover{border-color:var(--accent);color:var(--accent)}
+  .pws-story:not(.js) .pws-nav{display:none}
+
+  /* one brief */
+  .brief{padding:clamp(18px,2vw,24px);display:grid;gap:18px;scroll-margin-top:96px}
+  .brief[hidden]{display:none}
+  .pws-story.js .brief:not([hidden]){animation:briefIn .4s cubic-bezier(.2,.7,.2,1)}
+  @keyframes briefIn{from{opacity:0;translate:0 10px}}
+  .br-head{display:grid;gap:12px}
+  .br-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .br-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 11.5px/1 var(--mono);margin-right:4px;border:1.5px solid var(--ink)}
+  .br-n.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  .pws-pill{font:500 11px/1 var(--mono);padding:5px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+  .pws-pill.st-shipped{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
+  .pws-pill.st-proposed{border-style:dashed}
+  .pws-pill.st-confirm{border-style:dashed;color:var(--ink);border-color:var(--ink)}
+  .brief h3{font-size:clamp(22px,2.2vw,28px);line-height:1.1;letter-spacing:-.03em}
+
+  /* the four steps, down a line */
+  .br-chain{list-style:none;margin:0;padding:0;display:grid;gap:18px;position:relative}
+  .br-chain>li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start;position:relative}
+  .br-chain>li:not(:last-child)::before{content:"";position:absolute;left:17.5px;top:40px;bottom:-14px;width:1px;background:var(--line-2)}
+  .br-chain .ico-tile{position:relative;z-index:1}
+  .br-chain .br-k{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:3px 0 5px}
+  .br-chain p{font-size:15px;line-height:1.5}
+  .br-chain>li.is-money{padding:14px;margin:0 -2px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent)}
+  .br-chain>li.is-money .br-k{color:var(--accent)}
+  .br-chain>li.is-money p{font-weight:500}
+  :root[data-theme="dark"] .br-chain>li.is-money{background:linear-gradient(180deg,rgba(92,104,255,.2),rgba(92,104,255,.08));border-color:rgba(143,155,255,.34)}
+  .br-sample{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .br-sample .mono{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:4px;border:1px dashed var(--line-2);color:var(--muted)}
+  .br-sample b{font:600 17px/1.2 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .br-real .mono{border-style:solid;border-color:var(--accent);color:var(--accent)}
+  .br-real small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+
+  /* the options that were weighed */
+  .br-opts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+  .br-opts li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line)}
+  .br-opts li>div{display:grid;gap:3px}
+  .br-opts b{font-size:14.5px;line-height:1.25;letter-spacing:-.01em}
+  .br-opts p{font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .opt-state{display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .br-opts li.is-chosen{border-color:var(--accent);background:var(--accent-soft)}
+  .br-opts li.is-chosen .opt-state{color:var(--accent)}
+  :root[data-theme="dark"] .br-opts li.is-chosen{box-shadow:0 14px 28px -22px rgba(46,59,255,.9)}
+  .br-rounds{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px!important;color:var(--muted)}
+  .br-rounds .mono{font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-right:2px}
+  .br-rounds span:not(.mono){padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);white-space:nowrap}
+  .br-rounds i{color:var(--dim)}
+  .br-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .br-tags .br-principle{color:var(--ink);border-color:var(--ink)}
+  .br-tags .br-who{border-style:dashed}
+
+  /* simplified drawings */
+  .sk{display:block;width:100%;height:auto;border-radius:8px}
+  .sk .fr{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+  .sk .o{fill:none;stroke:var(--line-2);stroke-width:1.2}
+  .sk .ob{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+  .sk .s{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .sk .d{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .sk .t{fill:color-mix(in srgb,var(--ink) 26%,transparent)}
+  .sk .h{fill:color-mix(in srgb,var(--ink) 72%,transparent)}
+  .sk .a{fill:var(--accent-fill)}
+  .sk .ac{fill:var(--accent)}
+  .sk .as{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+  .sk .ao{fill:none;stroke:var(--accent);stroke-width:1.4}
+  .sk .ln{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .sk .la{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sk .ld{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.2;stroke-dasharray:3 3}
+  .sk .lk{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  .sk .lw{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .sk .hl{fill:none;stroke:var(--line);stroke-width:1}
+  .sk .kn{fill:#fff}
+  .sk .kn2{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+  .sk .ta{fill:rgba(255,255,255,.86)}
+  .sk .pl{fill:color-mix(in srgb,var(--ink) 72%,transparent)}
+  .sk .dim{fill:color-mix(in srgb,var(--bg) 66%,transparent)}
+  :root[data-theme="dark"] .sk .fr{fill:#0B0B0F;stroke:rgba(255,255,255,.16)}
+  :root[data-theme="dark"] .sk .ob{fill:#0B0B0F}
+  :root[data-theme="dark"] .sk :is(.o,.ob){stroke:rgba(255,255,255,.2)}
+  .br-opts li:not(.is-chosen) .sk{opacity:.82}
+
+  /* what the business gets */
+  .pws-money{margin-bottom:clamp(72px,9vw,120px)}
+  .pws-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .pws-res{padding:20px;display:grid;gap:8px;align-content:start}
+  .pws-res .mono{color:var(--dim);font-size:11px}
+  .pws-res h3{font-size:20px;line-height:1.15;letter-spacing:-.02em}
+  .pws-res p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .res-dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .res-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:500 11.5px/1 var(--mono);border:1.5px solid var(--ink);color:var(--ink);transition:scale .2s,box-shadow .25s}
+  .res-dot.product{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+  .res-dot:hover{scale:1.12;box-shadow:0 0 0 5px var(--accent-soft)}
+  :root[data-theme="dark"] .res-dot{border-color:rgba(255,255,255,.7)}
+  :root[data-theme="dark"] .res-dot.product{background:linear-gradient(180deg,#4652FF,#2632F0);border-color:#7A84FF}
+
+  /* one feature across roles */
+  .pws-team{margin-bottom:clamp(56px,7vw,96px)}
+  .pws-trail{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .pws-trail li{position:relative;padding:18px;display:grid;gap:8px;align-content:start}
+  .pws-trail .mono{color:var(--accent);font-size:11.5px}
+  .pws-trail h3{font-size:18px;line-height:1.2;letter-spacing:-.02em}
+  .pws-trail p{color:var(--muted);font-size:14.5px;line-height:1.5}
+  .pws-trail .pws-who{margin-top:6px;padding-top:10px;border-top:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;font:500 12px/1.2 var(--mono);color:var(--ink)}
+  .pws-trail li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:26px;width:7px;height:7px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);rotate:45deg}
+  .pws-trail li.is-me{border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:var(--accent-soft)}
+  .pws-trail li.is-me .pws-who{color:var(--accent)}
+  :root[data-theme="dark"] .pws-trail li.is-me{background:linear-gradient(180deg,rgba(92,104,255,.2),rgba(92,104,255,.06));border-color:rgba(143,155,255,.34)}
+
+  @media (max-width:1120px){
+    .pws-grid{grid-template-columns:1fr}
+    .pws-map{position:static;max-width:860px;margin-inline:auto;width:100%;padding-bottom:48px}
+    .pws-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pws-trail{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .pws-trail li::after{display:none}
+  }
+  @media (max-width:900px){
+    .pws-method{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pws-method li::after{display:none}
+  }
+  @media (max-width:760px){
+    .pws-map{position:sticky;top:60px;z-index:5;padding:6px 0 0;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);width:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+    .pws-story:not(.js) .pws-map{position:static}
+  }
+  @media (max-width:560px){
+    .pws-method,.pws-results,.pws-trail{grid-template-columns:1fr}
+    .br-opts li{grid-template-columns:104px minmax(0,1fr);gap:10px}
+    .br-chain>li{grid-template-columns:32px minmax(0,1fr);gap:10px}
+    .br-chain .ico-tile{width:32px;height:32px}
+    .br-chain>li:not(:last-child)::before{left:15.5px;top:36px}
+  }
+</style>

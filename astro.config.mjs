@@ -28,13 +28,16 @@ const todoGuard = {
 // when you publish one, remove its slug from this list.
 const DRAFT_POSTS = ['handoff-files', 'plan-cms-collections', 'webflow-designer-week-one-claude-code'];
 
+// Pages that are still drafts (they also carry noindex). Remove a path from this list when the page is ready.
+const DRAFT_PAGES = ['/work/product-and-website/'];
+
 export default defineConfig({
   site: 'https://www.sidhantsardar.com',
   integrations: [
     mdx(),
     todoGuard,
     sitemap({
-      filter: (page) => !DRAFT_POSTS.some((slug) => page.includes(`/writing/${slug}/`)),
+      filter: (page) => !DRAFT_POSTS.some((slug) => page.includes(`/writing/${slug}/`)) && !DRAFT_PAGES.some((path) => page.endsWith(path)),
     }),
   ],
 });

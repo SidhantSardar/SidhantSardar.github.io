@@ -1,0 +1,369 @@
+// The sample case study "Product and Website" (pages/work/product-and-website.astro).
+// 16 design decisions. Each one is told in four steps: data, design, analytics, money.
+// Each one also lists the options that were weighed, as simplified drawings.
+//
+// Honest labels:
+//   status 'shipped'  already told in a case study on this site
+//   status 'proposed' a change argued from testing, not built yet
+//   status 'confirm'  read from the live website: Sidhant still has to confirm it was his decision
+//   `sample`          every number is a sample number, shown with a "Sample" tag
+// To swap a drawing for a real screen later: give the option an `image` (a path in /public) and it is shown instead.
+
+export type Lane = 'product' | 'website';
+export type When = 'before' | 'after';
+export type Status = 'shipped' | 'proposed' | 'confirm';
+export type Result = 'new' | 'keep' | 'cost' | 'win';
+
+export interface Option {
+  name: string;
+  /** Why it was chosen, or why not. One line. */
+  why: string;
+  chosen?: boolean;
+  /** SVG shapes for a 200 x 124 drawing (see the helpers below). */
+  wire: string;
+  /** A real screen or sketch to show instead of the drawing. */
+  image?: string;
+}
+
+export interface Decision {
+  n: number;
+  lane: Lane;
+  when: When;
+  status: Status;
+  title: string;
+  /** Short name on the map. */
+  short: string;
+  data: string;
+  design: string;
+  /** The number to watch. */
+  metric: string;
+  /** A sample movement of that number, e.g. "40% → 65%". */
+  sample: string;
+  /** Real numbers, where they exist. Shown with a "Real" tag, above the sample. */
+  real?: { value: string; source: string };
+  /** The business word. */
+  word: string;
+  money: string;
+  result: Result;
+  /** One named design principle. */
+  principle: string;
+  skills: string[];
+  people: string[];
+  /** Rounds of iteration, where they are on file. */
+  rounds?: string[];
+  options: Option[];
+}
+
+/* ---------- drawing helpers: every option is a small wireframe, 200 x 124 ---------- */
+const n = (v: number) => Math.round(v * 10) / 10;
+const R = (x: number, y: number, w: number, h: number, c = 'o', rx = 3) =>
+  `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" class="${c}"/>`;
+/** a line of text */
+const T = (x: number, y: number, w: number, c = 't') => R(x, y, w, 3, c, 1.5);
+/** a heading */
+const H = (x: number, y: number, w: number) => R(x, y, w, 5, 'h', 2);
+const C = (cx: number, cy: number, r: number, c = 'o') => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" class="${c}"/>`;
+const P = (d: string, c = 'ln') => `<path d="${d}" class="${c}"/>`;
+const seq = (k: number) => Array.from({ length: k }, (_, i) => i);
+
+const frame = (inner: string) => R(0.75, 0.75, 198.5, 122.5, 'fr', 8) + inner;
+/** a product screen: a side menu on the left, content from x = 44 (144 wide) */
+const app = (inner: string) =>
+  frame(R(7, 7, 28, 110, 's', 5) + C(21, 19, 4, 'd') + [34, 44, 54, 64].map((y) => T(13, y, 16)).join('') + inner);
+/** a web page: a menu bar on top, content from y = 32 */
+const site = (inner: string) =>
+  frame(R(12, 11, 14, 5, 'h', 2) + [118, 136, 154].map((x) => T(x, 12, 12)).join('') + R(172, 9, 18, 9, 'o', 3) + P('M8,24 H192', 'hl') + inner);
+
+const fields = (x: number, y: number, w: number, k: number, gap = 17) =>
+  seq(k).map((i) => T(x, y + i * gap, w * 0.35) + R(x, y + i * gap + 5, w, 8, 'o', 2)).join('');
+const btn = (x: number, y: number, w = 40, c = 'a') => R(x, y, w, 11, c, 3.5);
+const steps = (x: number, y: number, w: number, k: number, on: number) =>
+  P(`M${x + 5},${y} H${x + w - 5}`, 'ln') + seq(k).map((i) => C(x + 5 + (i * (w - 10)) / (k - 1), y, 5, i === on ? 'a' : 'ob')).join('');
+const bubL = (x: number, y: number, w: number) => R(x, y, w, 12, 's', 5);
+const bubR = (xr: number, y: number, w: number) => R(xr - w, y, w, 12, 'a', 5);
+const chips = (x: number, y: number, k: number, on: number, w = 28) =>
+  seq(k).map((i) => R(x + i * (w + 5), y, w, 10, i === on ? 'a' : 'o', 5)).join('');
+const tiles = (x: number, y: number, w: number, k: number, on = -1, h = 24) => {
+  const g = 6, tw = (w - g * (k - 1)) / k;
+  return seq(k).map((i) => {
+    const tx = x + i * (tw + g);
+    return R(tx, y, tw, h, i === on ? 'as' : 'o', 4) + R(tx + 5, y + 6, tw * 0.4, 5, i === on ? 'a' : 'h', 2) + T(tx + 5, y + 15, tw * 0.6);
+  }).join('');
+};
+const rows = (x: number, y: number, w: number, k: number, gap = 12, chip = true) =>
+  seq(k).map((i) => T(x, y + i * gap, w * (0.5 - (i % 3) * 0.08)) + (chip ? R(x + w - 18, y + i * gap - 2.5, 18, 8, 'o', 4) : '') + P(`M${x},${y + i * gap + 7.5} H${x + w}`, 'hl')).join('');
+const bars = (x: number, y: number, w: number, h: number, vals: number[], on = -1) => {
+  const g = 4, bw = (w - g * (vals.length - 1)) / vals.length;
+  return vals.map((v, i) => R(x + i * (bw + g), y + h - h * v, bw, h * v, i === on ? 'a' : 's', 1.5)).join('');
+};
+const toggles = (x: number, y: number, w: number, mask: number[], gap = 14) =>
+  mask.map((m, i) => T(x, y + i * gap + 2.5, w * 0.5) + R(x + w - 16, y + i * gap, 16, 8, m ? 'a' : 'o', 4) + C(x + w - (m ? 4 : 12), y + i * gap + 4, 2.4, m ? 'kn' : 'd')).join('');
+const para = (x: number, y: number, w: number, k: number, gap = 8) =>
+  seq(k).map((i) => T(x, y + i * gap, w * [1, 0.92, 0.97, 0.6][i % 4])).join('');
+const img = (x: number, y: number, w: number, h: number) =>
+  R(x, y, w, h, 's', 4) + P(`M${x + 4},${y + 4} L${x + w - 4},${y + h - 4} M${x + w - 4},${y + 4} L${x + 4},${y + h - 4}`, 'ln');
+const banner = (x: number, y: number, w: number, c = 's') => R(x, y, w, 12, c, 3) + T(x + 6, y + 4.5, w * 0.42, c === 'a' ? 'ta' : 't');
+const scrollbar = () => R(190, 30, 3, 34, 'd', 1.5);
+const arrow = (x: number, y: number, w: number, c = 'ln') => P(`M${x},${y} H${x + w} M${x + w - 4},${y - 3} L${x + w},${y} L${x + w - 4},${y + 3}`, c);
+/** a small browser window */
+const win = (x: number, y: number, w: number, h: number, c = 'o') => R(x, y, w, h, c, 4) + P(`M${x},${y + 9} H${x + w}`, 'hl') + C(x + 6, y + 4.5, 1.5, 'd') + C(x + 11, y + 4.5, 1.5, 'd');
+
+/* ---------- the 16 decisions ---------- */
+export const decisions: Decision[] = [
+  {
+    n: 1, lane: 'product', when: 'before', status: 'shipped',
+    title: 'Setup in three short steps', short: 'Setup in three steps',
+    data: 'New admins faced one long setup form before they could do anything useful.',
+    design: 'Three short steps. The first AI system is added during setup, so the product is useful on day one.',
+    metric: 'Sign-ups that add a first AI system', sample: '40% → 65%',
+    word: 'Activation', result: 'new',
+    money: 'A customer who reaches the first useful moment is far more likely to become a paying customer.',
+    principle: 'Progressive disclosure', skills: ['UX design', 'Wireframing'], people: ['Product owner', 'Engineers'],
+    options: [
+      { name: 'One long form', why: 'Everything is asked before the product shows any value.', wire: frame(H(14, 12, 60) + fields(14, 24, 168, 6, 16) + scrollbar()) },
+      { name: 'Three short steps', chosen: true, why: 'Each step is small, and setup ends with a real AI system in place.', wire: frame(steps(50, 15, 100, 3, 0) + R(48, 30, 104, 82, 'o', 5) + H(58, 40, 50) + fields(58, 52, 84, 2, 18) + btn(102, 94, 40)) },
+      { name: 'Skip setup, start empty', why: 'People land on an empty product and do not know what to do first.', wire: app(C(116, 48, 11, 'o') + P('M116,43 V53 M111,48 H121', 'ln') + T(92, 68, 48) + T(100, 76, 32) + btn(98, 88, 36, 'o')) },
+    ],
+  },
+  {
+    n: 2, lane: 'product', when: 'before', status: 'shipped',
+    title: 'The risk assessment as a guided chat', short: 'Assessment as a chat',
+    data: 'A risk assessment had dozens of questions. As one form, people gave up halfway.',
+    design: 'One question at a time, one-tap answers, and progress always in view.',
+    metric: 'Assessments finished, out of assessments started', sample: '55% → 78%',
+    word: 'Trial-to-paid conversion', result: 'new',
+    money: 'A finished assessment is the step before a live system, and a live system is what turns a trial into a paying customer.',
+    principle: 'Recognition over recall', skills: ['Interaction design', 'Prototyping'], people: ['Product owner', 'Engineers'],
+    rounds: ['18 card layouts', '3 layouts in 7 states', '7 versions of the flow', 'Final chat'],
+    options: [
+      { name: 'One long questionnaire', why: 'Dozens of questions on one page. People stop halfway.', wire: app(H(44, 12, 62) + seq(6).map((i) => C(47, 28.5 + i * 15, 2.5, 'd') + T(54, 27 + i * 15, 70) + R(54, 32 + i * 15, 132, 6, 'o', 2)).join('') + scrollbar()) },
+      { name: 'A form in sections', why: 'Shorter pages, but it still reads like paperwork and cannot skip what does not apply.', wire: app(steps(44, 16, 144, 6, 1) + H(44, 30, 56) + fields(44, 44, 144, 3, 18) + T(44, 104, 34) + btn(148, 100, 40)) },
+      { name: 'A guided chat', chosen: true, why: 'One question at a time with one-tap answers. It skips what does not apply.', wire: app(bubL(44, 14, 70) + bubR(132, 32, 30) + bubL(44, 50, 80) + chips(44, 68, 3, 1, 26) + R(44, 98, 90, 12, 'o', 6) + R(142, 12, 46, 100, 'o', 5) + H(148, 20, 26) + seq(5).map((i) => C(151, 37 + i * 13, 3, i < 2 ? 'a' : 'o') + T(158, 35.5 + i * 13, 22)).join('')) },
+    ],
+  },
+  {
+    n: 3, lane: 'product', when: 'before', status: 'shipped',
+    title: 'Two views of one result', short: 'Two views of a result',
+    data: 'One results page tried to serve managers and reviewers, and worked for neither.',
+    design: 'A summary for decisions and a detailed view for evidence, plus a locked view for approvers.',
+    metric: 'Days from a result to its approval', sample: '6 days → 2 days',
+    word: 'Retention', result: 'keep',
+    money: 'Faster approvals mean more systems go live, and customers with live systems renew.',
+    principle: 'Flexibility for new and expert users', skills: ['UX design', 'User research'], people: ['Product owner', 'QA'],
+    options: [
+      { name: 'One long report', why: 'Managers have to dig for the answer.', wire: app(H(44, 12, 70) + para(44, 24, 144, 4) + rows(44, 62, 144, 4, 12) + para(44, 112, 144, 1) + scrollbar()) },
+      { name: 'A summary only', why: 'Reviewers cannot check the evidence behind the result.', wire: app(H(44, 12, 70) + tiles(44, 26, 144, 3, 0) + R(44, 60, 144, 50, 'ld', 5)) },
+      { name: 'Summary first, evidence one click away', chosen: true, why: 'Managers get the answer. Reviewers open the evidence. Approvers get a locked view.', wire: app(R(44, 11, 40, 10, 'a', 5) + R(88, 11, 40, 10, 'o', 5) + tiles(44, 28, 144, 3, 0) + R(44, 60, 144, 52, 'o', 5) + rows(52, 70, 128, 3, 13)) },
+    ],
+  },
+  {
+    n: 4, lane: 'product', when: 'before', status: 'shipped',
+    title: 'Two ways into guardrails', short: 'Two ways into guardrails',
+    data: 'Guardrails need expertise. Beginners did not know where to start, and experts did not want hand-holding.',
+    design: 'Two ways in, one shared screen: start from the assessment’s recommendations, or start from scratch.',
+    metric: 'Live systems with guardrails switched on', sample: '45% → 70%',
+    word: 'Retention and expansion', result: 'keep',
+    money: 'Guardrails in daily use are the reason to renew, and the reason to add more systems.',
+    principle: 'Sensible defaults', skills: ['Interaction design', 'UX design'], people: ['Product owner', 'Engineers'],
+    options: [
+      { name: 'A blank list of switches', why: 'A beginner has no idea which ones matter.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + toggles(52, 36, 128, [0, 0, 0, 0, 0])) },
+      { name: 'Everything on by default', why: 'It blocks too much, so teams switch everything off.', wire: app(H(44, 12, 60) + banner(44, 24, 144) + R(44, 42, 144, 70, 'o', 5) + toggles(52, 50, 128, [1, 1, 1, 1])) },
+      { name: 'Recommended, or from scratch', chosen: true, why: 'Beginners start from their own assessment. Experts start clean. Both end on the same screen.', wire: app(R(44, 12, 69, 30, 'as', 5) + H(51, 20, 34) + T(51, 30, 46) + R(119, 12, 69, 30, 'o', 5) + H(126, 20, 30) + T(126, 30, 42) + R(44, 50, 144, 62, 'o', 5) + toggles(52, 60, 128, [1, 1, 0])) },
+    ],
+  },
+  {
+    n: 5, lane: 'product', when: 'before', status: 'shipped',
+    title: 'A home screen in three states', short: 'Home in three states',
+    data: 'A dashboard with no data is an empty page. New users did not know what to do first.',
+    design: 'One home screen in three states, from a single next step on day one to a full cost and usage dashboard.',
+    metric: 'People active each week', sample: '35% → 55%',
+    word: 'Retention', result: 'keep',
+    money: 'A product people open every week is a product they renew.',
+    principle: 'Visibility of system status', skills: ['UX design', 'Interaction design'], people: ['Product owner', 'Engineers'],
+    options: [
+      { name: 'The full dashboard from day one', why: 'On day one every chart is empty.', wire: app(tiles(44, 12, 144, 3, -1, 22).replace(/class="h"/g, 'class="d"') + R(44, 42, 144, 70, 'ld', 5) + P('M54,96 H178', 'ld')) },
+      { name: 'A setup checklist that stays', why: 'Useful in week one. In the way by month three.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + seq(5).map((i) => C(56, 39 + i * 15, 4, 'a') + T(66, 37.5 + i * 15, 80 - (i % 2) * 14)).join('')) },
+      { name: 'Three states of one screen', chosen: true, why: 'Day one shows one next step. Later it shows progress, then the full dashboard.', wire: frame(R(10, 22, 52, 78, 'o', 5) + C(36, 48, 8, 'o') + P('M36,44 V52 M32,48 H40', 'ln') + btn(21, 68, 30) + arrow(65, 61, 8) + R(76, 22, 52, 78, 'o', 5) + tiles(81, 30, 42, 2, 1, 20) + rows(81, 60, 42, 3, 11, false) + arrow(131, 61, 8) + R(142, 22, 48, 78, 'as', 5) + bars(148, 40, 36, 44, [0.4, 0.6, 0.5, 0.8, 1], 4) + T(18, 108, 34) + T(84, 108, 34) + T(150, 108, 30)) },
+    ],
+  },
+  {
+    n: 6, lane: 'product', when: 'before', status: 'shipped',
+    title: 'One design system for the whole product', short: 'One design system',
+    data: 'Every new feature added screens, and each one drifted a little from the last.',
+    design: 'A guide page and shared components, so one change updates the whole product.',
+    metric: 'Design and build hours for a new screen', sample: '16 hours → 9 hours',
+    word: 'Cost to build', result: 'cost',
+    money: 'Less time for each screen means more features shipped for the same cost.',
+    principle: 'Consistency and standards', skills: ['Visual design', 'UX design'], people: ['Engineers'],
+    options: [
+      { name: 'Design each screen on its own', why: 'Every screen ends up slightly different, and slower to build.', wire: frame(R(10, 20, 54, 84, 'o', 5) + H(16, 28, 30) + R(16, 84, 28, 11, 'a', 5.5) + R(73, 20, 54, 84, 'o', 5) + H(79, 34, 22) + R(95, 84, 26, 11, 'o', 1) + R(136, 20, 54, 84, 'o', 5) + H(152, 28, 30) + R(142, 80, 42, 14, 'a', 1)) },
+      { name: 'A ready-made kit, as it is', why: 'Fast to start, but it does not fit dense risk data.', wire: frame(seq(8).map((i) => R(14 + (i % 4) * 44, 20 + Math.floor(i / 4) * 44, 38, 38, 's', 4)).join('')) },
+      { name: 'One system for every screen', chosen: true, why: 'Colours, type and components are defined once, in light and dark.', wire: frame(C(24, 30, 7, 'a') + C(24, 52, 7, 'as') + C(24, 74, 7, 'o') + T(15, 92, 18) + arrow(38, 61, 12) + R(58, 22, 58, 80, 'o', 5) + btn(66, 32, 42) + R(66, 50, 42, 9, 'o', 2) + chips(66, 66, 2, 0, 18) + T(66, 86, 30) + arrow(120, 61, 12) + R(140, 22, 50, 80, 'as', 5) + H(146, 30, 26) + R(146, 42, 38, 8, 'o', 2) + R(146, 54, 38, 8, 'o', 2) + btn(158, 82, 26)) },
+    ],
+  },
+  {
+    n: 7, lane: 'product', when: 'after', status: 'proposed',
+    title: 'Warn people before their plan ends', short: 'Warn before a plan ends',
+    data: 'A plan ended on its end date, with no warning inside the product.',
+    design: 'Show the days left, and give one button to start the renewal talk.',
+    metric: 'Renewal talks started 30 days or more before the end date', sample: '20% → 60%',
+    word: 'Churn', result: 'keep',
+    money: 'A renewal that starts early is rarely lost. One that starts on the last day often is.',
+    principle: 'Visibility of system status', skills: ['Data analysis', 'Business thinking'], people: ['Product owner', 'Sales'],
+    options: [
+      { name: 'One email on the last day', why: 'Too late to start a renewal talk.', wire: frame(R(60, 32, 80, 56, 'o', 4) + P('M60,34 L100,64 L140,34', 'ln') + C(140, 32, 7, 'a') + T(78, 100, 44)) },
+      { name: 'A pop-up at every login', why: 'It interrupts work, so people learn to close it.', wire: app(tiles(44, 12, 144, 3, -1, 22) + rows(44, 48, 144, 4, 13) + R(8, 8, 184, 108, 'dim', 6) + R(62, 30, 92, 64, 'fr', 6) + H(72, 42, 44) + T(72, 54, 70) + T(72, 62, 54) + btn(104, 76, 40)) },
+      { name: 'A quiet bar with the days left', chosen: true, why: 'It is always visible, never blocks work, and one button starts the talk.', wire: app(R(44, 10, 144, 14, 'as', 4) + T(50, 15.5, 54, 't') + R(152, 12, 32, 10, 'a', 3) + tiles(44, 32, 144, 3, -1, 22) + rows(44, 68, 144, 4, 12)) },
+    ],
+  },
+  {
+    n: 8, lane: 'product', when: 'after', status: 'proposed',
+    title: 'Cut the waiting, not only the clicks', short: 'Cut the waiting',
+    data: 'The time from registering a system to its first live day was mostly waiting between steps, not clicking.',
+    design: 'Tell the next person it is their turn, and show who everyone is waiting for.',
+    metric: 'Days from registering a system to its first live day', sample: '9 days → 4 days',
+    word: 'Time to value', result: 'new',
+    money: 'The sooner a customer sees value, the sooner a trial becomes a contract.',
+    principle: 'Feedback at every step', skills: ['Data analysis', 'UX design'], people: ['Product owner', 'Engineers'],
+    options: [
+      { name: 'Fewer clicks inside each step', why: 'The steps get shorter, but the waiting between them stays.', wire: frame(R(14, 44, 30, 36, 'o', 5) + P('M48,62 H82', 'ld') + R(86, 44, 30, 36, 'o', 5) + P('M120,62 H154', 'ld') + R(158, 44, 30, 36, 'o', 5) + C(65, 50, 6, 'o') + P('M65,46.5 V50 H68', 'ln') + C(137, 50, 6, 'o') + P('M137,46.5 V50 H140', 'ln')) },
+      { name: 'A status page to check', why: 'Nobody remembers to check it.', wire: app(H(44, 12, 60) + R(44, 26, 144, 86, 'o', 5) + rows(52, 38, 128, 5, 14)) },
+      { name: 'Tell the next person it is their turn', chosen: true, why: 'The hand-off happens the moment a step is done.', wire: frame(R(14, 50, 34, 36, 'o', 5) + arrow(52, 68, 26, 'la') + R(83, 50, 34, 36, 'as', 5) + arrow(121, 68, 26, 'la') + R(152, 50, 34, 36, 'o', 5) + R(72, 20, 56, 18, 'a', 5) + T(79, 27.5, 30, 'ta') + P('M100,38 V50', 'la') + C(126, 21, 5, 'kn2')) },
+    ],
+  },
+  {
+    n: 9, lane: 'product', when: 'after', status: 'proposed',
+    title: 'Keep traffic running when a system is registered', short: 'Keep traffic running',
+    data: 'In testing, requests were refused right after a discovered system was registered.',
+    design: 'Keep the system running, mark it as not yet assessed, and prompt the owner to finish.',
+    metric: 'Requests refused right after registering', sample: '120 a week → 5 a week',
+    word: 'Net revenue retention', result: 'keep',
+    money: 'If registering a system breaks it, people stop registering. Each registered system is how an account grows.',
+    principle: 'Error prevention', skills: ['Usability testing', 'Interaction design'], people: ['QA', 'Engineers'],
+    options: [
+      { name: 'Block traffic until setup is done', why: 'Registering breaks a tool that was working, so people stop registering.', wire: frame(R(16, 42, 50, 40, 'o', 5) + H(24, 52, 26) + T(24, 64, 34) + P('M70,62 H94', 'ln') + P('M98,52 V72 M103,52 V72', 'lk') + P('M107,62 H130', 'ld') + R(134, 42, 50, 40, 'o', 5) + H(142, 52, 26) + T(142, 64, 34)) },
+      { name: 'Let it run, and say nothing', why: 'Nobody knows the system has no checks yet.', wire: frame(R(16, 42, 50, 40, 'o', 5) + H(24, 52, 26) + T(24, 64, 34) + arrow(70, 62, 60) + R(134, 42, 50, 40, 'o', 5) + H(142, 52, 26) + T(142, 64, 34)) },
+      { name: 'Keep it running, and mark it', chosen: true, why: 'Work continues, the gap is visible, and the owner is asked to finish.', wire: frame(R(16, 26, 50, 40, 'o', 5) + H(24, 36, 26) + T(24, 48, 34) + arrow(70, 46, 60, 'la') + R(76, 30, 46, 11, 'as', 5.5) + R(134, 26, 50, 40, 'o', 5) + H(142, 36, 26) + T(142, 48, 34) + R(16, 84, 168, 22, 'o', 5) + T(24, 93.5, 70) + btn(138, 89.5, 40)) },
+    ],
+  },
+  {
+    n: 10, lane: 'product', when: 'after', status: 'proposed',
+    title: 'Guardrails precise enough to stay switched on', short: 'Precise guardrails',
+    data: 'In testing, a privacy guardrail hid an ordinary word, and a simple question got a wrong answer.',
+    design: 'Set the strictness for each kind of data, and let a team test a guardrail on examples before switching it on.',
+    metric: 'False alarms in every 1,000 checks', sample: '18 → 4',
+    word: 'Churn and cost to serve', result: 'keep',
+    money: 'Teams keep guardrails they trust switched on, and they renew. Fewer wrong blocks also means fewer support tickets.',
+    principle: 'Error prevention', skills: ['Usability testing', 'Data analysis'], people: ['QA', 'Engineers'],
+    options: [
+      { name: 'Strict: hide anything that looks private', why: 'Too many false alarms. Teams switch it off.', wire: frame(seq(6).map((i) => T(16, 24 + i * 14, 168)).join('') + R(40, 22, 30, 7, 'a', 2) + R(110, 22, 44, 7, 'a', 2) + R(20, 36, 36, 7, 'a', 2) + R(90, 50, 50, 7, 'a', 2) + R(150, 50, 28, 7, 'a', 2) + R(30, 64, 40, 7, 'a', 2) + R(120, 78, 38, 7, 'a', 2) + R(60, 92, 46, 7, 'a', 2)) },
+      { name: 'Loose: hide only what is certain', why: 'Real private data gets through.', wire: frame(seq(6).map((i) => T(16, 24 + i * 14, 168)).join('') + R(88, 49, 54, 9, 'ao', 2) + R(28, 77, 40, 9, 'ao', 2)) },
+      { name: 'Strictness for each kind, tested first', chosen: true, why: 'Each kind of data gets its own level, checked on examples before it goes live.', wire: frame(R(10, 14, 82, 96, 'o', 5) + toggles(18, 26, 66, [1, 1, 0, 1], 20) + R(100, 14, 90, 96, 'as', 5) + H(108, 24, 34) + seq(4).map((i) => T(108, 40 + i * 12, 74)).join('') + R(130, 50, 30, 7, 'a', 2) + C(176, 96, 7, 'a') + P('M172.5,96 L175,98.5 L179.5,93.5', 'lw')) },
+    ],
+  },
+  {
+    n: 11, lane: 'product', when: 'after', status: 'proposed',
+    title: 'Tell the user when a guardrail hid something', short: 'Show what was hidden',
+    data: 'When a guardrail hid part of a message, the user saw only a strange answer, with no reason.',
+    design: 'Mark the place where text was hidden, and ask one question: was this right?',
+    metric: 'Support tickets about wrong answers', sample: '14 a month → 5 a month',
+    word: 'Cost to serve', result: 'cost',
+    money: 'Each ticket avoided is support time saved, and the answers tune the guardrails.',
+    principle: 'Help people recognise and recover from errors', skills: ['Interaction design', 'Usability testing'], people: ['QA', 'Product owner'],
+    options: [
+      { name: 'Hide it silently', why: 'The answer is wrong and the user cannot tell why.', wire: frame(R(84, 16, 100, 26, 'a', 7) + T(92, 24, 80, 'ta') + T(92, 32, 54, 'ta') + R(16, 54, 120, 34, 's', 7) + T(24, 63, 100) + T(24, 71, 92) + T(24, 79, 50)) },
+      { name: 'Block the whole message', why: 'One private word stops the whole task.', wire: frame(R(84, 16, 100, 26, 'ld', 7) + T(92, 24, 80) + T(92, 32, 54) + R(16, 58, 168, 26, 'o', 5) + C(30, 71, 6, 'o') + P('M30,67.5 V72 M30,74.5 V75', 'ln') + T(42, 66, 100) + T(42, 74, 70)) },
+      { name: 'Mark what was hidden, and ask', chosen: true, why: 'The user sees what happened and can say if it was wrong.', wire: frame(R(84, 12, 100, 26, 'a', 7) + T(92, 20, 30, 'ta') + R(126, 18, 34, 7, 'kn', 2) + T(92, 28, 54, 'ta') + R(16, 46, 120, 30, 's', 7) + T(24, 55, 100) + T(24, 63, 70) + R(16, 84, 168, 24, 'as', 5) + T(24, 94.5, 60) + R(124, 90, 26, 12, 'a', 6) + R(154, 90, 26, 12, 'o', 6)) },
+    ],
+  },
+  {
+    n: 12, lane: 'website', when: 'before', status: 'confirm',
+    title: 'Open with the problem and what it costs', short: 'Problem first',
+    data: 'The buyers are risk, compliance and security leaders. They feel the problem before they know the product.',
+    design: 'The page opens with the risk and its cost, then shows the product as the guide.',
+    metric: 'Demo requests for every 100 visitors', sample: '1.2 → 2.0',
+    word: 'Conversion rate', result: 'win',
+    money: 'More demo requests from the same traffic, with no extra spend on ads.',
+    principle: 'Tell a story: the customer is the hero', skills: ['UX design', 'Business thinking'], people: ['Sales', 'Product owner'],
+    options: [
+      { name: 'A list of features first', why: 'The visitor does not yet know why they need them.', wire: site(H(60, 34, 80) + seq(3).map((i) => R(14 + i * 59, 50, 54, 58, 'o', 5) + C(26 + i * 59, 62, 5, 'd') + H(20 + i * 59, 74, 30) + T(20 + i * 59, 86, 40) + T(20 + i * 59, 94, 32)).join('')) },
+      { name: 'A product tour first', why: 'A big screen means little before the problem is clear.', wire: site(H(70, 32, 60) + img(30, 46, 140, 64)) },
+      { name: 'The problem and its cost first', chosen: true, why: 'The visitor recognises their own problem, then meets the product as the way out.', wire: site(R(14, 34, 110, 7, 'h', 2) + R(14, 46, 84, 7, 'h', 2) + T(14, 60, 96) + btn(14, 72, 46) + tiles(14, 92, 172, 3, 0, 22) + img(136, 32, 50, 50)) },
+    ],
+  },
+  {
+    n: 13, lane: 'website', when: 'before', status: 'confirm',
+    title: 'Four starting points, by what is most urgent', short: 'Four starting points',
+    data: 'Visitors arrive with different urgent jobs, so one button does not fit all of them.',
+    design: 'Four starting points on the page, each named after an urgent job.',
+    metric: 'Visitors who pick a starting point', sample: '18% → 34%',
+    word: 'Conversion rate', result: 'win',
+    money: 'A visitor who finds their own case fast is more likely to ask for a demo.',
+    principle: 'Fewer, clearer choices (Hick’s law)', skills: ['User research', 'UX design'], people: ['Sales'],
+    options: [
+      { name: 'One button for everyone', why: 'It asks for a demo before the visitor has found their own case.', wire: site(R(44, 44, 112, 7, 'h', 2) + R(64, 56, 72, 7, 'h', 2) + T(58, 70, 84) + btn(76, 84, 48)) },
+      { name: 'A menu sorted by feature', why: 'The visitor has to know the product to use the menu.', wire: site(R(96, 26, 92, 84, 'ob', 5) + seq(6).map((i) => C(106, 37 + i * 12.5, 2.5, 'd') + T(113, 35.5 + i * 12.5, 56 - (i % 3) * 8)).join('') + R(14, 40, 70, 7, 'h', 2) + T(14, 54, 60) + T(14, 62, 44)) },
+      { name: 'Four starting points', chosen: true, why: 'Each visitor picks the job that is urgent for them today.', wire: site(R(44, 32, 112, 7, 'h', 2) + T(62, 44, 76) + seq(4).map((i) => R(14 + i * 44, 56, 40, 52, i === 1 ? 'as' : 'o', 5) + C(24 + i * 44, 67, 4, i === 1 ? 'a' : 'd') + H(20 + i * 44, 78, 24) + T(20 + i * 44, 89, 28) + T(20 + i * 44, 96, 20)).join('')) },
+    ],
+  },
+  {
+    n: 14, lane: 'website', when: 'before', status: 'confirm',
+    title: 'One domain for the company and the product', short: 'One domain',
+    data: 'The product had its own website, apart from the company site. Two sites split the search traffic and doubled the upkeep.',
+    design: 'The product pages moved into the company site, with a redirect for every old page.',
+    metric: 'Search visits kept after the move', sample: '96% kept',
+    word: 'Cost to win a customer', result: 'win',
+    money: 'One site to run, and every visit builds the same domain, so each new customer costs less to reach.',
+    principle: 'Consistency', skills: ['Data analysis', 'UX design'], people: ['Engineers', 'Sales'],
+    options: [
+      { name: 'Keep two separate sites', why: 'Two sites to maintain, and the search traffic stays split.', wire: frame(win(12, 26, 82, 72) + H(20, 44, 40) + T(20, 56, 60) + T(20, 64, 46) + win(106, 26, 82, 72) + H(114, 44, 40) + T(114, 56, 60) + T(114, 64, 46)) },
+      { name: 'A sub-domain for the product', why: 'Search engines still treat it as a second site.', wire: frame(win(12, 20, 110, 84) + H(20, 38, 50) + T(20, 50, 80) + T(20, 58, 60) + P('M122,62 H136', 'ld') + win(136, 40, 52, 44) + H(142, 58, 26) + T(142, 68, 36)) },
+      { name: 'One site, with redirects', chosen: true, why: 'One domain earns all the search traffic, and no old link breaks.', wire: frame(R(12, 44, 44, 36, 'ld', 4) + T(20, 56, 26) + T(20, 64, 20) + arrow(60, 62, 18, 'la') + win(84, 16, 104, 92, 'as') + R(92, 32, 22, 6, 'h', 2) + R(120, 32, 26, 6, 'a', 2) + T(152, 33.5, 16) + H(92, 50, 50) + T(92, 62, 80) + T(92, 70, 60) + btn(92, 84, 36)) },
+    ],
+  },
+  {
+    n: 15, lane: 'website', when: 'before', status: 'confirm',
+    title: 'Product pictures drawn in code', short: 'Pictures drawn in code',
+    data: 'Screenshots go out of date with every release, load slowly and can show private data.',
+    design: 'Every product picture is drawn in code: sharp, light, and changed with a text edit.',
+    metric: 'Page load time', sample: '3.1 s → 1.4 s',
+    word: 'Cost to build', result: 'cost',
+    money: 'A faster page keeps more visitors, and an update takes minutes instead of a design round.',
+    principle: 'Simple, minimal design', skills: ['Visual design', 'Prototyping'], people: ['Engineers'],
+    options: [
+      { name: 'Screenshots', why: 'Out of date after each release, heavy to load, and they can show private data.', wire: site(img(14, 32, 172, 66) + R(14, 104, 172, 5, 'd', 2.5) + R(14, 104, 150, 5, 'h', 2.5)) },
+      { name: 'A video walkthrough', why: 'Heavy, and hard to update.', wire: site(R(14, 32, 172, 78, 's', 5) + C(100, 71, 14, 'ob') + P('M96,64 L107,71 L96,78 Z', 'pl')) },
+      { name: 'Pictures drawn in code', chosen: true, why: 'Sharp at any size, quick to load, and safe to show.', wire: site(R(14, 32, 110, 78, 'o', 5) + tiles(20, 38, 98, 3, 2, 20) + bars(20, 66, 98, 38, [0.4, 0.55, 0.45, 0.7, 0.6, 0.9, 1], 6) + R(132, 32, 54, 78, 's', 5) + seq(7).map((i) => T(138 + (i % 3) * 5, 40 + i * 9, 30 - (i % 3) * 6, i === 3 ? 'ac' : 't')).join('')) },
+    ],
+  },
+  {
+    n: 16, lane: 'website', when: 'after', status: 'shipped',
+    title: 'Track which section leads to an enquiry', short: 'Track every enquiry',
+    data: 'Page views say how many people came. They do not say which section made them get in touch.',
+    design: 'Every contact button reports where it was clicked: the menu, the top of the page, a case study or the footer.',
+    metric: 'Enquiries by section', sample: 'Footer 5 · Case study 3 · Menu 2',
+    // Google Analytics, property "Sidhant Sardar", events report, 5 Nov to 2 Dec 2026 (read on 3 Dec 2026).
+    real: { value: '90 visitors → 7 button clicks → 1 contact click', source: 'This site, 5 Nov to 2 Dec 2026, Google Analytics' },
+    word: 'Cost to win a customer', result: 'win',
+    money: 'Knowing which section earns enquiries shows where the next hour of design should go.',
+    principle: 'Close the loop: measure, then change', skills: ['Data analysis', 'Business thinking'], people: ['Sales'],
+    options: [
+      { name: 'Count page views only', why: 'It shows visits, not what made a visitor get in touch.', wire: frame(tiles(14, 14, 172, 2, -1, 24) + R(14, 46, 172, 64, 'o', 5) + P('M24,96 L50,84 L76,90 L102,70 L128,76 L154,58 L176,62', 'ln')) },
+      { name: 'One total for all enquiries', why: 'It cannot say which section earned them.', wire: frame(R(40, 28, 120, 68, 'o', 6) + R(56, 44, 50, 16, 'h', 3) + T(56, 70, 80) + T(56, 78, 56)) },
+      { name: 'Every button reports its place', chosen: true, why: 'Each enquiry is tied to the section that earned it.', wire: frame(H(14, 14, 60) + seq(4).map((i) => T(14, 36 + i * 20, 30) + R(52, 32 + i * 20, [130, 92, 58, 30][i], 11, i === 0 ? 'a' : 's', 3)).join('')) },
+    ],
+  },
+];
+
+/** Story order: everything decided before the build, then everything decided after launch. */
+export const story = [...decisions.filter((d) => d.when === 'before'), ...decisions.filter((d) => d.when === 'after')];
+
+/** What the business gets, and which decisions feed it. */
+export const results: { id: Result; name: string; line: string }[] = [
+  { id: 'new', name: 'New recurring revenue', line: 'More trials reach value and become contracts.' },
+  { id: 'keep', name: 'Retention', line: 'Customers keep using the product, renew and grow.' },
+  { id: 'cost', name: 'Lower cost', line: 'Less time to build, and fewer support tickets.' },
+  { id: 'win', name: 'Cost to win a customer', line: 'More enquiries from the same traffic.' },
+];
+
+export const statusLabel: Record<Status, string> = { shipped: 'Shipped', proposed: 'Proposed', confirm: 'To confirm' };
