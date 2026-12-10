@@ -1,0 +1,175 @@
+---
+// A blue page hero in the resume's style: copy on the left, moving rows of words on the right
+// (the same height as the copy), then one narrow strip: me and my contacts, then four numbers.
+// Used by the Work page. The resume page has its own copy of this layout in resume.astro.
+import Icon from './Icon.astro';
+import { Image } from 'astro:assets';
+import { asset } from '../data/images';
+import { EMAIL, PHONE, LINKEDIN, YOUTUBE } from '../data/profile';
+import { icons, contactList } from '../data/resume.mjs';
+
+interface Row { label: string; words: string[] }
+interface Stat { n: string; unit?: string; label: string; icon: string }
+interface Props {
+  eyebrow: string;
+  label: string;          // heading over the moving rows, after the count
+  rows: Row[];
+  keys?: string[];        // words shown as white pills
+  stats: Stat[];
+  location: string;       // for contact click tracking
+}
+const { eyebrow, label, rows, keys = [], stats, location } = Astro.props;
+const keySet = new Set(keys);
+const total = rows.reduce((n, r) => n + r.words.length, 0);
+const contacts = contactList({ EMAIL, PHONE, LINKEDIN, YOUTUBE });
+---
+<section class="sub-hero hb">
+  <div class="in hb-in">
+    <header class="hb-head">
+      <div class="hb-id">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1 class="hb-title"><slot name="title" /></h1>
+        <p class="hb-lead"><slot name="lead" /></p>
+        <div class="hb-actions"><slot name="actions" /></div>
+      </div>
+      <aside class="kw" aria-labelledby="hb-kw-h" data-reveal>
+        <h2 class="hb-k" id="hb-kw-h"><b>{total}</b> {label}</h2>
+        <div class="kw-rows">
+          {rows.map((r, i) => (
+            <div class="kw-row" data-dir={i % 2 ? -1 : 1} data-speed={14 + (i % 3) * 5}>
+              <div class="kw-view">
+                <div class="kw-track">
+                  <ul aria-label={r.label}>{r.words.map((w) => <li class:list={{ key: keySet.has(w) }}>{w}</li>)}</ul>
+                  <ul aria-hidden="true">{r.words.map((w) => <li class:list={{ key: keySet.has(w) }}>{w}</li>)}</ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </aside>
+    </header>
+
+    <ul class="glance" aria-label="At a glance" data-reveal>
+      <li class="me">
+        <div class="me-pic">
+          <Image class="portrait-img" src={asset('/sidhant.jpg')} alt="Sidhant Sardar" widths={[128, 256]} sizes="84px" loading="eager" />
+        </div>
+        <div class="me-b">
+          <b class="me-n">Sidhant Sardar</b>
+          <span class="status mono"><i></i>Available Jan 2027</span>
+          <ul class="me-c" aria-label="Contact">
+            {contacts.map((c) => (
+              <li><a href={c.href} aria-label={c.label} title={c.label} {...(c.key === 'email' || c.key === 'phone' ? { 'data-track': 'contact_click', 'data-track-method': c.key, 'data-track-location': location } : { target: '_blank', rel: 'noopener' })}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.key]}></svg>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </li>
+      {stats.map((g) => (
+        <li>
+          <span class="g-i"><Icon name={g.icon} size={18} /></span>
+          <b><span class="gt">{g.n}</span>{g.unit && <small>{g.unit}</small>}</b>
+          <span class="g-l">{g.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Rows drift slowly (alternating direction) and slide with the page scroll. Hover pauses a row.
+  const rows = [...document.querySelectorAll<HTMLElement>('.hb .kw-row')];
+  if (rows.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const state = rows.map((row) => {
+      const track = row.querySelector<HTMLElement>('.kw-track')!;
+      const s = { track, dir: Number(row.dataset.dir) || 1, speed: Number(row.dataset.speed) || 16, off: 0, half: 0, hover: false };
+      row.addEventListener('mouseenter', () => { s.hover = true; });
+      row.addEventListener('mouseleave', () => { s.hover = false; });
+      return s;
+    });
+    const measure = () => state.forEach((s) => { s.half = (s.track.firstElementChild as HTMLElement).offsetWidth; });
+    measure(); addEventListener('resize', measure);
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last) / 1000; last = now;
+      for (const s of state) {
+        if (!s.half) continue;
+        if (!s.hover) s.off += s.speed * dt;
+        const x = (((s.off + scrollY * 0.45) % s.half) + s.half) % s.half;
+        s.track.style.transform = `translate3d(${s.dir === 1 ? -x : x - s.half}px,0,0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
+<style>
+  .hb{--card-line:rgba(255,255,255,.22)}
+  .hb-in{display:grid;gap:clamp(24px,3vw,36px)}
+  .hb-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:32px clamp(32px,5vw,72px);align-items:stretch}
+  .hb-id{display:grid;gap:16px;justify-items:start;align-content:center;min-width:0}
+  .hb-title{font-size:clamp(36px,4.5vw,64px);line-height:.98;letter-spacing:-.045em;font-weight:700}
+  .hb-title :global(.soft){display:block}
+  .hb-lead{color:var(--muted);font-size:17px;line-height:1.55;max-width:50ch}
+  .hb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .hb-k{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75);margin:0}
+  .hb-k b{color:#fff;font-weight:600}
+
+  .kw{display:grid;gap:22px;grid-template-rows:auto 1fr;align-self:stretch;min-width:0}
+  .kw-rows{display:grid;align-content:space-evenly;gap:14px}
+  .kw-row{min-width:0}
+  .kw-view{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .kw-track{display:flex;width:max-content;will-change:transform}
+  .kw-track ul{list-style:none;margin:0;padding:0 18px 0 0;display:flex;align-items:center;gap:18px}
+  .kw-track li{flex:none;color:rgba(255,255,255,.62);font-size:16.5px;line-height:1.2;white-space:nowrap;transition:color .2s}
+  .kw-track li:not(.key)::after{content:'';display:inline-block;width:4px;height:4px;margin-left:18px;border-radius:50%;background:rgba(255,255,255,.35);vertical-align:middle}
+  .kw-track li.key{padding:9px 17px;border-radius:999px;background:#fff;color:#1218E6;font-weight:600;box-shadow:0 10px 26px -14px rgba(0,0,60,.9)}
+  .kw-track li:not(.key):hover{color:#fff}
+  .kw-row:nth-child(even) .kw-track li{font-size:15px}
+  @media (prefers-reduced-motion:reduce){.kw-view{overflow-x:auto;scrollbar-width:none}}
+
+  .glance{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0;border-top:1px solid var(--card-line);border-bottom:1px solid var(--card-line)}
+  .glance>li{display:grid;gap:6px;align-content:center;padding:16px clamp(14px,1.6vw,22px)}
+  .glance>li+li{border-left:1px solid var(--card-line)}
+  .g-i{color:var(--accent);display:flex}
+  .glance b{font-family:var(--display);font-size:clamp(26px,2.4vw,34px);font-weight:700;line-height:1;letter-spacing:-.045em}
+  .glance small{margin-left:5px;font-size:.36em;font-weight:500;letter-spacing:0;color:var(--muted)}
+  .g-l{color:var(--muted);font-size:12.5px;line-height:1.4}
+
+  .glance>li.me{display:flex;align-items:stretch;gap:14px;padding-left:0}
+  .me-pic{flex:none;aspect-ratio:5/6;border-radius:10px;overflow:hidden}
+  .me-pic :global(.portrait-img){width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:10px;display:block}
+  .me-b{display:grid;gap:4px;min-width:0}
+  .me-n{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+  .status i{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+  .me-c{display:flex;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+  .me-c a{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:inherit;transition:background-color .2s,color .2s}
+  .me-c a:hover{background:#fff;color:#1218E6}
+  .me-c svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  @media (max-width:1100px){
+    .glance{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .glance>li.me{grid-column:1/-1;border-bottom:1px solid var(--card-line)}
+    .glance>li.me+li{border-left:0;padding-left:0}
+  }
+  @media (max-width:1000px){
+    .hb-head{grid-template-columns:1fr}
+    .hb-title{font-size:clamp(34px,7.4vw,60px)}
+    .kw{min-height:300px}
+  }
+  @media (max-width:760px){
+    .glance{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .glance>li:nth-child(n){border-left:0;border-top:0;padding-left:0}
+    .glance>li:nth-child(odd):not(.me){border-left:1px solid var(--card-line);padding-left:16px}
+    .glance>li:nth-child(n+4){border-top:1px solid var(--card-line)}
+    .glance>li:nth-child(4){border-left:0!important;padding-left:0}
+    .me-c a{width:40px;height:40px}
+  }
+  @media (max-width:720px){
+    .hb-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;justify-self:stretch}
+    .hb-actions :global(.btn){justify-content:center;white-space:nowrap;padding:12px 10px}
+  }
+</style>
