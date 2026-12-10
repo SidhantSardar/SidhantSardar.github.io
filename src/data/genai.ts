@@ -57,8 +57,8 @@ export const genai: GenAIProject[] = [
     line: 'Detects PII and confidential data with NER and GLiNER models.',
     tags: ['NER', 'GLiNER'] },
   { title: 'APIs and batch jobs', where: 'Axion · global bank client', group: 'data', icon: 'zap',
-    line: 'High-performance REST APIs in Go (Gin) and Python (FastAPI), and asynchronous batch jobs in Python with Celery.',
-    tags: ['Go', 'FastAPI', 'Celery'] },
+    line: 'Scalable Python microservices: REST APIs in FastAPI and asynchronous batch-processing pipelines with Celery.',
+    tags: ['Python', 'FastAPI', 'Celery'] },
   { title: 'Analytics pipeline', where: 'Altrum AI · Aligne AI', group: 'data', icon: 'trending-up', stat: '20–40% lower query cost',
     line: 'AWS DMS from Amazon RDS to S3 Parquet, queried in Athena, with partitioning and nightly caching, plus a Python analytics microservice and APIs.',
     tags: ['AWS DMS', 'S3', 'Athena', 'Python'] },
@@ -66,6 +66,6 @@ export const genai: GenAIProject[] = [
     line: 'Pipelines from MySQL, PostgreSQL and Oracle, transformed with AWS Glue ETL and loaded into an Amazon Redshift data warehouse.',
     tags: ['AWS Glue', 'Redshift', 'SQL'] },
   { title: 'Sunny 1', where: 'Personal project · Oct 2026', group: 'personal', icon: 'smartphone', href: '/lab/sunny-1/',
-    line: 'An offline AI robot assistant: a local LLM on a budget Android phone with llama.cpp, a streaming chat app, two-way voice and a “Hey Sunny” wake word.',
+    line: 'An offline edge AI robot assistant: Qwen 0.5B on an Android 14 phone with llama.cpp, a streaming chat app, two-way voice with a “Hey Sunny” wake word, and Groq online routing with offline fallback.',
     tags: ['llama.cpp', 'Qwen 0.5B', 'Python'] },
 ];

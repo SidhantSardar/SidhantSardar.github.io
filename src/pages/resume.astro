@@ -22,17 +22,16 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 
 // Hero keyword graphic: every skill in the resume, grouped, with short group labels.
-const kwShort = { 'Gen AI & LLMs': 'Gen AI', 'LLM providers': 'Models', 'NLP, ML & vector search': 'NLP + search', 'AI governance & safety': 'Governance', 'Data engineering & cloud': 'Data + cloud', 'Product & design': 'Design', 'Languages & frameworks': 'Code' };
 const kwBy = Object.fromEntries(skills.map((g) => [g.k, g.v]));
 const kwRows = [
-  { label: 'Gen AI and models', words: [...kwBy['Gen AI & LLMs'], ...kwBy['LLM providers']] },
-  { label: 'Governance and NLP', words: [...kwBy['AI governance & safety'], ...kwBy['NLP, ML & vector search']] },
-  { label: 'Data and cloud', words: kwBy['Data engineering & cloud'] },
-  { label: 'Code', words: kwBy['Languages & frameworks'] },
-  { label: 'Design', words: kwBy['Product & design'] },
+  { label: 'Generative AI and agents', words: kwBy['Generative AI & agents'] },
+  { label: 'LLMs, NLP and guardrails', words: kwBy['LLMs, NLP & guardrails'] },
+  { label: 'Governance and LLMOps', words: kwBy['AI governance & LLMOps'] },
+  { label: 'Backend, vector DBs and data', words: [...kwBy['Backend & APIs'], ...kwBy['Vector DBs & data engineering']] },
+  { label: 'Cloud, serving and product', words: kwBy['Cloud, serving & product'] },
 ];
 const kwTotal = kwRows.reduce((n, r) => n + r.words.length, 0);
-const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Model Context Protocol (MCP)', 'AI Gateway', 'AI guardrails', 'Elasticsearch', 'Amazon Redshift', 'Python', 'SQL', 'Design systems']);
+const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Model Context Protocol (MCP)', 'AI Gateway (routing, budgets, logging)', 'PII and prompt injection guardrails', 'Elasticsearch (vector search)', 'Amazon Redshift', 'Python', 'FastAPI', 'Design systems']);
 ---
 <Base active="resume" title="Resume · Sidhant Sardar" description="Sidhant Sardar, Gen AI Engineer: LLMs, RAG, AI agents and guardrails for an enterprise AI governance platform, on a data engineering foundation (AWS, SQL). 7 years in data and AI." image="/sidhant-full.jpg" imageAlt="Sidhant Sardar">
   <!-- The blue hero: who, the headline, downloads, how the work goes round, contacts and four numbers -->
@@ -219,7 +218,7 @@ const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Mod
     <section class="rs-sec" aria-labelledby="sk-h">
       <h2 class="rs-h" id="sk-h"><Icon name="layers" size={16} /><span>Core skills</span></h2>
       <div class="skills" data-stagger>
-        {skills.filter((s) => s.k !== 'Languages & frameworks').map((s) => (
+        {skills.map((s) => (
           <article class="sk glass">
             <header><span class="ico-tile"><Icon name={skillIcons[s.k]} size={18} /></span><h3>{s.k}</h3></header>
             <ul class="tags">{s.v.map((v) => <li><ToolText text={v} size={13} /></li>)}</ul>

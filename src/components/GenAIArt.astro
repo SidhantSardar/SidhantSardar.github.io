@@ -306,8 +306,8 @@ const flow = kind === 'analytics'
       <text class="wh-u" x="200" y="33.4" text-anchor="middle" style={{ fill: '#8A90B0' }}>terminal · api + workers</text>
       <line x1="26" y1="42" x2="374" y2="42" stroke="#22263A" />
       {[
-        ['#7A84FF', '[gin]'], ['#C9CDFF', 'GET    /v1/objects/42      200   8ms'],
-        ['#7A84FF', '[gin]'], ['#C9CDFF', 'POST   /v1/scores          200  14ms'],
+        ['#7A84FF', '[fastapi]'], ['#C9CDFF', 'GET  /v1/objects/42       200   8ms'],
+        ['#7A84FF', '[fastapi]'], ['#C9CDFF', 'POST /v1/scores           200  14ms'],
         ['#4ADE80', '[fastapi]'], ['#C9CDFF', 'POST /embed               200  31ms'],
         ['#4ADE80', '[fastapi]'], ['#C9CDFF', 'GET  /health              200   1ms'],
         ['#FBBF24', '[celery]'], ['#C9CDFF', 'task nightly_export     received'],
