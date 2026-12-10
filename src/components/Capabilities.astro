@@ -3,16 +3,16 @@ import { skills, GROUPS } from '../data/skills';
 import Icon from './Icon.astro';
 import ToolText from './ToolText.astro';
 // one icon per group (data/icons.ts)
-const groupIcon: Record<string, string> = { Design: 'pen-tool', Data: 'chart-line', Webflow: 'webflow', Code: 'code-xml', Systems: 'component', Growth: 'trending-up' };
+const groupIcon: Record<string, string> = { 'Gen AI': 'bot', Data: 'database', Design: 'pen-tool' };
 const shown = skills.filter((s) => s.status === 'shown').length;
 ---
 <section id="capabilities">
   <div class="in">
     <div class="section-head">
       <h2 data-split>Capabilities</h2>
-      <p data-reveal>Every skill links to the page that shows it. The rest are marked in progress until there's something to show.</p>
+      <p data-reveal>Three groups, in the order I'd hire for them: Gen AI first, then the data under it, then design. Every skill links to the page or demo that shows it.</p>
     </div>
-    <div class="caps" data-stagger>
+    <div class="caps caps-3" data-stagger>
       {GROUPS.map((g) => (
         <div class="cap-col">
           <h3 class="eyebrow"><Icon name={groupIcon[g]} size={15} />{g}</h3>
@@ -30,3 +30,8 @@ const shown = skills.filter((s) => s.status === 'shown').length;
     </div>
   </div>
 </section>
+
+<style is:global>
+  .caps.caps-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+  @media (max-width:760px){.caps.caps-3{grid-template-columns:1fr}}
+</style>

@@ -1,6 +1,6 @@
 ---
-// The Gen AI engineering project index: the three biggest pieces of work as large cards, then every
-// project as a card, with filter chips by kind of work. Data: data/genai.ts.
+// The Gen AI engineering project index as a carousel: filter chips, then one row of cards you move
+// through with the arrows (or by swiping). The biggest pieces of work come first. Data: data/genai.ts.
 import Icon from './Icon.astro';
 import { genai, genaiGroups } from '../data/genai';
 
@@ -10,9 +10,9 @@ const {
   title = 'Gen AI engineering',
   intro = 'LLM, RAG, agent and guardrail systems I built at Aligne AI for an enterprise AI governance platform and a global bank, plus the apps I built to test them.',
 } = Astro.props;
-const top = genai.filter((p) => p.featured);
-const rest = genai.filter((p) => !p.featured);
-const count = (g: string) => rest.filter((p) => p.group === g).length;
+const items = [...genai.filter((p) => p.featured), ...genai.filter((p) => !p.featured)];
+const count = (g: string) => items.filter((p) => p.group === g).length;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <section id={id} class="gx">
   <div class="in">
@@ -21,81 +21,124 @@ const count = (g: string) => rest.filter((p) => p.group === g).length;
       <p data-reveal>{intro}</p>
     </div>
 
-    <ul class="gx-top" data-stagger>
-      {top.map((p) => (
-        <li class="gx-big glass">
-          <div class="gx-head">
-            <span class="ico-tile"><Icon name={p.icon} size={20} /></span>
-            {p.stat && <span class="gx-stat mono">{p.stat}</span>}
-          </div>
-          <span class="gx-where mono">{p.where}</span>
-          <h3>{p.title}</h3>
-          <p>{p.line}</p>
-          <ul class="gx-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
-        </li>
-      ))}
-    </ul>
-
-    <div class="gx-filter" role="group" aria-label="Filter projects" data-reveal>
-      <button type="button" class="on" data-f="all" aria-pressed="true">All <span>{rest.length}</span></button>
-      {genaiGroups.filter((g) => count(g.id)).map((g) => (
-        <button type="button" data-f={g.id} aria-pressed="false">{g.label} <span>{count(g.id)}</span></button>
-      ))}
+    <div class="gx-bar" data-reveal>
+      <div class="gx-filter" role="group" aria-label="Filter projects">
+        <button type="button" class="on" data-f="all" aria-pressed="true">All <span>{items.length}</span></button>
+        {genaiGroups.filter((g) => count(g.id)).map((g) => (
+          <button type="button" data-f={g.id} aria-pressed="false">{g.label} <span>{count(g.id)}</span></button>
+        ))}
+      </div>
+      <div class="gx-nav">
+        <span class="gx-count mono" aria-live="polite"><b>01</b> / <i>{pad(items.length)}</i></span>
+        <button type="button" class="gx-arrow" data-dir="-1" aria-label="Previous projects"><span aria-hidden="true">←</span></button>
+        <button type="button" class="gx-arrow" data-dir="1" aria-label="Next projects"><span aria-hidden="true">→</span></button>
+      </div>
     </div>
 
-    <ul class="gx-grid" data-stagger>
-      {rest.map((p) => (
-        <li class="gx-card glass" data-g={p.group}>
+    <ul class="gx-track" data-reveal tabindex="0" aria-label="Gen AI projects">
+      {items.map((p, i) => (
+        <li class:list={['gx-card glass', { big: p.featured }]} data-g={p.group}>
           <div class="gx-head">
-            <span class="ico-tile"><Icon name={p.icon} size={18} /></span>
-            {p.stat && <span class="gx-stat mono">{p.stat}</span>}
+            <span class="ico-tile"><Icon name={p.icon} size={20} /></span>
+            <span class="gx-n mono">{pad(i + 1)}</span>
           </div>
           <span class="gx-where mono">{p.where}</span>
           <h3>{p.title}</h3>
           <p>{p.line}</p>
-          <ul class="gx-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
-          {p.href && <a class="gx-link" href={p.href}>Read more <span class="ar">→</span></a>}
+          <div class="gx-foot">
+            {p.stat && <span class="gx-stat mono">{p.stat}</span>}
+            <ul class="gx-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+            {p.href && <a class="gx-link" href={p.href}>Read more <span class="ar">→</span></a>}
+          </div>
         </li>
       ))}
     </ul>
+    <div class="gx-progress" aria-hidden="true"><i></i></div>
   </div>
 </section>
 
 <script>
   document.querySelectorAll<HTMLElement>('.gx').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.gx-track')!;
     const buttons = root.querySelectorAll<HTMLButtonElement>('.gx-filter button');
-    const cards = root.querySelectorAll<HTMLElement>('.gx-card');
+    const cards = [...root.querySelectorAll<HTMLElement>('.gx-card')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-dir="-1"]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-dir="1"]')!;
+    const now = root.querySelector('.gx-count b')!;
+    const total = root.querySelector('.gx-count i')!;
+    const bar = root.querySelector<HTMLElement>('.gx-progress i')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const shown = () => cards.filter((c) => !c.hidden);
+    const step = () => { const c = shown()[0]; return c ? c.offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 16) : 300; };
+
+    function update() {
+      const list = shown();
+      const max = track.scrollWidth - track.clientWidth;
+      const first = Math.min(list.length, Math.round(track.scrollLeft / step()) + 1);
+      const perView = Math.max(1, Math.round(track.clientWidth / step()));
+      now.textContent = pad(Math.max(1, first));
+      total.textContent = pad(list.length);
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      bar.style.width = `${Math.min(100, ((first - 1 + perView) / Math.max(1, list.length)) * 100)}%`;
+    }
+    [prev, next].forEach((b) => b.addEventListener('click', () => {
+      track.scrollBy({ left: Number(b.dataset.dir) * step(), behavior: 'smooth' });
+    }));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
     buttons.forEach((b) => b.addEventListener('click', () => {
       const f = b.dataset.f;
       buttons.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
       cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.g !== f; });
+      track.scrollTo({ left: 0 });
+      update();
     }));
+    addEventListener('resize', update);
+    update();
   });
 </script>
 
 <style>
-  .gx-top{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .gx-big,.gx-card{display:grid;gap:10px;align-content:start;padding:clamp(18px,2.2vw,26px);border-radius:18px;transition:border-color .25s,box-shadow .3s}
-  .gx-big{gap:12px}
-  .gx-big h3{font-size:clamp(22px,2vw,26px);line-height:1.15;letter-spacing:-.025em}
-  .gx-card h3{font-size:18px;line-height:1.2;letter-spacing:-.02em}
-  .gx-big p,.gx-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
-  .gx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
-  .gx-stat{padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;white-space:nowrap}
-  .gx-where{color:var(--dim, var(--muted));font-size:11.5px;letter-spacing:.04em}
-  .gx-tags{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-  .gx-tags li{padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);font-family:var(--mono);font-size:11px;color:var(--muted)}
-  .gx-link{justify-self:start;margin-top:4px;color:var(--accent);font-weight:500;font-size:14.5px;text-decoration:none}
-  .gx-filter{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(28px,3vw,40px) 0 16px}
-  .gx-filter button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:500 14px/1 var(--body, inherit);cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+  .gx-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin:0 0 18px}
+  .gx-filter{display:flex;flex-wrap:wrap;gap:8px}
+  .gx-filter button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
   .gx-filter button span{font-family:var(--mono);font-size:11px;opacity:.7}
   .gx-filter button:hover{color:var(--fg, inherit);border-color:var(--accent)}
   .gx-filter button.on{background:var(--accent-fill);border-color:transparent;color:var(--on-accent)}
-  .gx-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .gx-nav{display:flex;align-items:center;gap:10px}
+  .gx-count{font-size:13px;color:var(--muted);margin-right:6px}
+  .gx-count b{color:var(--fg, inherit);font-weight:500}
+  .gx-count i{font-style:normal}
+  .gx-arrow{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 60%,transparent);color:inherit;font-size:18px;cursor:pointer;transition:background-color .2s,border-color .2s,box-shadow .3s,opacity .2s}
+  .gx-arrow:hover:not(:disabled){background:var(--accent-fill);border-color:transparent;color:var(--on-accent);box-shadow:0 0 24px -6px color-mix(in srgb,var(--accent) 80%,transparent)}
+  .gx-arrow:disabled{opacity:.35;cursor:default}
+
+  .gx-track{list-style:none;margin:0;padding:4px 2px 6px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+  .gx-track::-webkit-scrollbar{display:none}
+  .gx-track:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:4px;border-radius:20px}
+  .gx-card{flex:0 0 calc((100% - 32px) / 3);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-height:360px;padding:clamp(20px,2.2vw,28px);border-radius:20px;transition:border-color .25s,box-shadow .3s}
   .gx-card[hidden]{display:none}
+  .gx-card.big{background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--card, transparent)}
+  .gx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .gx-n{font-size:12px;color:var(--muted)}
+  .gx-where{color:var(--muted);font-size:11.5px;letter-spacing:.04em}
+  .gx-card h3{font-size:clamp(20px,1.8vw,24px);line-height:1.15;letter-spacing:-.025em}
+  .gx-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
+  .gx-foot{margin-top:auto;padding-top:10px;display:grid;gap:10px;justify-items:start}
+  .gx-stat{padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;white-space:nowrap}
+  .gx-tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .gx-tags li{padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .gx-link{color:var(--accent);font-weight:500;font-size:14.5px;text-decoration:none}
+  .gx-progress{height:2px;margin-top:18px;border-radius:2px;background:var(--line-2);overflow:hidden}
+  .gx-progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
   @media (hover:hover){
-    .gx-big:hover,.gx-card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 28px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+    .gx-card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 28px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
   }
-  @media (max-width:1000px){.gx-top,.gx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:640px){.gx-top,.gx-grid{grid-template-columns:1fr}}
+  @media (max-width:1000px){.gx-card{flex-basis:calc((100% - 16px) / 2)}}
+  @media (max-width:640px){.gx-card{flex-basis:86%}.gx-nav{width:100%;justify-content:flex-end}}
+  @media (prefers-reduced-motion:reduce){.gx-track{scroll-behavior:auto}}
 </style>

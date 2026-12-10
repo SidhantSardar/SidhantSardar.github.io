@@ -6,6 +6,30 @@ import WorkCard from '../../components/WorkCard.astro';
 import ToolText from '../../components/ToolText.astro';
 import GenAIIndex from '../../components/GenAIIndex.astro';
 import { work, alsoBuilt } from '../../data/work';
+import WorkArt from '../../components/WorkArt.astro';
+import { getCollection } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import BowTie from '../../components/BowTie.astro';
+
+const howIWork = [
+  { icon: 'database', k: 'I start from the data', line: 'Before any model, I check the data: pipelines from MySQL, PostgreSQL and Oracle into Redshift with AWS Glue, and SQL I can trust.' },
+  { icon: 'search-check', k: 'I ground answers with RAG', line: 'RAG pipelines with BERT and OpenAI embeddings on Elasticsearch, and a Langflow agent on Pinecone that answers across Jira, Confluence and SharePoint.' },
+  { icon: 'bot', k: 'I build agents with real tools', line: 'MCP servers with 8 and 15 tools for insurance and banking agents, where the gateway decides which calls are allowed.' },
+  { icon: 'route', k: 'I put one gate in front of every model', line: 'An AI Gateway across OpenAI, Anthropic, Gemini, AWS Bedrock and Azure OpenAI, with routing, budgets and logging, serving ~600K requests.' },
+  { icon: 'shield-check', k: 'I make it safe before it ships', line: 'Guardrails on Mistral, Llama, BERT and NER models against PII leaks, prompt injection and harmful content; all 8 red-teamed, with a pytest test suite.' },
+  { icon: 'pen-tool', k: 'I design what I build', line: 'I designed the Altrum AI web app in Figma on an 80+ component design system, so the AI is clear to the people who use it.' },
+];
+
+// "Case studies" (moved from home): the four groups of the portfolio, each opening its group on /portfolio/.
+const caseCount = (await getCollection('portfolio')).length;
+const caseGroups = [
+  { id: 'web-app', label: 'Web application', count: caseCount, line: 'UX case studies from the Altrum AI web app.', art: 'product' },
+  { id: 'saas', label: 'B2B SaaS websites', count: 2, line: 'Product sites for AI software companies.', art: 'site' },
+  { id: 'consultancy', label: 'Consultancy website', count: 1, line: 'A service-led site for a consultancy.', art: 'cms' },
+  { id: 'concept', label: 'Concept projects', count: 2, line: 'A made-up product, built end to end in public.', art: '' },
+] as const;
+
+
 
 const isThisSite = (url: string) => url.includes('sidhantsardar.com');
 ---
@@ -21,6 +45,34 @@ const isThisSite = (url: string) => url.includes('sidhantsardar.com');
   <GenAIIndex id="genai" title="Gen AI engineering" />
   <div class="in">
     <h2 class="work-sub">Design and websites</h2>
+  <!-- HOW I WORK: how I build AI systems, from the data to the screen -->
+  <section id="how" class="work-how">
+      <div class="section-head">
+        <h2 data-split>I start from the data, then I build.</h2>
+        <p data-reveal>Seven years in data and AI. This is how I work on every system.</p>
+      </div>
+      <ol class="how-grid" data-stagger>
+        {howIWork.map((h, i) => (
+          <li class="how glass">
+            <span class="how-top"><span class="ico-tile"><Icon name={h.icon} size={18} /></span><span class="how-n mono">{String(i + 1).padStart(2, '0')}</span></span>
+            <h3>{h.k}</h3>
+            <p>{h.line}</p>
+          </li>
+        ))}
+      </ol>
+  </section>
+  <!-- FEATURED CASE STUDY: one product and its website, told through 16 decisions. The whole card opens it. -->
+  <section id="featured" class="work-feat">
+      <a class="feat glass" href="/work/product-and-website/" data-reveal data-track="cta_click" data-track-cta="featured_case_study" data-track-location="work">
+        <div class="feat-copy">
+          <span class="eyebrow">Case study · Sample</span>
+          <h2>One product, one website, 16 design decisions.</h2>
+          <p>Each decision starts from data and ends in money. See the options I weighed, before the product was built and after launch.</p>
+          <span class="btn primary">Open the case study <span class="ar">→</span></span>
+        </div>
+        <div class="feat-art" aria-hidden="true"><BowTie interactive={false} /></div>
+      </a>
+  </section>
     <div class="case-grid three work-grid">
       {work.map((w) => <WorkCard {...w} heading="h2" />)}
     </div>
@@ -40,19 +92,64 @@ const isThisSite = (url: string) => url.includes('sidhantsardar.com');
       </ul>
     </section>
 
-    <section class="to-cases" aria-labelledby="cases-h">
-      <div>
-        <span class="eyebrow">Case studies</span>
-        <h2 id="cases-h">Want the decisions behind the work?</h2>
-        <p>Case studies go deep on one problem at a time: the options, the trade-offs and why I chose what I did. Six of them come from the Altrum AI web app.</p>
+    <section id="case-studies" class="work-cs">
+      <div class="section-head">
+        <h2 class="work-sub" style="margin-top:0">Case studies</h2>
+        <p data-reveal>The decisions behind the work, grouped by what I designed: a web application, B2B SaaS websites, a consultancy website and concept projects.</p>
       </div>
-      <a class="btn primary" href="/portfolio">See the case studies <span class="ar">→</span></a>
-    </section>
+      <div class="case-grid cs-groups" data-stagger>
+        {caseGroups.map((g) => (
+          <a class="case" href={`/portfolio/#${g.id}`}>
+            <div class="mini media">
+              {g.art
+                ? <WorkArt kind={g.art} />
+                : <div class="cs-path" aria-hidden="true">{['Idea', 'Product', 'Website', 'Client'].map((x, i) => <span><i>{i + 1}</i>{x}</span>)}</div>}
+              <span class="card-go" aria-hidden="true">→</span>
+            </div>
+            <div class="case-body">
+              <span class="n">{g.count} {g.count === 1 ? 'case study' : 'case studies'}</span>
+              <h3>{g.label}</h3>
+              <p>{g.line}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="section-foot" data-reveal><a class="btn primary magnetic" href="/portfolio/">See all case studies <span class="ar">→</span></a></div>
+    </div>
+  </section>
     <div style="height:80px"></div>
   </div>
 </Base>
 
 <style>
+  .feat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,64px);align-items:center;padding:clamp(22px,3.4vw,48px);text-decoration:none;transition:border-color .2s,box-shadow .35s}
+  .feat:hover{border-color:var(--accent)}
+  .feat-copy{display:grid;gap:16px;justify-items:start}
+  .feat h2{font-size:clamp(30px,4vw,52px);line-height:1.02}
+  .feat p{color:var(--muted);font-size:17px;max-width:44ch}
+  .feat-art{min-width:0}
+  @media (max-width:900px){.feat{grid-template-columns:1fr}}
+  #how .section-head h2{max-width:18ch}
+  .how-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+  .how-grid > li{margin:0}
+  .how{padding:clamp(18px,2.2vw,26px);display:grid;gap:10px;align-content:start}
+  .how-top{display:flex;align-items:center;justify-content:space-between}
+  .how-n{color:var(--dim);font-size:12px}
+  .how h3{font-size:19px;line-height:1.2;letter-spacing:-.02em;margin-top:4px}
+  .how p{color:var(--muted);font-size:15px;line-height:1.55}
+  @media (max-width:1000px){.how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.how-grid{grid-template-columns:1fr}}
+  .work-how,.work-feat{margin-bottom:clamp(48px,6vw,80px)}
+  .cs-groups{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .cs-groups .case-body{padding:16px 18px 20px}
+  .cs-groups .case-body h3{font-size:19px;line-height:1.15;letter-spacing:-.02em}
+  .cs-groups .case-body p{color:var(--muted);font-size:14.5px}
+  .cs-path{display:grid;gap:7px;width:62%!important;margin:auto}
+  .cs-path span{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface)}
+  .cs-path i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+  @media (max-width:1100px){.cs-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.cs-groups{grid-template-columns:1fr}}
+  .work-cs{margin-top:clamp(64px,7vw,96px)}
   .work-sub{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.035em;line-height:1.05;margin:clamp(72px,8vw,112px) 0 clamp(20px,2.4vw,32px)}
   .also{margin-top:56px;display:grid;gap:12px}
   .also ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}

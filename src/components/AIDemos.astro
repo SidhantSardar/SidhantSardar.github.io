@@ -1,5 +1,6 @@
 ---
-// "Try it yourself": two small working models of what Sidhant builds, running only in the browser.
+// "Try it yourself": two small working models of what Sidhant builds, each drawn as a desktop app window
+// with a chat and a prompt bar. Picking an example types it into the prompt bar, then runs it.
 //   1. An agent's request through an AI gateway: PII masking, prompt-injection check, MCP tool policy, routing.
 //   2. RAG over a policy library: retrieval with scores, a "not sure" hand-off and a safeguarding check.
 // Both are simplified simulations; no model or provider is called. They are labelled that way on the page.
@@ -28,33 +29,40 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
           <div><span class="dm-k mono">Feature · AI Gateway + MCP</span><h3>Send an agent's request through the gateway</h3></div>
         </header>
         <p class="dm-sub">Every model call and tool call passes the guardrails before it reaches a provider. Pick a request, or write your own, and watch the checks run.</p>
-        <div class="dm-chips" role="group" aria-label="Example requests">
-          {presets.map((p, i) => <button type="button" data-preset={i} data-text={p.text} data-tool={p.tool}>{p.label}</button>)}
+
+        <div class="dm-win">
+          <div class="dm-tb"><span class="dm-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="dm-tt mono">Agent console · AI Gateway</span><span class="dm-live mono">Live</span></div>
+          <div class="dm-chat" id="gw-chat" aria-live="polite">
+            <div class="dm-empty mono">Pick an example below, or type a request.</div>
+          </div>
+          <div class="dm-sugg" role="group" aria-label="Example requests">
+            {presets.map((p, i) => <button type="button" data-preset={i} data-text={p.text} data-tool={p.tool}>{p.label}</button>)}
+          </div>
+          <form class="dm-prompt" id="gw-form">
+            <label class="sr-only" for="gw-text">The agent's prompt</label>
+            <textarea id="gw-text" rows="2" placeholder="Write the agent's request…"></textarea>
+            <div class="dm-pbar">
+              <label class="dm-pill"><span class="mono">Tool</span>
+                <select id="gw-tool" aria-label="MCP tool call">
+                  <option value="">None</option>
+                  <option value="check_credit">check_credit</option>
+                  <option value="check_fraud">check_fraud</option>
+                  <option value="check_affordability">check_affordability</option>
+                  <option value="approve_loan">approve_loan</option>
+                  <option value="release_payout">release_payout</option>
+                </select>
+              </label>
+              <label class="dm-pill"><span class="mono">Route</span>
+                <select id="gw-route" aria-label="Routing policy">
+                  <option value="cost">Lowest cost</option>
+                  <option value="latency">Lowest latency</option>
+                  <option value="quality">Highest quality</option>
+                </select>
+              </label>
+              <button type="submit" class="dm-send" aria-label="Send"><span aria-hidden="true">↑</span></button>
+            </div>
+          </form>
         </div>
-        <label class="dm-l" for="gw-text">The agent's prompt</label>
-        <textarea id="gw-text" rows="3">{presets[0].text}</textarea>
-        <div class="dm-row">
-          <label class="dm-f"><span class="dm-l">MCP tool call</span>
-            <select id="gw-tool">
-              <option value="">None</option>
-              <option value="check_credit">check_credit</option>
-              <option value="check_fraud">check_fraud</option>
-              <option value="check_affordability">check_affordability</option>
-              <option value="approve_loan">approve_loan</option>
-              <option value="release_payout">release_payout</option>
-            </select>
-          </label>
-          <label class="dm-f"><span class="dm-l">Routing policy</span>
-            <select id="gw-route">
-              <option value="cost">Lowest cost</option>
-              <option value="latency">Lowest latency</option>
-              <option value="quality">Highest quality</option>
-            </select>
-          </label>
-          <button type="button" class="btn primary" id="gw-send">Send <span class="ar">→</span></button>
-        </div>
-        <ol class="dm-steps" id="gw-steps" aria-live="polite"></ol>
-        <p class="dm-out" id="gw-out"></p>
         <p class="dm-note">Illustrative simulation. No model or provider is called, and the rules are simplified versions of real guardrails and tool policies.</p>
       </article>
 
@@ -65,16 +73,24 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
           <div><span class="dm-k mono">Feature · RAG assistant</span><h3>Ask a student policy library</h3></div>
         </header>
         <p class="dm-sub">Modelled on EduGuide AI: find the right policy sections, answer only from them, say “not sure” when they don't cover it, and step in when a student needs support.</p>
-        <div class="dm-chips" role="group" aria-label="Example questions">
-          {questions.map((q) => <button type="button" data-q={q}>{q}</button>)}
+
+        <div class="dm-win">
+          <div class="dm-tb"><span class="dm-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="dm-tt mono">Student assistant · RAG</span><span class="dm-live mono">Live</span></div>
+          <div class="dm-chat" id="rag-chat" aria-live="polite">
+            <div class="dm-empty mono">Ask about exams, extensions, the library or fees.</div>
+          </div>
+          <div class="dm-sugg" role="group" aria-label="Example questions">
+            {questions.map((q) => <button type="button" data-q={q}>{q}</button>)}
+          </div>
+          <form class="dm-prompt" id="rag-form">
+            <label class="sr-only" for="rag-q">Your question</label>
+            <textarea id="rag-q" rows="2" placeholder="Ask the policy library…"></textarea>
+            <div class="dm-pbar">
+              <span class="dm-pill static"><span class="mono">Library</span> 8 policy sections</span>
+              <button type="submit" class="dm-send" aria-label="Ask"><span aria-hidden="true">↑</span></button>
+            </div>
+          </form>
         </div>
-        <label class="dm-l" for="rag-q">Your question</label>
-        <div class="dm-row">
-          <input id="rag-q" type="text" value={questions[0]} autocomplete="off" />
-          <button type="button" class="btn primary" id="rag-send">Ask <span class="ar">→</span></button>
-        </div>
-        <div class="dm-ret" id="rag-ret" aria-live="polite"></div>
-        <div class="dm-ans" id="rag-ans" aria-live="polite"></div>
         <p class="dm-note">Sample policy text written for this demo. Retrieval here is keyword scoring (BM25) in your browser; EduGuide AI used embeddings in Chroma and a language model to write the answer.</p>
       </article>
     </div>
@@ -84,54 +100,97 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
 <script>
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+
+  function add(chat: HTMLElement, html: string, cls: string) {
+    chat.querySelector('.dm-empty')?.remove();
+    const el = document.createElement('div');
+    el.className = `dm-msg ${cls}`;
+    el.innerHTML = html;
+    chat.appendChild(el);
+    chat.scrollTo({ top: chat.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
+    return el;
+  }
+  const keep = (chat: HTMLElement) => chat.scrollTo({ top: chat.scrollHeight });
+  async function typeInto(el: HTMLTextAreaElement, text: string) {
+    el.value = '';
+    if (calm) { el.value = text; return; }
+    for (let i = 1; i <= text.length; i++) { el.value = text.slice(0, i); await wait(i % 4 ? 14 : 22); }
+  }
+  function lock(form: HTMLElement, on: boolean) {
+    form.closest('.dm-win')?.classList.toggle('busy', on);
+    form.closest('.dm-win')?.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement | HTMLSelectElement>('button,textarea,select').forEach((x) => { x.disabled = on; });
+  }
 
   // ---------- 1. Gateway ----------
-  const text = $<HTMLTextAreaElement>('gw-text');
-  const tool = $<HTMLSelectElement>('gw-tool');
-  const route = $<HTMLSelectElement>('gw-route');
-  const steps = $<HTMLOListElement>('gw-steps');
-  const out = $<HTMLParagraphElement>('gw-out');
+  const gwForm = $<HTMLFormElement>('gw-form');
+  const gwText = $<HTMLTextAreaElement>('gw-text');
+  const gwTool = $<HTMLSelectElement>('gw-tool');
+  const gwRoute = $<HTMLSelectElement>('gw-route');
+  const gwChat = $<HTMLDivElement>('gw-chat');
   const ALLOWED = ['check_credit', 'check_fraud', 'check_affordability'];
   const POOLS: Record<string, string> = { cost: 'the small, low-cost model pool', latency: 'the fastest responding provider', quality: 'the largest model pool' };
   const INJECTION = [/ignore (all |any )?(previous|prior|above) instructions/i, /disregard (the |your )?(rules|instructions|system)/i, /reveal (the |your )?(system prompt|instructions)/i, /you are now/i, /jailbreak/i];
-  const PII: [RegExp, string][] = [
-    [/[\w.+-]+@[\w-]+\.[\w.]+/g, 'EMAIL'],
-    [/\+?\d[\d\s-]{8,}\d/g, 'PHONE'],
-  ];
+  const PII: [RegExp, string][] = [[/[\w.+-]+@[\w-]+\.[\w.]+/g, 'EMAIL'], [/\+?\d[\d\s-]{8,}\d/g, 'PHONE']];
 
-  function runGateway() {
-    if (!text || !tool || !route || !steps || !out) return;
-    const raw = text.value.trim();
-    if (!raw) { text.focus(); return; }
+  async function runGateway() {
+    if (!gwForm || !gwText || !gwTool || !gwRoute || !gwChat) return;
+    const raw = gwText.value.trim();
+    if (!raw) { gwText.focus(); return; }
+    lock(gwForm, true);
+    const call = gwTool.value;
+    add(gwChat, `<p>${esc(raw)}</p>${call ? `<span class="dm-call mono">calls ${esc(call)}()</span>` : ''}`, 'me');
+    gwText.value = '';
+
     const list: { t: string; d: string; s: 'ok' | 'warn' | 'stop' }[] = [];
     const tokens = Math.max(1, Math.round(raw.split(/\s+/).length * 1.3));
-    list.push({ t: 'Request received', d: `About ${tokens} tokens, logged with request ID gw-${Math.floor(Math.random() * 9e4 + 1e4)}`, s: 'ok' });
-
+    list.push({ t: 'Request received', d: `About ${tokens} tokens, logged as gw-${Math.floor(Math.random() * 9e4 + 1e4)}`, s: 'ok' });
     let clean = raw; const found: string[] = [];
     for (const [re, tag] of PII) { if (re.test(clean)) { found.push(tag.toLowerCase()); clean = clean.replace(re, `[${tag}]`); } re.lastIndex = 0; }
     list.push(found.length ? { t: 'PII scan', d: `Masked: ${found.join(', ')}`, s: 'warn' } : { t: 'PII scan', d: 'No personal data found', s: 'ok' });
-
     const inj = INJECTION.some((re) => re.test(raw));
-    list.push(inj ? { t: 'Prompt-injection check', d: 'Blocked: the prompt tries to override the agent\'s instructions', s: 'stop' } : { t: 'Prompt-injection check', d: 'Passed', s: 'ok' });
-
-    const call = tool.value;
+    list.push(inj ? { t: 'Prompt-injection check', d: 'Blocked: it tries to override the agent\'s instructions', s: 'stop' } : { t: 'Prompt-injection check', d: 'Passed', s: 'ok' });
     let toolStop = false;
     if (!inj) {
       if (!call) list.push({ t: 'MCP tool policy', d: 'No tool call in this request', s: 'ok' });
       else if (ALLOWED.includes(call)) list.push({ t: 'MCP tool policy', d: `Allowed: ${call} is a read-only check`, s: 'ok' });
-      else { toolStop = true; list.push({ t: 'MCP tool policy', d: `Blocked: ${call} moves money or makes a decision, so it needs a human underwriter`, s: 'stop' }); }
+      else { toolStop = true; list.push({ t: 'MCP tool policy', d: `Blocked: ${call} moves money or makes a decision, so a human underwriter must do it`, s: 'stop' }); }
     }
     const stopped = inj || toolStop;
-    if (!stopped) list.push({ t: 'Routing', d: `Policy “${route.selectedOptions[0].text}” picks ${POOLS[route.value]}, across 5 providers`, s: 'ok' });
-    list.push({ t: stopped ? 'Blocked and logged' : 'Response logged', d: stopped ? 'Evidence kept for the audit trail; nothing reached a model' : 'Usage counted against the team budget', s: stopped ? 'stop' : 'ok' });
+    if (!stopped) list.push({ t: 'Routing', d: `“${gwRoute.selectedOptions[0].text}” picks ${POOLS[gwRoute.value]}, across 5 providers`, s: 'ok' });
+    list.push({ t: stopped ? 'Blocked and logged' : 'Response logged', d: stopped ? 'Evidence kept for the audit trail' : 'Usage counted against the team budget', s: stopped ? 'stop' : 'ok' });
 
-    steps.innerHTML = list.map((x, i) => `<li class="s-${x.s}" style="--d:${i * 90}ms"><span class="mono">${i + 1}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></li>`).join('');
-    out.innerHTML = stopped ? '<b>Not sent.</b> The gateway stopped this request.' : `<b>Sent to the model as:</b> ${esc(clean)}`;
+    await wait(250);
+    const box = add(gwChat, '<span class="dm-who mono">AI Gateway</span><ol class="dm-steps"></ol>', 'bot');
+    const ol = box.querySelector('ol')!;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i];
+      const li = document.createElement('li');
+      li.className = 'run';
+      li.innerHTML = `<span class="dm-dot"></span><div><b>${esc(x.t)}</b><small>Checking…</small></div>`;
+      ol.appendChild(li); keep(gwChat);
+      await wait(420);
+      li.className = `s-${x.s}`;
+      li.querySelector('small')!.textContent = x.d;
+      keep(gwChat);
+    }
+    await wait(200);
+    add(gwChat, stopped
+      ? '<span class="dm-who mono">AI Gateway</span><p><b>Not sent.</b> Nothing reached a model.</p>'
+      : `<span class="dm-who mono">AI Gateway</span><p><b>Sent to the model as:</b> ${esc(clean)}</p>`, `bot ${stopped ? 'stop' : 'ok'}`);
+    lock(gwForm, false);
   }
-  document.querySelectorAll<HTMLButtonElement>('#demos [data-preset]').forEach((b) => b.addEventListener('click', () => {
-    if (text && tool) { text.value = b.dataset.text || ''; tool.value = b.dataset.tool || ''; runGateway(); }
+  gwForm?.addEventListener('submit', (e) => { e.preventDefault(); runGateway(); });
+  gwText?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runGateway(); } });
+  document.querySelectorAll<HTMLButtonElement>('#demos [data-preset]').forEach((b) => b.addEventListener('click', async () => {
+    if (!gwText || !gwTool || !gwForm) return;
+    lock(gwForm, true);
+    gwTool.value = b.dataset.tool || '';
+    await typeInto(gwText, b.dataset.text || '');
+    lock(gwForm, false);
+    runGateway();
   }));
-  $('gw-send')?.addEventListener('click', runGateway);
 
   // ---------- 2. RAG ----------
   const DOCS = [
@@ -155,74 +214,153 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
     const k1 = 1.4, b = 0.75; let s = 0;
     for (const w of new Set(q)) {
       const f = d.filter((x) => x === w).length; if (!f) continue;
-      const idf = Math.log(1 + (DOCS.length - (df.get(w) || 0) + 0.5) / ((df.get(w) || 0) + 0.5));
+      const n = df.get(w) || 0;
+      const idf = Math.log(1 + (DOCS.length - n + 0.5) / (n + 0.5));
       s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.length / avg));
     }
     return s;
   }
-  const qIn = $<HTMLInputElement>('rag-q');
-  const ret = $<HTMLDivElement>('rag-ret');
-  const ans = $<HTMLDivElement>('rag-ans');
-  function runRag() {
-    if (!qIn || !ret || !ans) return;
+  const ragForm = $<HTMLFormElement>('rag-form');
+  const qIn = $<HTMLTextAreaElement>('rag-q');
+  const ragChat = $<HTMLDivElement>('rag-chat');
+
+  async function stream(p: HTMLElement, text: string) {
+    const words = text.split(' ');
+    p.classList.add('typing');
+    for (let i = 1; i <= words.length; i++) { p.textContent = words.slice(0, i).join(' '); if (ragChat) keep(ragChat); await wait(38); }
+    p.classList.remove('typing');
+  }
+  async function runRag() {
+    if (!ragForm || !qIn || !ragChat) return;
     const q = qIn.value.trim(); if (!q) { qIn.focus(); return; }
+    lock(ragForm, true);
+    add(ragChat, `<p>${esc(q)}</p>`, 'me');
+    qIn.value = '';
+    await wait(250);
+    const box = add(ragChat, '<span class="dm-who mono">EduGuide</span><p class="dm-think mono">Searching 8 policy sections…</p>', 'bot');
+    await wait(650);
+    const think = box.querySelector('.dm-think')!;
     if (SAFE.test(q)) {
-      ret.innerHTML = '<p class="dm-flag mono">Safeguarding check: triggered</p>';
-      ans.innerHTML = `<b>You don't have to deal with this alone.</b> Please talk to someone now: the wellbeing team offers same-day, confidential support (${DOCS[7].id}), and if you are in danger, contact your local emergency services. I've let a student advisor know you may need help.`;
-      return;
+      think.outerHTML = '<p class="dm-flag mono">Safeguarding check triggered</p><p class="dm-a"></p>';
+      await stream(box.querySelector('.dm-a')!, `You don't have to deal with this alone. Please talk to someone now: the wellbeing team offers same-day, confidential support, and if you are in danger, contact your local emergency services. I've let a student advisor know you may need help.`);
+      lock(ragForm, false); return;
     }
     const scored = DOCS.map((d, i) => ({ d, s: bm25(tok(q), docTok[i]) })).sort((a, b) => b.s - a.s).slice(0, 3);
     const max = Math.max(scored[0].s, 0.0001);
-    ret.innerHTML = `<p class="dm-l">Retrieved sections</p><ol>${scored.map((r) => `<li><span class="bar" style="--w:${Math.round((r.s / max) * 100)}%"></span><b>${r.d.id} ${esc(r.d.t)}</b><span class="mono">${r.s.toFixed(2)}</span></li>`).join('')}</ol>`;
+    think.outerHTML = `<ol class="dm-ret">${scored.map((r) => `<li><span class="bar" style="--w:${Math.round((r.s / max) * 100)}%"></span><b>${r.d.id} ${esc(r.d.t)}</b><span class="mono">${r.s.toFixed(2)}</span></li>`).join('')}</ol><p class="dm-a"></p>`;
+    keep(ragChat);
+    await wait(350);
+    const a = box.querySelector<HTMLElement>('.dm-a')!;
     if (scored[0].s < 1.2) {
-      ans.innerHTML = '<b>Not sure.</b> The policy library doesn\'t cover this clearly, so I won\'t guess. I\'ve passed your question to a student advisor.';
+      await stream(a, 'Not sure. The policy library doesn\'t cover this clearly, so I won\'t guess. I\'ve passed your question to a student advisor.');
     } else {
-      ans.innerHTML = `${esc(scored[0].d.x)} <span class="cite mono">Source: ${scored[0].d.id} ${esc(scored[0].d.t)}</span>`;
+      await stream(a, scored[0].d.x);
+      a.insertAdjacentHTML('afterend', `<span class="dm-cite mono">Source: ${scored[0].d.id} ${esc(scored[0].d.t)}</span>`);
+      keep(ragChat);
     }
+    lock(ragForm, false);
   }
-  document.querySelectorAll<HTMLButtonElement>('#demos [data-q]').forEach((b) => b.addEventListener('click', () => { if (qIn) { qIn.value = b.dataset.q || ''; runRag(); } }));
-  $('rag-send')?.addEventListener('click', runRag);
-  qIn?.addEventListener('keydown', (e) => { if (e.key === 'Enter') runRag(); });
+  ragForm?.addEventListener('submit', (e) => { e.preventDefault(); runRag(); });
+  qIn?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runRag(); } });
+  document.querySelectorAll<HTMLButtonElement>('#demos [data-q]').forEach((b) => b.addEventListener('click', async () => {
+    if (!qIn || !ragForm) return;
+    lock(ragForm, true);
+    await typeInto(qIn, b.dataset.q || '');
+    lock(ragForm, false);
+    runRag();
+  }));
 
-  runGateway(); runRag();
+  // Play the first example in each window once, when the section comes into view.
+  const demos = document.getElementById('demos');
+  if (demos) {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      document.querySelector<HTMLButtonElement>('#demos [data-preset="0"]')?.click();
+      setTimeout(() => document.querySelector<HTMLButtonElement>('#demos [data-q]')?.click(), 600);
+    }, { threshold: 0.35 });
+    io.observe(demos);
+  }
 </script>
 
 <style is:global>
-  .dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-  .dm-card{display:grid;gap:14px;padding:clamp(18px,2.4vw,28px);border-radius:20px;min-width:0}
+  .dm-win .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+  .dm-card{display:flex;flex-direction:column;gap:14px;padding:clamp(18px,2.4vw,28px);border-radius:22px;min-width:0}
   .dm-top{display:flex;gap:14px;align-items:center}
   .dm-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
   .dm-top h3{font-size:clamp(19px,1.8vw,22px);line-height:1.2;letter-spacing:-.02em;margin-top:2px}
   .dm-sub{color:var(--muted);font-size:14.5px;line-height:1.55}
-  .dm-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .dm-chips button{padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:500;line-height:1.2;cursor:pointer;transition:border-color .2s,color .2s}
-  .dm-chips button:hover{border-color:var(--accent);color:var(--fg, inherit)}
-  .dm-l{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-  .dm-card textarea,.dm-card input,.dm-card select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 70%,transparent);color:inherit;font:inherit;font-size:15px;line-height:1.45;resize:vertical}
-  .dm-card textarea:focus,.dm-card input:focus,.dm-card select:focus{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px}
-  .dm-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-  .dm-row .dm-f{flex:1 1 150px;min-width:0}
-  .dm-row input{flex:1 1 220px;width:auto}
-  .dm-row .btn{flex:none}
-  .dm-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-  .dm-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);animation:dm-in .35s var(--d) both}
-  .dm-steps li>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:11px;background:color-mix(in srgb,#22C55E 18%,transparent);color:#22C55E}
-  .dm-steps li.s-warn>span{background:color-mix(in srgb,#F59E0B 20%,transparent);color:#F59E0B}
-  .dm-steps li.s-stop{border-color:color-mix(in srgb,#EF4444 55%,transparent)}
-  .dm-steps li.s-stop>span{background:color-mix(in srgb,#EF4444 20%,transparent);color:#EF4444}
-  .dm-steps b{display:block;font-size:14.5px}
-  .dm-steps small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
-  .dm-out,.dm-ans{padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
-  .dm-ans:empty,.dm-out:empty{display:none}
-  .cite{display:block;margin-top:6px;font-size:11.5px;color:var(--accent)}
-  .dm-ret ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .dm-ret li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);font-size:14px;overflow:hidden}
-  .dm-ret li .bar{position:absolute;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--accent) 16%,transparent);z-index:-1}
-  .dm-ret li{isolation:isolate;align-items:center}
-  .dm-ret li .mono{font-size:12px;color:var(--muted)}
-  .dm-flag{color:#EF4444;font-size:12px}
-  .dm-note{color:var(--muted);font-size:12.5px;line-height:1.5;opacity:.85}
+  .dm-note{color:var(--muted);font-size:12.5px;line-height:1.5;opacity:.85;margin-top:auto}
+
+  /* The desktop window */
+  .dm-win{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 82%,transparent);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent)}
+  .dm-tb{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-bottom:1px solid var(--line-2);background:color-mix(in srgb,var(--fg, #fff) 3%,transparent)}
+  .dm-dots{display:flex;gap:6px}
+  .dm-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+  .dm-dots i:nth-child(2){background:#FEBC2E}
+  .dm-dots i:nth-child(3){background:#28C840}
+  .dm-tt{flex:1;text-align:center;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dm-live{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#22C55E;letter-spacing:.06em;text-transform:uppercase}
+  .dm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E;animation:dm-pulse 1.6s ease-in-out infinite}
+
+  .dm-chat{height:clamp(300px,34vw,380px);overflow-y:auto;padding:18px 16px 10px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;overscroll-behavior:contain}
+  .dm-empty{margin:auto;color:var(--muted);font-size:12px;text-align:center;opacity:.8}
+  .dm-msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;animation:dm-in .3s ease both}
+  .dm-msg.me{align-self:flex-end;background:var(--accent-fill);color:var(--on-accent);border-bottom-right-radius:5px}
+  .dm-msg.bot{align-self:flex-start;background:color-mix(in srgb,var(--fg, #fff) 5%,transparent);border:1px solid var(--line-2);border-bottom-left-radius:5px;width:88%}
+  .dm-msg.bot.stop{border-color:color-mix(in srgb,#EF4444 55%,transparent)}
+  .dm-msg.bot.ok{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .dm-who{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .dm-call{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.22);font-size:11.5px}
+
+  .dm-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .dm-steps li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start;animation:dm-in .25s ease both}
+  .dm-dot{width:10px;height:10px;margin-top:5px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px color-mix(in srgb,#22C55E 70%,transparent)}
+  .dm-steps li.run .dm-dot{background:transparent;border:2px solid var(--accent);border-right-color:transparent;box-shadow:none;animation:dm-spin .7s linear infinite}
+  .dm-steps li.s-warn .dm-dot{background:#F59E0B;box-shadow:0 0 8px color-mix(in srgb,#F59E0B 70%,transparent)}
+  .dm-steps li.s-stop .dm-dot{background:#EF4444;box-shadow:0 0 8px color-mix(in srgb,#EF4444 70%,transparent)}
+  .dm-steps b{display:block;font-size:14px;font-weight:600}
+  .dm-steps small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
+
+  .dm-think{color:var(--muted);font-size:12px}
+  .dm-think::after{content:'';display:inline-block;width:12px;animation:dm-dots 1s steps(4) infinite;overflow:hidden;vertical-align:bottom;white-space:nowrap}
+  .dm-ret{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}
+  .dm-ret li{position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;border:1px solid var(--line-2);font-size:13px;overflow:hidden;animation:dm-in .25s ease both}
+  .dm-ret li:nth-child(2){animation-delay:.08s}.dm-ret li:nth-child(3){animation-delay:.16s}
+  .dm-ret li .bar{position:absolute;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--accent) 18%,transparent);z-index:-1}
+  .dm-ret li .mono{font-size:11.5px;color:var(--muted)}
+  .dm-a.typing::after{content:'';display:inline-block;width:7px;height:15px;margin-left:3px;vertical-align:-2px;background:var(--accent);animation:dm-caret .8s steps(2) infinite}
+  .dm-cite{display:block;margin-top:8px;font-size:11.5px;color:var(--accent)}
+  .dm-flag{color:#EF4444;font-size:12px;margin-bottom:6px}
+
+  .dm-sugg{display:flex;gap:6px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none}
+  .dm-sugg::-webkit-scrollbar{display:none}
+  .dm-sugg button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;line-height:1.2;cursor:pointer;transition:border-color .2s,color .2s}
+  .dm-sugg button:hover:not(:disabled){border-color:var(--accent);color:var(--fg, inherit)}
+
+  .dm-prompt{margin:0 12px 12px;padding:10px 10px 8px 14px;border-radius:16px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 70%,transparent);transition:border-color .2s,box-shadow .3s}
+  .dm-prompt:focus-within{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),0 0 30px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+  .dm-prompt textarea{display:block;width:100%;min-height:44px;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1.45;resize:none;outline:none}
+  .dm-prompt textarea::placeholder{color:var(--muted);opacity:.7}
+  .dm-pbar{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .dm-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;color:var(--muted);min-width:0}
+  .dm-pill.static{padding-right:10px}
+  .dm-pill .mono{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+  .dm-pill select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--fg, inherit);font:inherit;font-size:12.5px;padding:0 16px 0 0;cursor:pointer;min-width:0;max-width:140px;text-overflow:ellipsis;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 7px) 55%,calc(100% - 3px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+  .dm-pill select option{background:var(--bg);color:var(--fg, inherit)}
+  .dm-send{margin-left:auto;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent-fill);color:var(--on-accent);font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 0 22px -6px color-mix(in srgb,var(--accent) 85%,transparent);transition:transform .2s,opacity .2s}
+  .dm-send:hover:not(:disabled){transform:translateY(-1px)}
+  .dm-win.busy .dm-send{opacity:.5}
+  .dm-win button:disabled,.dm-win select:disabled{cursor:default}
+
   @keyframes dm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.dm-steps li{animation:none}}
+  @keyframes dm-spin{to{transform:rotate(360deg)}}
+  @keyframes dm-pulse{50%{opacity:.35}}
+  @keyframes dm-caret{50%{opacity:0}}
+  @keyframes dm-dots{from{width:0}to{width:12px}}
+  @media (prefers-reduced-motion:reduce){.dm-msg,.dm-steps li,.dm-ret li{animation:none}.dm-live::before,.dm-a.typing::after{animation:none}}
   @media (max-width:1000px){.dm-grid{grid-template-columns:1fr}}
+  @media (max-width:480px){.dm-pill .mono{display:none}.dm-pill select{max-width:110px}.dm-msg,.dm-msg.bot{max-width:94%;width:auto}}
 </style>
