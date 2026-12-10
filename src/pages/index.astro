@@ -11,6 +11,9 @@ import ToolText from '../components/ToolText.astro';
 import Icon from '../components/Icon.astro';
 import RoleTitle from '../components/RoleTitle.astro';
 import BowTie from '../components/BowTie.astro';
+import GenAIIndex from '../components/GenAIIndex.astro';
+import GovernReport from '../components/GovernReport.astro';
+import AIDemos from '../components/AIDemos.astro';
 import { Image } from 'astro:assets';
 import { asset } from '../data/images';
 import gaShot from '../assets/ga-prabuddha.png';
@@ -118,7 +121,7 @@ const services = [
           <div><b class="accent">~600K</b><span>Requests through the AI Gateway</span></div>
         </div>
         <div class="cta" data-reveal>
-          <a class="btn primary magnetic" href="#work" data-track="cta_click" data-track-cta="see_work" data-track-location="hero">See my work <span class="ar">↓</span></a>
+          <a class="btn primary magnetic" href="#genai" data-track="cta_click" data-track-cta="see_work" data-track-location="hero">See my work <span class="ar">↓</span></a>
           <a class="btn magnetic" href="/resume/" data-track="cta_click" data-track-cta="resume" data-track-location="hero">Resume <span class="ar">→</span></a>
           <a class="cta-link" href="#contact" data-track="cta_click" data-track-cta="start_project" data-track-location="hero">Get in touch <span class="ar">→</span></a>
         </div>
@@ -134,20 +137,16 @@ const services = [
 
   <Gap size={120} />
 
-  <!-- FEATURED CASE STUDY: one product and its website, told through 16 decisions. The whole card opens it. -->
-  <section id="featured">
-    <div class="in">
-      <a class="feat glass" href="/work/product-and-website/" data-reveal data-track="cta_click" data-track-cta="featured_case_study" data-track-location="home">
-        <div class="feat-copy">
-          <span class="eyebrow">Case study · Sample</span>
-          <h2>One product, one website, 16 design decisions.</h2>
-          <p>Each decision starts from data and ends in money. See the options I weighed, before the product was built and after launch.</p>
-          <span class="btn primary">Open the case study <span class="ar">→</span></span>
-        </div>
-        <div class="feat-art" aria-hidden="true"><BowTie interactive={false} /></div>
-      </a>
-    </div>
-  </section>
+  <!-- GEN AI ENGINEERING: the main work, first. Then the governance report and the demos. -->
+  <GenAIIndex />
+
+  <Gap size={120} />
+
+  <GovernReport />
+
+  <Gap size={120} />
+
+  <AIDemos />
 
   <Gap size={120} />
 
@@ -172,12 +171,29 @@ const services = [
 
   <Gap size={120} />
 
+  <!-- FEATURED CASE STUDY: one product and its website, told through 16 decisions. The whole card opens it. -->
+  <section id="featured">
+    <div class="in">
+      <a class="feat glass" href="/work/product-and-website/" data-reveal data-track="cta_click" data-track-cta="featured_case_study" data-track-location="home">
+        <div class="feat-copy">
+          <span class="eyebrow">Case study · Sample</span>
+          <h2>One product, one website, 16 design decisions.</h2>
+          <p>Each decision starts from data and ends in money. See the options I weighed, before the product was built and after launch.</p>
+          <span class="btn primary">Open the case study <span class="ar">→</span></span>
+        </div>
+        <div class="feat-art" aria-hidden="true"><BowTie interactive={false} /></div>
+      </a>
+    </div>
+  </section>
+
+  <Gap size={120} />
+
   <!-- WORK: what I built. The product first, then the websites. Case studies live on /portfolio/. -->
   <section id="work">
     <div class="in">
       <div class="section-head">
-        <h2 data-split>Work</h2>
-        <p data-reveal>Alongside the engineering: the product I designed and the websites I built.</p>
+        <h2 data-split>Design and websites</h2>
+        <p data-reveal>Alongside the engineering: the AI product I designed and the websites I built.</p>
       </div>
       <div class="case-grid three" data-stagger>
         {work.map((w) => <WorkCard {...w} />)}

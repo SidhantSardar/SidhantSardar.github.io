@@ -1,0 +1,101 @@
+---
+// The Gen AI engineering project index: the three biggest pieces of work as large cards, then every
+// project as a card, with filter chips by kind of work. Data: data/genai.ts.
+import Icon from './Icon.astro';
+import { genai, genaiGroups } from '../data/genai';
+
+interface Props { id?: string; title?: string; intro?: string }
+const {
+  id = 'genai',
+  title = 'Gen AI engineering',
+  intro = 'LLM, RAG, agent and guardrail systems I built at Aligne AI for an enterprise AI governance platform and a global bank, plus the apps I built to test them.',
+} = Astro.props;
+const top = genai.filter((p) => p.featured);
+const rest = genai.filter((p) => !p.featured);
+const count = (g: string) => rest.filter((p) => p.group === g).length;
+---
+<section id={id} class="gx">
+  <div class="in">
+    <div class="section-head">
+      <h2 data-split>{title}</h2>
+      <p data-reveal>{intro}</p>
+    </div>
+
+    <ul class="gx-top" data-stagger>
+      {top.map((p) => (
+        <li class="gx-big glass">
+          <div class="gx-head">
+            <span class="ico-tile"><Icon name={p.icon} size={20} /></span>
+            {p.stat && <span class="gx-stat mono">{p.stat}</span>}
+          </div>
+          <span class="gx-where mono">{p.where}</span>
+          <h3>{p.title}</h3>
+          <p>{p.line}</p>
+          <ul class="gx-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+
+    <div class="gx-filter" role="group" aria-label="Filter projects" data-reveal>
+      <button type="button" class="on" data-f="all" aria-pressed="true">All <span>{rest.length}</span></button>
+      {genaiGroups.filter((g) => count(g.id)).map((g) => (
+        <button type="button" data-f={g.id} aria-pressed="false">{g.label} <span>{count(g.id)}</span></button>
+      ))}
+    </div>
+
+    <ul class="gx-grid" data-stagger>
+      {rest.map((p) => (
+        <li class="gx-card glass" data-g={p.group}>
+          <div class="gx-head">
+            <span class="ico-tile"><Icon name={p.icon} size={18} /></span>
+            {p.stat && <span class="gx-stat mono">{p.stat}</span>}
+          </div>
+          <span class="gx-where mono">{p.where}</span>
+          <h3>{p.title}</h3>
+          <p>{p.line}</p>
+          <ul class="gx-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+          {p.href && <a class="gx-link" href={p.href}>Read more <span class="ar">→</span></a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.gx').forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.gx-filter button');
+    const cards = root.querySelectorAll<HTMLElement>('.gx-card');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.f;
+      buttons.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.g !== f; });
+    }));
+  });
+</script>
+
+<style>
+  .gx-top{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .gx-big,.gx-card{display:grid;gap:10px;align-content:start;padding:clamp(18px,2.2vw,26px);border-radius:18px;transition:border-color .25s,box-shadow .3s}
+  .gx-big{gap:12px}
+  .gx-big h3{font-size:clamp(22px,2vw,26px);line-height:1.15;letter-spacing:-.025em}
+  .gx-card h3{font-size:18px;line-height:1.2;letter-spacing:-.02em}
+  .gx-big p,.gx-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
+  .gx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+  .gx-stat{padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;white-space:nowrap}
+  .gx-where{color:var(--dim, var(--muted));font-size:11.5px;letter-spacing:.04em}
+  .gx-tags{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .gx-tags li{padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .gx-link{justify-self:start;margin-top:4px;color:var(--accent);font-weight:500;font-size:14.5px;text-decoration:none}
+  .gx-filter{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(28px,3vw,40px) 0 16px}
+  .gx-filter button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:500 14px/1 var(--body, inherit);cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+  .gx-filter button span{font-family:var(--mono);font-size:11px;opacity:.7}
+  .gx-filter button:hover{color:var(--fg, inherit);border-color:var(--accent)}
+  .gx-filter button.on{background:var(--accent-fill);border-color:transparent;color:var(--on-accent)}
+  .gx-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .gx-card[hidden]{display:none}
+  @media (hover:hover){
+    .gx-big:hover,.gx-card:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 28px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+  }
+  @media (max-width:1000px){.gx-top,.gx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.gx-top,.gx-grid{grid-template-columns:1fr}}
+</style>

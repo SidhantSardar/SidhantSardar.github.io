@@ -4,21 +4,23 @@
 import Base from '../../layouts/Base.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import ToolText from '../../components/ToolText.astro';
+import GenAIIndex from '../../components/GenAIIndex.astro';
 import { work, alsoBuilt } from '../../data/work';
 
 const isThisSite = (url: string) => url.includes('sidhantsardar.com');
 ---
-<Base title="Work · Sidhant Sardar" description="What I've built: the Altrum AI web app (product design), the Aligne AI website (Webflow, then Claude Code) and the World of Gears website (Webflow)." active="work">
+<Base title="Work · Sidhant Sardar" description="What I've built: Gen AI engineering first (an AI Gateway, guardrail models, RAG pipelines and MCP agents), then the AI product I designed and the websites I built." active="work">
   <section class="sub-hero">
     <div class="in">
       <header class="page-head">
         <h1>Work</h1>
-        <p class="sum">What I've built. The product I designed comes first, then the websites. Each one shows how I built it.</p>
+        <p class="sum">What I've built. Gen AI engineering comes first: the gateway, guardrails, RAG pipelines and agents. Then the AI product I designed and the websites I built.</p>
       </header>
     </div>
   </section>
+  <GenAIIndex id="genai" title="Gen AI engineering" />
   <div class="in">
-
+    <h2 class="work-sub">Design and websites</h2>
     <div class="case-grid three work-grid">
       {work.map((w) => <WorkCard {...w} heading="h2" />)}
     </div>
@@ -51,6 +53,7 @@ const isThisSite = (url: string) => url.includes('sidhantsardar.com');
 </Base>
 
 <style>
+  .work-sub{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.035em;line-height:1.05;margin:clamp(72px,8vw,112px) 0 clamp(20px,2.4vw,32px)}
   .also{margin-top:56px;display:grid;gap:12px}
   .also ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
   .also li{display:grid;grid-template-columns:minmax(220px,1.1fr) 1.4fr auto;gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}

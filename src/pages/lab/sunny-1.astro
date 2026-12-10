@@ -1,0 +1,78 @@
+---
+// Sunny 1: Sidhant's personal project (Oct 2026). Facts from his Gen AI Engineer resume only.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+const parts = [
+  { icon: 'smartphone', k: 'Robot brain', line: 'A factory-reset vivo Android 14 phone with a budget Unisoc T612 chip became the brain of a home robot. Python runs on the phone, with camera capture and text-to-speech working from code.' },
+  { icon: 'cpu', k: 'On-device LLM', line: 'LLMs run fully offline with llama.cpp. I tested Llama 3.2 1B, Qwen 1.5B and Qwen 0.5B on the phone and chose Qwen 0.5B for speed, served as a local API at zero cost and started with one command.' },
+  { icon: 'message-square', k: 'App and voice', line: 'A mobile chat app with streaming replies, on-device memory, two-way voice with a “Hey Sunny” wake word, and web lookup.' },
+  { icon: 'cloud', k: 'Online when it helps', line: 'A Groq (Llama 3.3 70B) online mode for harder questions, with on-device fallback when there is no connection.' },
+];
+const flow = ['“Hey Sunny”', 'Speech to text', 'Qwen 0.5B on the phone', 'Streaming reply', 'Voice out'];
+const models = [
+  { m: 'Llama 3.2 1B', v: 'Tested' },
+  { m: 'Qwen 1.5B', v: 'Tested' },
+  { m: 'Qwen 0.5B', v: 'Chosen for speed' },
+];
+---
+<Base title="Sunny 1 · Lab · Sidhant Sardar" description="Sunny 1: an offline AI robot assistant that runs a local LLM (Qwen 0.5B with llama.cpp) on a budget Android phone, with streaming chat, memory and a “Hey Sunny” wake word." active="lab">
+  <section class="sub-hero">
+    <div class="in">
+      <header class="page-head">
+        <span class="eyebrow">Lab · Personal project · Oct 2026</span>
+        <h1>Sunny 1</h1>
+        <p class="sum">An offline AI robot assistant. A budget Android phone runs a local LLM, listens for “Hey Sunny”, talks back, and works without the internet.</p>
+      </header>
+    </div>
+  </section>
+  <div class="in sn">
+    <ol class="sn-flow glass" data-reveal aria-label="How Sunny answers">
+      {flow.map((f, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{f}</li>)}
+    </ol>
+
+    <ul class="sn-grid" data-stagger>
+      {parts.map((p) => (
+        <li class="sn-p glass">
+          <span class="ico-tile"><Icon name={p.icon} size={18} /></span>
+          <h2>{p.k}</h2>
+          <p>{p.line}</p>
+        </li>
+      ))}
+    </ul>
+
+    <section class="sn-models glass" data-reveal aria-labelledby="sn-m">
+      <h2 id="sn-m">Picking the model</h2>
+      <p>On a budget phone chip, speed decides whether a voice assistant feels alive. I ran three models on the phone and kept the fastest.</p>
+      <ul>
+        {models.map((x) => <li class={x.v.startsWith('Chosen') ? 'on' : ''}><b>{x.m}</b><span class="mono">{x.v}</span></li>)}
+      </ul>
+      <ul class="sn-tags">{['llama.cpp', 'Qwen 0.5B', 'Python', 'Android 14', 'Groq', 'Llama 3.3 70B'].map((t) => <li>{t}</li>)}</ul>
+    </section>
+
+    <div class="sn-foot"><a class="btn" href="/lab/">Back to the lab <span class="ar">→</span></a></div>
+  </div>
+</Base>
+
+<style>
+  .sn{display:grid;gap:16px;padding-bottom:96px}
+  .sn-flow{list-style:none;margin:0;padding:16px;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .sn-flow li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);font-weight:500;font-size:14.5px}
+  .sn-flow li span{font-size:10.5px;color:var(--accent)}
+  .sn-flow li:not(:last-child)::after{content:'→';margin-left:6px;color:var(--muted)}
+  .sn-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .sn-p{display:grid;gap:10px;align-content:start;padding:clamp(18px,2.4vw,28px);border-radius:18px}
+  .sn-p h2{font-size:20px;letter-spacing:-.02em}
+  .sn-p p,.sn-models>p{color:var(--muted);font-size:15px;line-height:1.6}
+  .sn-models{display:grid;gap:14px;padding:clamp(18px,2.4vw,28px);border-radius:18px}
+  .sn-models h2{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.025em}
+  .sn-models ul:not(.sn-tags){list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .sn-models ul:not(.sn-tags) li{display:grid;gap:4px;padding:14px;border-radius:12px;border:1px solid var(--line-2)}
+  .sn-models li.on{border-color:var(--accent);background:var(--accent-soft)}
+  .sn-models li span{font-size:12px;color:var(--muted)}
+  .sn-models li.on span{color:var(--accent)}
+  .sn-tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .sn-tags li{padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .sn-foot{margin-top:8px}
+  @media (max-width:720px){.sn-grid,.sn-models ul:not(.sn-tags){grid-template-columns:1fr}}
+</style>

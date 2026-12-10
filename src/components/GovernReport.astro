@@ -1,0 +1,59 @@
+---
+// "Special report: governing AI": what building an enterprise AI governance platform taught Sidhant.
+// Facts from his Gen AI Engineer resume (Dec 2026) only.
+import Icon from './Icon.astro';
+
+const pillars = [
+  { icon: 'route', k: 'Gateway', line: 'One control point for every model call, across OpenAI, Anthropic, Google Gemini, AWS Bedrock and Azure OpenAI: routing, budgets and request logs. ~600K requests.' },
+  { icon: 'shield-check', k: 'Guardrails', line: 'Mistral, Llama, BERT and NER models that block, mask or log data leaks, prompt injection and harmful content on every request.' },
+  { icon: 'bot', k: 'Agents under control', line: 'MCP tool calls go through policy. On the lending agent, 9 of 15 tools were allowed; approvals and payouts were blocked.' },
+  { icon: 'file-check-2', k: 'Risk and evidence', line: 'AI risk assessment and compliance reporting in the platform, and IBM watsonx.governance on OpenShift for model assessments and evaluations.' },
+];
+const stages = ['Build', 'Route', 'Guard', 'Red-team', 'Prove'];
+---
+<section id="governance" class="gov">
+  <div class="in">
+    <div class="gov-wrap glass" data-reveal>
+      <div class="gov-copy">
+        <span class="gov-k mono">Special report</span>
+        <h2>Governing AI</h2>
+        <p class="gov-lede">What three and a half years building an enterprise AI governance platform teaches an engineer.</p>
+        <p>At Aligne AI, a responsible-AI company serving 50+ enterprises, I built for Altrum AI: the platform that lets enterprises and Tier-1 banks control the AI they use, with an AI gateway, guardrails, AI risk assessment and compliance reporting.</p>
+        <p>That means building systems that answer an auditor with evidence: every request logged, every tool call checked, every guardrail tested before release. I took three AI apps live as <b>EU AI Act High-risk systems</b> and red-teamed all 8 guardrails.</p>
+        <ol class="gov-stages" aria-label="How a governed AI system is built">
+          {stages.map((s, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+        </ol>
+      </div>
+      <ul class="gov-grid">
+        {pillars.map((p) => (
+          <li class="gov-p">
+            <span class="ico-tile"><Icon name={p.icon} size={18} /></span>
+            <h3>{p.k}</h3>
+            <p>{p.line}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gov-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);padding:clamp(22px,4vw,48px);border-radius:24px;
+    background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),var(--card, transparent)}
+  .gov-copy{display:grid;gap:14px;align-content:start}
+  .gov-k{justify-self:start;padding:5px 11px;border-radius:999px;background:var(--accent-fill);color:var(--on-accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .gov-copy h2{font-size:clamp(36px,4.4vw,60px);line-height:1;letter-spacing:-.04em}
+  .gov-lede{font-size:clamp(17px,1.5vw,20px);line-height:1.45}
+  .gov-copy p:not(.gov-lede){color:var(--muted);font-size:15px;line-height:1.6}
+  .gov-copy b{color:var(--fg, inherit);font-weight:600}
+  .gov-stages{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .gov-stages li{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);font-weight:500;font-size:14px}
+  .gov-stages li span{font-size:10.5px;color:var(--accent)}
+  .gov-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+  .gov-p{display:grid;gap:10px;align-content:start;padding:20px;border-radius:16px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 55%,transparent);transition:border-color .25s,box-shadow .3s}
+  .gov-p h3{font-size:18px;letter-spacing:-.02em}
+  .gov-p p{color:var(--muted);font-size:14px;line-height:1.55}
+  @media (hover:hover){.gov-p:hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 26px -8px color-mix(in srgb,var(--accent) 70%,transparent)}}
+  @media (max-width:960px){.gov-wrap{grid-template-columns:1fr}}
+  @media (max-width:560px){.gov-grid{grid-template-columns:1fr}}
+</style>
