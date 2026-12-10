@@ -10,8 +10,6 @@ import WorkArt from '../../components/WorkArt.astro';
 import { getCollection } from 'astro:content';
 import Icon from '../../components/Icon.astro';
 import BowTie from '../../components/BowTie.astro';
-import HeroBand from '../../components/HeroBand.astro';
-import { genai } from '../../data/genai';
 
 const howIWork = [
   { icon: 'database', k: 'I start from the data', line: 'Before any model, I check the data: pipelines from MySQL, PostgreSQL and Oracle into Redshift with AWS Glue, and SQL I can trust.' },
@@ -33,34 +31,17 @@ const caseGroups = [
 
 
 
-// Hero: every project as moving rows, and four numbers
-const byGroup = (g: string) => genai.filter((p) => p.group === g).map((p) => p.title);
-const heroRows = [
-  { label: 'Agents and RAG', words: byGroup('agents') },
-  { label: 'AI governance', words: byGroup('governance') },
-  { label: 'Data engineering', words: [...byGroup('data'), ...byGroup('personal')] },
-  { label: 'Design and websites', words: [...work.map((w) => w.title), ...alsoBuilt.map((a) => a.name)] },
-];
-const heroKeys = [...genai.filter((p) => p.featured).map((p) => p.title), 'Sunny 1', 'Altrum AI web app'];
-const designCount = work.length + alsoBuilt.length;
-const heroStats = [
-  { n: String(genai.length), label: 'Gen AI and data projects', icon: 'bot' },
-  { n: '~600K', label: 'Requests through the AI Gateway', icon: 'route' },
-  { n: String(designCount), label: 'Products and websites designed', icon: 'pen-tool' },
-  { n: String(caseCount), label: 'UX case studies', icon: 'file-text' },
-];
-
 const isThisSite = (url: string) => url.includes('sidhantsardar.com');
 ---
 <Base title="Work · Sidhant Sardar" description="What I've built: Gen AI engineering first (an AI Gateway, guardrail models, RAG pipelines and MCP agents), then the AI product I designed and the websites I built." active="work">
-  <HeroBand eyebrow={`Work · ${genai.length + designCount} projects`} label="projects I've built" rows={heroRows} keys={heroKeys} stats={heroStats} location="work">
-    <Fragment slot="title"><span class="hard">Gen AI systems first,</span> <span class="soft">then design.</span></Fragment>
-    <Fragment slot="lead">What I've built. Gen AI engineering comes first: the gateway, guardrails, RAG pipelines and agents. Then the AI product I designed and the websites I built.</Fragment>
-    <Fragment slot="actions">
-      <a class="btn primary" href="#genai">Gen AI projects <span class="ar">↓</span></a>
-      <a class="btn" href="#design">Design and websites <span class="ar">↓</span></a>
-    </Fragment>
-  </HeroBand>
+  <section class="sub-hero">
+    <div class="in">
+      <header class="page-head">
+        <h1>Work</h1>
+        <p class="sum">What I've built. Gen AI engineering comes first: the gateway, guardrails, RAG pipelines and agents. Then the AI product I designed and the websites I built.</p>
+      </header>
+    </div>
+  </section>
   <GenAIIndex id="genai" title="Gen AI engineering" />
   <div class="in">
     <h2 class="work-sub" id="design">Design and websites</h2>
