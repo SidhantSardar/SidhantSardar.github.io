@@ -72,7 +72,7 @@ const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Mod
     <!-- A narrow strip: me and how to reach me, then the four numbers -->
     <ul class="glance" aria-label="At a glance" data-reveal>
       <li class="me">
-        <div class="avatar corners">
+        <div class="avatar me-pic">
           <Image class="portrait-img" src={asset('/sidhant.jpg')} alt="Sidhant Sardar" widths={[128, 256]} sizes="64px" loading="eager" />
         </div>
         <div class="me-b">
@@ -637,7 +637,10 @@ const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Mod
   .glance b{font-size:clamp(26px,2.4vw,34px)}
   .g-l{font-size:12.5px}
   .glance li.me{display:flex;align-items:center;gap:14px;padding-left:0}
-  .me .avatar{width:64px;height:74px}
+  .glance li.me{align-items:stretch}
+  .me .avatar.me-pic{width:auto;height:auto;aspect-ratio:5/6;align-self:stretch;border-radius:10px;overflow:hidden}
+  .me .avatar.me-pic::before,.me .avatar.me-pic::after{display:none}
+  .me .avatar.me-pic .portrait-img{border-radius:10px;height:100%;width:100%;object-fit:cover}
   .me-b{display:grid;gap:4px;min-width:0}
   .me-n{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em}
   .me .status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
