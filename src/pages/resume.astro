@@ -21,6 +21,18 @@ const contacts = contactList({ EMAIL, PHONE, LINKEDIN, YOUTUBE });
 const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 
+// Hero keyword graphic: every skill in the resume, grouped, with short group labels.
+const kwShort = { 'Gen AI & LLMs': 'Gen AI', 'LLM providers': 'Models', 'NLP, ML & vector search': 'NLP + search', 'AI governance & safety': 'Governance', 'Data engineering & cloud': 'Data + cloud', 'Product & design': 'Design', 'Languages & frameworks': 'Code' };
+const kwBy = Object.fromEntries(skills.map((g) => [g.k, g.v]));
+const kwRows = [
+  { label: 'Gen AI and models', words: [...kwBy['Gen AI & LLMs'], ...kwBy['LLM providers']] },
+  { label: 'Governance and NLP', words: [...kwBy['AI governance & safety'], ...kwBy['NLP, ML & vector search']] },
+  { label: 'Data and cloud', words: kwBy['Data engineering & cloud'] },
+  { label: 'Code', words: kwBy['Languages & frameworks'] },
+  { label: 'Design', words: kwBy['Product & design'] },
+];
+const kwTotal = kwRows.reduce((n, r) => n + r.words.length, 0);
+const kwKey = new Set(['Retrieval-Augmented Generation (RAG)', 'AI agents', 'Model Context Protocol (MCP)', 'AI Gateway', 'AI guardrails', 'Elasticsearch', 'Amazon Redshift', 'Python', 'SQL', 'Design systems']);
 ---
 <Base active="resume" title="Resume · Sidhant Sardar" description="Sidhant Sardar, Gen AI Engineer: LLMs, RAG, AI agents and guardrails for an enterprise AI governance platform, on a data engineering foundation (AWS, SQL). 7 years in data and AI." image="/sidhant-full.jpg" imageAlt="Sidhant Sardar">
   <!-- The blue hero: who, the headline, downloads, how the work goes round, contacts and four numbers -->
@@ -34,7 +46,6 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
           </div>
           <div class="intro-name">
             <b>Sidhant Sardar</b>
-            <span>{tagline}</span>
             <span class="status mono"><i></i>Available Jan 2027</span>
           </div>
         </div>
@@ -44,34 +55,26 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
         <div class="actions">
           <a class="btn primary" href="/sidhant-sardar-resume.pdf" download data-track="resume_download" data-track-format="pdf" data-track-location="resume">Download PDF <span class="ar">↓</span></a>
           <a class="btn" href="/sidhant-sardar-resume.docx" download data-track="resume_download" data-track-format="word" data-track-location="resume">Download Word <span class="ar">↓</span></a>
-          <a class="btn" href="/">See my work <span class="ar">→</span></a>
         </div>
       </div>
 
-      <aside class="loop glass" aria-labelledby="loop-h" data-reveal>
-        <div class="loop-top">
-          <h2 class="rs-k" id="loop-h">How I work</h2>
-          <span class="loop-tag"><Icon name="repeat-2" size={14} />One loop</span>
+      <!-- Keywords: every skill from the resume, one moving row per group. Rows drift on their own and slide as you scroll. -->
+      <aside class="kw" aria-labelledby="kw-h" data-reveal>
+        <div class="kw-top">
+          <h2 class="rs-k" id="kw-h"><b>{kwTotal}</b> keywords from my resume</h2>
         </div>
-        <ol class="loop-steps">
-          <li class="loop-rail" aria-hidden="true"></li>
-          {loop.map((s) => (
-            <li class="loop-step">
-              <span class="loop-n"><Icon name={s.icon} size={19} /></span>
-              <div class="loop-b">
-                <h3>{s.k}</h3>
-                <p>{s.line}</p>
-                <ul class="tool-row" aria-label={`${s.k} tools`}>
-                  {s.tools.map((t) => <li class="tool"><Icon name={toolset[t].icon} size={15} /><span>{toolset[t].name}</span></li>)}
-                </ul>
+        <div class="kw-rows">
+          {kwRows.map((r, i) => (
+            <div class="kw-row" data-dir={i % 2 ? -1 : 1} data-speed={14 + (i % 3) * 5}>
+              <div class="kw-view">
+                <div class="kw-track">
+                  <ul aria-label={r.label}>{r.words.map((w) => <li class:list={{ key: kwKey.has(w) }}>{w}</li>)}</ul>
+                  <ul aria-hidden="true">{r.words.map((w) => <li class:list={{ key: kwKey.has(w) }}>{w}</li>)}</ul>
+                </div>
               </div>
-            </li>
+            </div>
           ))}
-          <li class="loop-step again">
-            <span class="loop-n"><Icon name="repeat-2" size={17} /></span>
-            <p class="loop-b">{loopBack}</p>
-          </li>
-        </ol>
+        </div>
       </aside>
 
       <ul class="contact">
@@ -84,7 +87,7 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
     </header>
 
     <!-- Four numbers -->
-    <ul class="glance glass" aria-label="At a glance" data-reveal>
+    <ul class="glance" aria-label="At a glance" data-reveal>
       {glance.map((g) => (
         <li>
           <span class="g-i"><Icon name={g.icon} size={20} /></span>
@@ -318,6 +321,34 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
   });
 </script>
 
+<script>
+  // Keyword rows: each drifts slowly (alternating direction) and also slides with the page scroll. Hover pauses a row.
+  const rows = [...document.querySelectorAll<HTMLElement>('.kw-row')];
+  if (rows.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const state = rows.map((row) => {
+      const track = row.querySelector<HTMLElement>('.kw-track')!;
+      const s = { row, track, dir: Number(row.dataset.dir) || 1, speed: Number(row.dataset.speed) || 16, off: 0, half: 0, hover: false };
+      row.addEventListener('mouseenter', () => { s.hover = true; });
+      row.addEventListener('mouseleave', () => { s.hover = false; });
+      return s;
+    });
+    const measure = () => state.forEach((s) => { s.half = (s.track.firstElementChild as HTMLElement).offsetWidth; });
+    measure(); addEventListener('resize', measure);
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last) / 1000; last = now;
+      for (const s of state) {
+        if (!s.half) continue;
+        if (!s.hover) s.off += s.speed * dt;
+        const x = (((s.off + scrollY * 0.45) % s.half) + s.half) % s.half;
+        s.track.style.transform = `translate3d(${s.dir === 1 ? -x : x - s.half}px,0,0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
 <style>
   /* This page's own tokens: tiles sit inside cards, chips sit inside tiles */
   .cv{--card-line:var(--line);--tile:#F7F7F8;--tile-line:var(--line);--chip:var(--surface);--chip-line:var(--line-2);--kw:rgba(0,0,255,.13);
@@ -340,6 +371,22 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
   .rs-k{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
 
   /* "How I work": three lit steps on one line, and the way back to the start */
+  /* Hero keyword graphic: no box, just rows of words drifting across the blue. Key skills are white pills. */
+  .kw{position:relative;display:grid;gap:22px;align-content:center;align-self:center;min-width:0}
+  .kw-top{display:flex;align-items:center;gap:12px}
+  .kw-top .rs-k{color:rgba(255,255,255,.75)}
+  .kw-top .rs-k b{color:#fff;font-weight:600}
+  .kw-rows{display:grid;gap:20px}
+  .kw-row{min-width:0}
+  .kw-view{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .kw-track{display:flex;width:max-content;will-change:transform}
+  .kw-track ul{list-style:none;margin:0;padding:0 18px 0 0;display:flex;align-items:center;gap:18px}
+  .kw-track li{flex:none;color:rgba(255,255,255,.62);font-size:16.5px;line-height:1.2;white-space:nowrap;transition:color .2s}
+  .kw-track li:not(.key)::after{content:'';display:inline-block;width:4px;height:4px;margin-left:18px;border-radius:50%;background:rgba(255,255,255,.35);vertical-align:middle}
+  .kw-track li.key{padding:9px 17px;border-radius:999px;background:#fff;color:#1218E6;font-weight:600;box-shadow:0 10px 26px -14px rgba(0,0,60,.9)}
+  .kw-track li:not(.key):hover{color:#fff}
+  .kw-row:nth-child(2) .kw-track li,.kw-row:nth-child(4) .kw-track li{font-size:15px}
+  @media (prefers-reduced-motion:reduce){.kw-view{overflow-x:auto;scrollbar-width:none}}
   .loop{padding:clamp(18px,2.4vw,26px);display:grid;gap:20px}
   /* dark theme: a little blue light in the card's top corner, and on the lit steps */
   /* on the blue hero: the step icons are white tiles with blue marks */
@@ -370,12 +417,14 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
   /* contact chips: one row under both columns */
   .contact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding-top:24px;border-top:1px solid var(--line)}
-  .contact a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border:1px solid var(--chip-line);border-radius:999px;background:var(--chip);text-decoration:none;font-size:14px;line-height:1.2;transition:border-color .2s,color .2s}
-  .contact a:hover{border-color:var(--accent);color:var(--accent)}
+  .contact{gap:8px 28px!important}
+  .contact a{display:inline-flex;align-items:center;gap:8px;padding:4px 0;text-decoration:none;font-size:14px;line-height:1.2;opacity:.85;transition:opacity .2s}
+  .contact a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
   .contact svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
   /* ---------- four numbers ---------- */
-  .glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
+  .glance li:first-child{padding-left:0}
   .glance li{display:grid;gap:8px;align-content:start;padding:clamp(18px,2.2vw,26px)}
   .glance li+li{border-left:1px solid var(--card-line)}
   .g-i{color:var(--accent);display:flex}
