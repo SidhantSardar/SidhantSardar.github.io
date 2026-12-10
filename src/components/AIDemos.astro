@@ -286,6 +286,12 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
 <style is:global>
   .dm-win .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+  /* The two demo cards are always light, so they stand out on the dark page: light theme colours, set on the card */
+  .dm-card{--bg:#FFFFFF;--bg-2:#F4F4F4;--surface:#FFFFFF;--line:#E6E7EF;--line-2:#D9DBE6;--ink:#0A0A0A;--muted:#525252;--dim:#6B6B6B;
+    --accent:#0000FF;--accent-fill:#0000FF;--accent-soft:rgba(0,0,255,.07);--on-accent:#FFFFFF;color:var(--ink);color-scheme:light}
+  :root[data-theme] .dm-card.glass{background:linear-gradient(180deg,#FFFFFF 0%,#F1F2FA 100%);border-color:#E3E5F2;
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -36px rgba(46,59,255,.55),0 0 0 1px rgba(46,59,255,.08)}
+  :root[data-theme] .dm-card.glass:hover{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 34px 90px -34px rgba(46,59,255,.7),0 0 0 1px rgba(46,59,255,.18)}
   .dm-card{display:flex;flex-direction:column;gap:14px;padding:clamp(18px,2.4vw,28px);border-radius:22px;min-width:0}
   .dm-top{display:flex;gap:14px;align-items:center}
   .dm-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
@@ -294,8 +300,8 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
   .dm-note{color:var(--muted);font-size:12.5px;line-height:1.5;opacity:.85;margin-top:auto}
 
   /* The desktop window */
-  .dm-win{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 82%,transparent);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent)}
-  .dm-tb{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-bottom:1px solid var(--line-2);background:color-mix(in srgb,var(--fg, #fff) 3%,transparent)}
+  .dm-win{display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--line-2);background:#FFFFFF;overflow:hidden;box-shadow:0 24px 50px -30px rgba(20,24,60,.35),0 0 0 1px color-mix(in srgb,var(--accent) 6%,transparent)}
+  .dm-tb{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-bottom:1px solid var(--line-2);background:color-mix(in srgb,var(--ink) 3%,transparent)}
   .dm-dots{display:flex;gap:6px}
   .dm-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
   .dm-dots i:nth-child(2){background:#FEBC2E}
@@ -308,11 +314,11 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
   .dm-empty{margin:auto;color:var(--muted);font-size:12px;text-align:center;opacity:.8}
   .dm-msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;animation:dm-in .3s ease both}
   .dm-msg.me{align-self:flex-end;background:var(--accent-fill);color:var(--on-accent);border-bottom-right-radius:5px}
-  .dm-msg.bot{align-self:flex-start;background:color-mix(in srgb,var(--fg, #fff) 5%,transparent);border:1px solid var(--line-2);border-bottom-left-radius:5px;width:88%}
+  .dm-msg.bot{align-self:flex-start;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line-2);border-bottom-left-radius:5px;width:88%}
   .dm-msg.bot.stop{border-color:color-mix(in srgb,#EF4444 55%,transparent)}
   .dm-msg.bot.ok{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
   .dm-who{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-  .dm-call{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.22);font-size:11.5px}
+  .dm-call{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.2);font-size:11.5px}
 
   .dm-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
   .dm-steps li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start;animation:dm-in .25s ease both}
@@ -337,7 +343,7 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
   .dm-sugg{display:flex;gap:6px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none}
   .dm-sugg::-webkit-scrollbar{display:none}
   .dm-sugg button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;line-height:1.2;cursor:pointer;transition:border-color .2s,color .2s}
-  .dm-sugg button:hover:not(:disabled){border-color:var(--accent);color:var(--fg, inherit)}
+  .dm-sugg button:hover:not(:disabled){border-color:var(--accent);color:var(--ink)}
 
   .dm-prompt{margin:0 12px 12px;padding:10px 10px 8px 14px;border-radius:16px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 70%,transparent);transition:border-color .2s,box-shadow .3s}
   .dm-prompt:focus-within{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),0 0 30px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
@@ -347,9 +353,9 @@ const questions = ['Can I resit an exam I failed?', 'How do I get an extension f
   .dm-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;color:var(--muted);min-width:0}
   .dm-pill.static{padding-right:10px}
   .dm-pill .mono{font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
-  .dm-pill select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--fg, inherit);font:inherit;font-size:12.5px;padding:0 16px 0 0;cursor:pointer;min-width:0;max-width:140px;text-overflow:ellipsis;
+  .dm-pill select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:0 16px 0 0;cursor:pointer;min-width:0;max-width:140px;text-overflow:ellipsis;
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 7px) 55%,calc(100% - 3px) 55%;background-size:4px 4px;background-repeat:no-repeat}
-  .dm-pill select option{background:var(--bg);color:var(--fg, inherit)}
+  .dm-pill select option{background:#FFFFFF;color:#0A0A0A}
   .dm-send{margin-left:auto;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent-fill);color:var(--on-accent);font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 0 22px -6px color-mix(in srgb,var(--accent) 85%,transparent);transition:transform .2s,opacity .2s}
   .dm-send:hover:not(:disabled){transform:translateY(-1px)}
   .dm-win.busy .dm-send{opacity:.5}
