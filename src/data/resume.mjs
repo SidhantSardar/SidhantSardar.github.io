@@ -1,63 +1,66 @@
 // One source for the resume: the web page (src/pages/resume.astro), the PDF and the Word file
 // (scripts/resume-files.mjs) all read from here. Edit text here, then run `npm run resume:files`.
+// Text follows Sidhant's Gen AI Engineer resume (Dec 2026).
 
-export const tagline = 'UI/UX Designer · Webflow Developer · Claude Code · GA4';
-// The headline: what I am, then what I design. The web pages show the last part one word at a time
+export const tagline = 'Gen AI Engineer · LLMs, RAG and AI agents · AI guardrails · Data engineering on AWS';
+// The headline: what I am, then what I build. The web pages show the last part one word at a time
 // (components/RoleTitle.astro); the PDF and Word files print the whole sentence.
-export const builds = { lead: 'who designs', words: ['websites', 'user experiences', 'products', 'design systems'] };
-export const headline = ['Designer', `${builds.lead} ${builds.words.slice(0, -1).join(', ')} and ${builds.words.at(-1)}.`];
-export const profile = 'User experience (UI/UX) designer with 3.5+ years of remote experience designing an AI-powered B2B SaaS platform end to end for enterprises and Tier-1 banks, making complex workflows simple and intuitive. I own the full process (user flows, wireframes, prototypes, dashboards and high-fidelity Figma UI on a shared design system) and work closely with product and development teams. I also design and build the marketing websites in Webflow and Claude Code, measured with Google Analytics.';
-export const education = { title: 'Graduation', org: 'Nagpur University', year: '2015' };
+export const builds = { lead: 'who builds', words: ['RAG pipelines', 'AI agents', 'AI guardrails', 'data pipelines'] };
+export const headline = ['Gen AI Engineer', `${builds.lead} ${builds.words.slice(0, -1).join(', ')} and ${builds.words.at(-1)}.`];
+export const profile = 'Gen AI Engineer with 3.5+ years at Aligne AI building LLM, RAG, AI agent and guardrail systems for Altrum AI, an enterprise AI governance platform used by enterprises and Tier-1 banks, and 7 years in data and AI overall. I build RAG pipelines and MCP-based AI agents, ran a multi-provider AI Gateway (OpenAI, Anthropic, Gemini, AWS Bedrock, Azure OpenAI; ~600K requests), and deployed open models (Mistral, Llama, BERT, NER) for guardrails against PII leaks, prompt injection and harmful content. My foundation is data engineering (AWS Glue, Redshift, Athena, SQL), and I design the UX of the AI products I build. Available from 1 January 2027 for remote full-time and contract roles.';
+export const education = { title: 'B.E. / B.Tech, Electrical Engineering', org: 'Nagpur University', year: '2011 – 2015' };
 
 export const skills = [
-  { k: 'Product & UX', v: ['End-to-end product design', 'Human-centred design (HCD)', 'User flows', 'Wireframing', 'Prototyping', 'Dashboard design', 'Interaction logic', 'Complex workflows', 'Usability testing', 'Accessibility'] },
-  { k: 'UI & visual', v: ['Visual direction', 'Colour palettes', 'Visual hierarchy', 'Typography', 'Layout grids', 'Responsive & mobile-first', 'Conversion-focused layouts'] },
-  { k: 'Design systems', v: ['Component libraries', 'Design tokens', 'Type & colour scales', '8pt spacing', 'Atomic design', 'Documentation'] },
-  { k: 'Analytics & conversion', v: ['Google Analytics 4', 'Key events & conversion tracking', 'Search Console', 'Funnel analysis', 'Power BI', 'SQL'] },
-  { k: 'Tools & build', v: ['Figma (expert)', 'FigJam', 'Figma Make', 'Webflow (CMS, Interactions)', 'GSAP', 'Spline', 'Zapier automations', 'Claude Code', 'HTML / CSS', 'Notion'] },
-  { k: 'Domain', v: ['AI governance', 'Enterprise B2B SaaS', 'Policies, risk, audits & incidents'] },
+  { k: 'Gen AI & LLMs', v: ['Retrieval-Augmented Generation (RAG)', 'AI agents', 'LangChain', 'Langflow', 'Model Context Protocol (MCP)', 'Prompt engineering', 'Synthetic data generation', 'LLM fine-tuning (POC)', 'On-device LLMs'] },
+  { k: 'LLM providers', v: ['OpenAI', 'Anthropic', 'Google Gemini', 'AWS Bedrock', 'Azure OpenAI', 'Groq', 'Mistral', 'Llama (Baseten)'] },
+  { k: 'NLP, ML & vector search', v: ['BERT', 'OpenAI embeddings', 'Named Entity Recognition (NER)', 'GLiNER', 'PII detection', 'Elasticsearch', 'Pinecone', 'Chroma'] },
+  { k: 'AI governance & safety', v: ['AI Gateway', 'AI guardrails', 'AWS Bedrock Guardrails', 'AI risk management', 'GRC', 'IBM watsonx.governance', 'IBM watsonx Orchestrate'] },
+  { k: 'Data engineering & cloud', v: ['AWS Glue (ETL)', 'Amazon Redshift', 'AWS DMS', 'Amazon Athena', 'Amazon S3 (Parquet)', 'Amazon RDS', 'MySQL', 'PostgreSQL', 'Oracle', 'Data modelling', 'Power BI', 'Baseten', 'Red Hat OpenShift (ROSA)', 'Docker'] },
+  { k: 'Product & design', v: ['Figma', 'Figma Make', 'Claude Code', 'Design systems', 'UX for AI products', 'Dashboard design', 'Webflow', 'Astro', 'Google Analytics 4'] },
+  { k: 'Languages & frameworks', v: ['Python', 'Go (Golang)', 'SQL', 'FastAPI', 'Starlette', 'Gin', 'Celery', 'REST APIs', 'pytest'] },
 ];
 
 // Experience, newest first. **word** marks a skill: highlighted on the page and in the PDF, bold in Word.
 export const jobs = [
   {
-    role: 'UI/UX Designer & Webflow Developer',
-    org: 'Aligne AI (Aligne Technologies Ltd)',
-    note: 'Responsible AI governance for 50+ enterprises, including HSBC, MUFG, Vodafone, BP, Moody’s and Infosys',
+    role: 'Gen AI Engineer',
+    org: 'Aligne AI (Aligne Consulting India Private Limited)',
+    note: 'Responsible AI for 50+ enterprises, including HSBC, MUFG, Vodafone, BP, Moody’s and Infosys',
     start: '2023-05',
-    end: null,
+    end: '2026-12',
     where: 'Remote',
-    tools: ['Product design', 'Human-centred design', 'Figma', 'Design systems', 'Figma tokens', 'Prototyping', 'Dashboards', 'Webflow', 'CMS', 'Webflow Interactions', 'GSAP', 'Spline', 'Zapier', 'Claude Code', 'Google Analytics (GA4)', 'AI governance'],
+    tools: ['Python', 'Go', 'LangChain', 'Langflow', 'MCP', 'RAG', 'Pinecone', 'Elasticsearch', 'AWS Bedrock', 'Baseten', 'FastAPI', 'AWS Glue', 'Redshift', 'Figma'],
     groups: [
-      { k: 'Product design · Altrum AI web app', points: [
-        'Designed the **Altrum AI product end to end**: every screen and frame of the full web application in **Figma**, from first concept to the shipped app.',
-        'Altrum AI is an **AI-powered B2B SaaS** platform used by enterprises and **Tier-1 banks** to govern their AI, so the product had to be clear, secure and trustworthy.',
-        'Made complex AI governance workflows **simple, intuitive and easy to follow** for compliance, risk and technical users.',
-        'Designed **data-rich dashboards** for policy enforcement, risk monitoring, audit logs and incident detection.',
-        'Created **user flows**, **wireframes**, **prototypes** and **high-fidelity UI** for multi-step workflows, with **human-centred design** and care for every state.',
-        'Defined how the product works: the **interaction logic** of every screen (what each button does and where it leads), and **validated user flows** with the team before build.',
-        'Set the product’s **visual direction**: chose the **colour palette** and **accent colour**, **typography**, **layout** and **UI components**.',
-        'Built and maintained a consistent **design system** in Figma: **80+ UI components** and **Figma tokens**, shared by the product and both websites.',
-        'Worked with **product managers and developers** to turn requirements into designs and support developer handoff.',
-        '**Tested the web app end to end**: explored every flow, noted usability issues and observations, and turned them into product improvements.',
+      { k: 'Gen AI · Altrum AI platform', points: [
+        'Altrum AI (now AltrumX) is an **enterprise AI governance platform** with an AI gateway, guardrails, AI risk assessment and compliance reporting.',
+        '**AI Gateway:** deployed and ran a single point of control for enterprise LLM traffic across **OpenAI**, **Anthropic**, **Google Gemini**, **AWS Bedrock** and **Azure OpenAI**, with model routing, budgets, request logging and organisation-wide guardrails, serving **~600K requests**.',
+        '**AI guardrails:** deployed and maintained **Mistral**, **Llama**, **BERT** and **NER** models on **Baseten** to block, mask or log data leaks, **prompt injection** and harmful content.',
+        '**Synthetic data:** built a daily service that calls dozens of LLMs across providers to generate synthetic traffic for the AI Gateway.',
+        '**Enterprise AI agent:** built an agent that answers questions across Jira, Confluence and SharePoint, using a **RAG** architecture with **Langflow** and the **Pinecone** vector database.',
+        '**IBM watsonx:** led the deployment of **IBM watsonx.governance** on **Red Hat OpenShift on AWS (ROSA)**, and integrated watsonx Orchestrate and governance services for AI model assessments and evaluations.',
+        '**LLM engineering:** used **LangChain**, **MCP** and **prompt engineering**; ran an **LLM fine-tuning** POC.',
       ] },
-      { k: 'Websites', points: [
-        'Designed and built two full **CMS websites** in **Webflow**: first altrum.ai, then aligne.ai.',
-        'Added motion with **Webflow Interactions** and **GSAP**, and integrated 3D and animation from tools like **Spline**.',
-        'Built **Zapier** workflows and automations that connect the websites with other tools.',
-        'When Altrum became part of Aligne, merged both into one site and rebuilt aligne.ai **in code with Claude Code**.',
+      { k: 'Gen AI · global bank client (Axion)', points: [
+        'Axion is an AI/ML-as-a-Service platform that automates data quality and risk checks across a global bank’s applications.',
+        '**RAG:** architected an end-to-end RAG pipeline with **BERT** and **OpenAI embeddings** and **Elasticsearch** as the vector database.',
+        '**Category Advisor and similar objects:** recommends categories and finds duplicates with **vector search**.',
+        '**Sensitive data detection:** detects PII and confidential data with **NER** and **GLiNER** models.',
+        '**APIs and jobs:** built high-performance REST APIs in **Go (Gin)** and **Python (FastAPI)**, and asynchronous batch jobs with **Celery**.',
       ] },
-      { k: 'Domain', points: [
-        'Deep **AI governance** knowledge from designing the platform end to end: how policies, risk, audits and incident detection work together for enterprise teams.',
+      { k: 'Data engineering and analytics', points: [
+        '**Data warehouse:** started on data analysis and engineering: pipelines from MySQL, PostgreSQL and Oracle, transformed with **AWS Glue ETL** and loaded into an **Amazon Redshift** data warehouse.',
+        '**Analytics pipeline:** built the Altrum AI analytics pipeline (**AWS DMS** from Amazon RDS to **S3 Parquet**, queried in **Athena**) and cut monthly query cost by **20–40%** with partitioning and nightly caching.',
+        '**Analytics service:** built the **Python** analytics microservice and APIs for platform analytics and reporting.',
       ] },
-      { k: 'Analytics', points: [
-        'Set up **Google Analytics (GA4)** on both websites: tracking visitors and **key events** to see which pages bring enquiries.',
-        'Used that data to improve pages for **conversion** with executive buyers.',
+      { k: 'Product design and UX for AI products', points: [
+        '**Altrum AI web app:** designed the full product in **Figma**, from research and user flows to high-fidelity screens: guided onboarding, a conversation-style AI risk assessment, guardrail setup and dashboards.',
+        '**Design system and prototypes:** built an **80+ component** Figma design system with variables and light and dark modes; built clickable prototypes in **Figma Make** and **Claude Code** and ran design QA through the build.',
+        '**Websites:** designed and built the altrum.ai and aligne.ai websites in **Webflow**, then merged them into one **Astro** site built with Claude Code, with **Google Analytics 4** key events tracking enquiries.',
       ] },
     ],
   },
   {
-    role: 'Power BI Developer',
+    role: 'Power BI Developer (Data and BI)',
     org: 'Nimbja Security Solutions',
     note: 'Full-time',
     start: '2019-11',
@@ -66,9 +69,8 @@ export const jobs = [
     tools: ['Power BI', 'SQL', 'Data modelling'],
     groups: [
       { k: '', points: [
-        'Built **Power BI dashboards** from multiple data sources.',
-        '**Data modelling** and **SQL**: tabular models, relationships, query tuning.',
-        'Turned business needs into technical specs and clear visuals.',
+        'Designed and built **Power BI dashboards** for business stakeholders from multiple data sources.',
+        '**Data modelling** and **SQL** (tabular models, relationships, query tuning), so numbers were correct and fast.',
       ] },
     ],
   },
@@ -91,20 +93,21 @@ export const span = (start, end) => {
 
 // Featured projects, in this order.
 export const projects = [
-  { featured: 'Featured · Product design', caseStudy: '/work/altrum-product-design/', name: 'Altrum AI web app', type: 'AI-powered B2B SaaS product', role: 'UX designer · Figma', body: 'Designed the full product end to end: every screen for policy enforcement, audit logging, no-code governance, incident detection and dashboards, on one design system, then tested it end to end to find and fix issues.' },
-  { name: 'Altrum AI website', type: 'AI governance product site', role: 'UI/UX designer · Webflow developer', body: 'Designed and built the full Webflow CMS website for Altrum AI. When Altrum became part of Aligne, the site was merged into aligne.ai.' },
-  { name: 'Aligne AI', type: 'Responsible AI consulting & platform', role: 'UI/UX designer · Webflow developer → code', body: 'Designed and built as a full Webflow CMS site, then rebuilt in code with Claude Code as one site for Aligne and Altrum, with GA4 tracking.', url: 'https://aligne.ai' },
-  { name: 'World of Gears', type: 'Sustainability consultancy', role: 'UI/UX designer · Webflow developer', body: 'A clean, editorial website for a supply-chain consultancy, with CMS structures for case studies and insights.' },
-  { name: 'sidhantsardar.com', type: 'Portfolio, designed, built and measured', role: 'Figma · Claude Code + Astro · GA4', body: 'Designed in Figma, built in code with Claude Code. GA4 tracks every enquiry click as a key event, linked to Search Console to see which searches bring visitors.', url: 'https://www.sidhantsardar.com' },
-  { name: 'Prabuddha Pathak', type: 'Digital archive of Dr. B. R. Ambedkar’s works', role: 'Designer & developer · custom code', body: 'A free, searchable library of Dr. B. R. Ambedkar’s writings and speeches: 17 volumes, speeches, videos, the Constitution, 141 people profiles and an “Ask the archive” search.', url: 'https://prabuddhapathak.com' },
+  { featured: 'Featured · Product design', caseStudy: '/work/altrum-product-design/', name: 'Altrum AI web app', type: 'Enterprise AI governance platform', role: 'Designer · Figma', body: 'Designed the full product in Figma, from research and user flows to high-fidelity screens: guided onboarding, a conversation-style AI risk assessment, guardrail setup and dashboards, on an 80+ component design system.' },
+  { name: 'Sunny 1', type: 'Offline AI robot assistant on an Android phone', role: 'Personal project · Oct 2026', body: 'Turned a budget Android phone into the brain of a home robot. Runs LLMs fully offline with llama.cpp (Qwen 0.5B chosen for speed after testing Llama 3.2 1B and Qwen 1.5B), with a streaming chat app, on-device memory, a “Hey Sunny” wake word and a Groq online mode with on-device fallback.' },
+  { name: 'EduGuide AI', type: 'Education RAG assistant, built to test Altrum AI', role: 'Aligne AI · Oct–Nov 2026', body: 'Student assistant over a policy library: section chunks embedded locally in Chroma, answered through Altrum with a fallback model, a self-harm safeguarding check, advisor hand-offs and a Starlette chat app that streams each step live.' },
+  { name: 'ClaimsAssist AI', type: 'Insurance claims agent, built to test Altrum AI', role: 'Aligne AI · Oct–Nov 2026', body: 'A claims agent for human adjusters with a mock MCP server (8 tools, 12 fake claims) and an adjuster console; Altrum blocked approve, reject and pay calls.' },
+  { name: 'ABC Bank Lending Agent', type: 'Banking agent, built to test Altrum AI', role: 'Aligne AI · Oct–Nov 2026', body: 'A lending agent with an MCP server of 15 tools to check credit, fraud and affordability for an underwriter; Altrum allowed 9 and blocked approvals and payouts. All three apps went live as EU AI Act High-risk systems, with all 8 guardrails red-teamed.' },
+  { name: 'Prabuddha Pathak', type: 'Digital archive of Dr. B. R. Ambedkar’s works', role: 'Designer & developer · custom code', body: 'A searchable archive of Dr. B. R. Ambedkar’s works: 17 volumes and 141 profiles, with 65% of GA4 visits coming from ChatGPT.', url: 'https://prabuddhapathak.com' },
+  { name: 'World of Gears', type: 'Webflow CMS site for a consultancy in 17 countries', role: 'Designer · Webflow developer', body: 'A clean, editorial Webflow CMS website for a supply-chain consultancy working in 17 countries.' },
 ];
 
 export const brings = [
-  'Human-centred problem solver: designs from real use cases outward, with care for every state and interaction.',
-  'Strong visual foundation: typography, colour, grids and hierarchy.',
-  'Systems mindset: reusable components and guidelines, not one-off screens.',
-  'Conversion focus: design, build and measure in one loop, using GA4 data to decide what to improve.',
-  'Reliable remote partner: 3.5+ years managing multiple projects with clear written communication, using modern Figma and AI-assisted tooling.',
+  'Production Gen AI: LLM systems that carry real enterprise traffic, such as an AI Gateway that served ~600K requests.',
+  'Safety by default: guardrails against PII leaks, prompt injection and harmful content, red-teamed before release.',
+  'A data engineering foundation: pipelines on AWS (Glue, Redshift, Athena) and SQL, so the data behind the AI is right.',
+  'A designer’s eye: I design the UX of the AI products I build, in Figma and in code.',
+  'Reliable remote partner: 3.5+ years fully remote, with clear written communication.',
 ];
 
 // Contact icons (24×24, stroke = currentColor), shared by the web page and the PDF.
@@ -134,75 +137,88 @@ export function contactList({ EMAIL, PHONE, LINKEDIN, YOUTUBE }) {
 // The PDF and Word files do not read anything below this line.
 
 /** One sentence under the page title (from the profile above). */
-export const lead = 'Designer who brings data to the table: Power BI and SQL from 2019 to 2023, and UX design for an AI-powered B2B SaaS platform since 2023.';
+export const lead = 'Gen AI Engineer with 7 years in data and AI: Power BI and SQL from 2019, then data engineering and Gen AI at Aligne AI from 2023, building LLM, RAG, agent and guardrail systems for enterprises and Tier-1 banks.';
 
-/** Tools and the icon each one gets: its official logo from data/icons.ts (SQL and custom code have none, so a plain icon). */
+/** Tools and the icon each one gets: an official logo from data/icons.ts where there is one, else a plain icon. */
 export const toolset = {
-  figma: { name: 'Figma', icon: 'figma', note: 'Expert' },
-  figjam: { name: 'FigJam', icon: 'figjam' },
-  make: { name: 'Figma Make', icon: 'make' },
-  webflow: { name: 'Webflow', icon: 'webflow', note: 'CMS · Interactions' },
-  gsap: { name: 'GSAP', icon: 'gsap' },
-  spline: { name: 'Spline', icon: 'spline' },
-  zapier: { name: 'Zapier', icon: 'zapier', note: 'Automations' },
-  claude: { name: 'Claude Code', icon: 'claude' },
-  html: { name: 'HTML / CSS', icon: 'html5' },
-  notion: { name: 'Notion', icon: 'notion' },
-  ga4: { name: 'Google Analytics 4', short: 'GA4', icon: 'ga4' },
-  gsc: { name: 'Search Console', icon: 'gsc' },
-  powerbi: { name: 'Power BI', icon: 'powerbi' },
+  python: { name: 'Python', icon: 'terminal', note: 'FastAPI · Celery' },
+  go: { name: 'Go', icon: 'terminal', note: 'Gin' },
+  fastapi: { name: 'FastAPI', icon: 'zap' },
+  celery: { name: 'Celery', icon: 'repeat-2' },
   sql: { name: 'SQL', icon: 'database' },
+  langchain: { name: 'LangChain', icon: 'link' },
+  langflow: { name: 'Langflow', icon: 'workflow' },
+  mcp: { name: 'MCP', icon: 'blocks', note: 'Model Context Protocol' },
+  pinecone: { name: 'Pinecone', icon: 'database' },
+  elastic: { name: 'Elasticsearch', icon: 'search-check', note: 'Vector search' },
+  chroma: { name: 'Chroma', icon: 'database' },
+  openai: { name: 'OpenAI', icon: 'sparkles' },
+  anthropic: { name: 'Anthropic', icon: 'sparkles' },
+  bedrock: { name: 'AWS Bedrock', icon: 'cloud' },
+  baseten: { name: 'Baseten', icon: 'server' },
+  aws: { name: 'AWS', icon: 'cloud', note: 'Glue · Redshift · Athena' },
+  redshift: { name: 'Redshift', icon: 'database' },
+  docker: { name: 'Docker', icon: 'box' },
+  llamacpp: { name: 'llama.cpp', icon: 'cpu' },
+  figma: { name: 'Figma', icon: 'figma' },
+  make: { name: 'Figma Make', icon: 'make' },
+  claude: { name: 'Claude Code', icon: 'claude' },
+  webflow: { name: 'Webflow', icon: 'webflow' },
   astro: { name: 'Astro', icon: 'astro' },
+  ga4: { name: 'Google Analytics 4', short: 'GA4', icon: 'ga4' },
+  powerbi: { name: 'Power BI', icon: 'powerbi' },
   code: { name: 'Custom code', icon: 'code-xml' },
 };
-/** The "Toolkit" grid, in this order: the tools from "Tools & build" and "Analytics & conversion" above. */
-export const toolkit = ['figma', 'figjam', 'make', 'webflow', 'gsap', 'spline', 'zapier', 'claude', 'html', 'notion', 'ga4', 'gsc', 'powerbi', 'sql'];
+/** The "Toolkit" grid, in this order. */
+export const toolkit = ['python', 'go', 'sql', 'langchain', 'langflow', 'mcp', 'pinecone', 'elastic', 'chroma', 'aws', 'baseten', 'docker', 'figma', 'claude'];
 
-/** "How I work": the three steps of the headline (designs, builds, measures) and the tools for each. */
+/** "How I work": data, then build, then guard, and the tools for each. */
 export const loop = [
-  { k: 'Design', icon: 'pen-tool', line: 'User flows, wireframes, prototypes and UI', tools: ['figma', 'figjam', 'make'] },
-  { k: 'Build', icon: 'code-xml', line: 'CMS websites, motion and code', tools: ['webflow', 'gsap', 'spline', 'zapier', 'claude'] },
-  { k: 'Measure', icon: 'chart-line', line: 'Visitors, key events and conversion', tools: ['ga4', 'gsc'] },
+  { k: 'Data', icon: 'database', line: 'Pipelines on AWS: Glue, Redshift, Athena and SQL', tools: ['aws', 'sql'] },
+  { k: 'Build', icon: 'bot', line: 'RAG pipelines, AI agents and APIs', tools: ['python', 'langchain', 'mcp', 'pinecone'] },
+  { k: 'Guard', icon: 'shield-check', line: 'AI Gateway, guardrails and red-teaming', tools: ['openai', 'anthropic', 'bedrock'] },
 ];
-export const loopBack = 'GA4 data decides what to improve next';
+export const loopBack = 'I design the UX of what I build, then improve the next release';
 
-/** Four numbers, each one stated in the text above (the websites: Altrum AI, Aligne AI, World of Gears). */
+/** Four numbers, each one stated in the text above. */
 export const glance = [
-  { n: '3.5+', unit: 'yrs', label: 'Remote product and web design', icon: 'calendar-days' },
-  { n: '80+', label: 'UI components in one design system', icon: 'component' },
+  { n: '7', unit: 'yrs', label: 'In data and AI', icon: 'calendar-days' },
+  { n: '~600K', label: 'Requests through the AI Gateway', icon: 'route' },
   { n: '50+', label: 'Enterprises served by Aligne AI', icon: 'building-2' },
-  { n: '3', label: 'Client websites, in Webflow and code', icon: 'globe' },
+  { n: '8', label: 'Guardrails red-teamed before release', icon: 'shield-check' },
 ];
 
 /** The picture version of each job, in the same order as `jobs`, with one area per group of that job. */
 export const jobCards = [
   {
-    icon: 'pen-tool',
+    icon: 'bot',
     areas: [
-      { icon: 'app-window', wide: true, sub: 'AI-powered B2B SaaS for enterprises and Tier-1 banks', tools: ['figma'], items: [
-        ['figma', 'Every screen, end to end in Figma'],
-        ['workflow', 'User flows, wireframes and prototypes'],
-        ['layout-dashboard', 'Data-rich dashboards'],
-        ['mouse-pointer-click', 'Interaction logic for every screen'],
-        ['palette', 'Colour palette, typography and layout'],
-        ['component', 'Design system: 80+ components'],
-        ['users-round', 'Handoff with PMs and developers'],
-        ['search-check', 'Tested end to end'],
+      { icon: 'route', sub: 'Enterprise AI governance platform', tools: ['openai', 'anthropic', 'bedrock', 'baseten'], items: [
+        ['route', 'AI Gateway across 5 LLM providers, ~600K requests'],
+        ['shield-check', 'Guardrails on Mistral, Llama, BERT and NER'],
+        ['sparkles', 'Daily synthetic traffic from dozens of LLMs'],
+        ['bot', 'RAG agent over Jira, Confluence and SharePoint'],
+        ['server', 'IBM watsonx.governance on OpenShift (ROSA)'],
+        ['flask-conical', 'LangChain, MCP and a fine-tuning POC'],
       ] },
-      { icon: 'panels-top-left', tools: ['webflow', 'gsap', 'spline', 'zapier', 'claude'], items: [
-        ['webflow', 'Two CMS websites in Webflow'],
-        ['gsap', 'Motion: Webflow Interactions and GSAP'],
-        ['spline', '3D and animation from Spline'],
-        ['zapier', 'Zapier automations'],
-        ['claude', 'aligne.ai rebuilt with Claude Code'],
+      { icon: 'building-2', sub: 'AI/ML data quality platform for a global bank', tools: ['elastic', 'go', 'fastapi', 'celery'], items: [
+        ['search-check', 'End-to-end RAG with Elasticsearch vectors'],
+        ['layers', 'Category advice and duplicate finding'],
+        ['lock', 'PII detection with NER and GLiNER'],
+        ['zap', 'REST APIs in Go (Gin) and FastAPI'],
+        ['repeat-2', 'Async batch jobs with Celery'],
       ] },
-      { icon: 'shield-check', sub: 'AI governance, learned by designing the platform', grid: [
-        ['file-check-2', 'Policies'], ['triangle-alert', 'Risk'], ['list-checks', 'Audits'], ['siren', 'Incident detection'],
+      { icon: 'database', sub: 'From May 2023', tools: ['aws', 'redshift', 'sql'], items: [
+        ['database', 'MySQL, PostgreSQL and Oracle into Redshift via Glue'],
+        ['trending-up', 'Analytics pipeline: 20–40% lower query cost'],
+        ['code-xml', 'Python analytics service and APIs'],
       ] },
-      { icon: 'chart-line', tools: ['ga4'], items: [
-        ['ga4', 'GA4 set up on both websites'],
-        ['mouse-pointer-click', 'Visitors and key events tracked'],
-        ['trending-up', 'Pages improved for conversion'],
+      { icon: 'pen-tool', sub: 'In parallel', tools: ['figma', 'make', 'claude', 'webflow'], items: [
+        ['app-window', 'Altrum AI web app, designed end to end'],
+        ['component', '80+ component design system'],
+        ['mouse-pointer-click', 'Prototypes in Figma Make and Claude Code'],
+        ['globe', 'altrum.ai and aligne.ai, then one Astro site'],
+        ['ga4', 'GA4 key events tracking enquiries'],
       ] },
     ],
   },
@@ -210,9 +226,8 @@ export const jobCards = [
     icon: 'chart-column',
     areas: [
       { icon: 'chart-column', title: 'Dashboards and data', tools: ['powerbi', 'sql'], items: [
-        ['powerbi', 'Power BI dashboards from many data sources'],
-        ['database', 'Data modelling and SQL'],
-        ['file-text', 'Business needs turned into specs and visuals'],
+        ['powerbi', 'Power BI dashboards for business stakeholders'],
+        ['database', 'Data modelling and SQL, correct and fast'],
       ] },
     ],
   },
@@ -221,22 +236,23 @@ export const jobCards = [
 /** Icon and tools for each featured project, by name. `chips` replace the long sentence on the page;
     `page` is the project's own page on this site. */
 export const projectArt = {
-  'Altrum AI web app': { icon: 'app-window', tools: ['figma'], chips: ['Policy enforcement', 'Audit logging', 'No-code governance', 'Incident detection', 'Dashboards'] },
-  'Altrum AI website': { icon: 'globe', tools: ['webflow'], page: '/work/altrum-website/' },
-  'Aligne AI': { icon: 'git-merge', tools: ['webflow', 'claude', 'ga4'], page: '/work/aligne-ai/' },
+  'Altrum AI web app': { icon: 'app-window', tools: ['figma', 'make'], chips: ['Guided onboarding', 'AI risk assessment', 'Guardrail setup', 'Dashboards', 'Design system'] },
+  'Sunny 1': { icon: 'smartphone', tools: ['llamacpp', 'python'] },
+  'EduGuide AI': { icon: 'graduation-cap', tools: ['chroma', 'python'] },
+  'ClaimsAssist AI': { icon: 'file-check-2', tools: ['mcp', 'python'] },
+  'ABC Bank Lending Agent': { icon: 'building-2', tools: ['mcp', 'openai'] },
+  'Prabuddha Pathak': { icon: 'library', tools: ['code', 'ga4'] },
   'World of Gears': { icon: 'cog', tools: ['webflow'], page: '/work/world-of-gears/' },
-  'sidhantsardar.com': { icon: 'user-round', tools: ['figma', 'claude', 'astro', 'ga4'] },
-  'Prabuddha Pathak': { icon: 'library', tools: ['code'] },
 };
 
-/** Icon for each group of core skills, by name. "Tools & build" is shown as the Toolkit instead. */
-export const skillIcons = { 'Product & UX': 'square-mouse-pointer', 'UI & visual': 'palette', 'Design systems': 'component', 'Analytics & conversion': 'chart-line', 'Tools & build': 'wrench', Domain: 'shield-check' };
+/** Icon for each group of core skills, by name. "Languages & frameworks" is shown as the Toolkit instead. */
+export const skillIcons = { 'Gen AI & LLMs': 'bot', 'LLM providers': 'sparkles', 'NLP, ML & vector search': 'search-check', 'AI governance & safety': 'shield-check', 'Data engineering & cloud': 'database', 'Product & design': 'pen-tool', 'Languages & frameworks': 'terminal' };
 
 /** "What I bring", short: same five points as `brings`, in the same order. */
 export const bringsShort = [
-  { icon: 'heart-handshake', k: 'Human-centred', line: 'Designs from real use cases, with care for every state.' },
-  { icon: 'eye', k: 'Visual foundation', line: 'Typography, colour, grids and hierarchy.' },
-  { icon: 'blocks', k: 'Systems mindset', line: 'Reusable components, not one-off screens.' },
-  { icon: 'target', k: 'Conversion focus', line: 'Design, build and measure in one loop.' },
+  { icon: 'server', k: 'Production Gen AI', line: 'Real enterprise traffic: ~600K requests.' },
+  { icon: 'shield-check', k: 'Safety by default', line: 'Guardrails, red-teamed before release.' },
+  { icon: 'database', k: 'Data foundation', line: 'Pipelines on AWS and SQL.' },
+  { icon: 'pen-tool', k: 'Designer’s eye', line: 'I design the UX of what I build.' },
   { icon: 'message-square-text', k: 'Reliable remote partner', line: '3.5+ years of clear written communication.' },
 ];

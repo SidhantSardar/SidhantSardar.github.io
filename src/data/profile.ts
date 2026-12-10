@@ -17,4 +17,4 @@ export const PHONE = '+91 97648 43137';
 /** PHONE without spaces or dashes, for tel: links and structured data. */
 export const PHONE_TEL = PHONE.replace(/[^+\d]/g, '');
 
-export const AVAILABILITY = 'Open to product designer roles, remote. Also taking a few website projects.';
+export const AVAILABILITY = 'Available from 1 January 2027. Open to remote full-time and contract roles.';

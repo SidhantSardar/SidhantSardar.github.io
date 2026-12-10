@@ -24,7 +24,7 @@ const schema = [
     '@type': 'Person',
     '@id': `${SITE}#person`,
     name: 'Sidhant Sardar',
-    jobTitle: 'UX designer and Webflow developer',
+    jobTitle: 'Gen AI Engineer',
     url: SITE,
     image: `${SITE}sidhant.jpg`,
     email: `mailto:${EMAIL}`,
@@ -44,14 +44,14 @@ const schema = [
 ];
 
 
-// "How I work": six behaviours. Only real facts; no examples or samples yet.
+// "How I work": six behaviours, each from the Gen AI Engineer resume (Dec 2026).
 const howIWork = [
-  { icon: 'target', k: 'I start from the business number', line: 'Before I open Figma, I ask which number the design should move: sign-ups, enquiries, or retention (customers who keep using the product).' },
-  { icon: 'chart-line', k: 'I bring the data', line: 'From 2019 to 2023 I built Power BI dashboards and wrote SQL as a Power BI developer. At Aligne I set up GA4 key events on both websites to see which pages bring enquiries.' },
-  { icon: 'search-check', k: 'I pick the problem worth solving', line: 'Not every request needs a new screen. I look at the data and the people first, then choose the problem that moves the number.' },
-  { icon: 'users-round', k: 'I get a decision agreed', line: 'On the Altrum AI web app I walked the team lead, product and developers through every user flow and got it agreed before I designed a single screen.' },
-  { icon: 'list-checks', k: 'I stay after the screens', line: 'I followed the Altrum build with the developers, flagged gaps early, then tested the live app end to end and turned what I found into fixes for the next release.' },
-  { icon: 'layers', k: 'Deep in design, fluent in data and business', line: 'Design is my craft. I have working knowledge of data (GA4, SQL, Power BI), of product, and of AI governance as a business domain.' },
+  { icon: 'database', k: 'I start from the data', line: 'Before any model, I check the data: pipelines from MySQL, PostgreSQL and Oracle into Redshift with AWS Glue, and SQL I can trust.' },
+  { icon: 'search-check', k: 'I ground answers with RAG', line: 'RAG pipelines with BERT and OpenAI embeddings on Elasticsearch, and a Langflow agent on Pinecone that answers across Jira, Confluence and SharePoint.' },
+  { icon: 'bot', k: 'I build agents with real tools', line: 'MCP servers with 8 and 15 tools for insurance and banking agents, where the gateway decides which calls are allowed.' },
+  { icon: 'route', k: 'I put one gate in front of every model', line: 'An AI Gateway across OpenAI, Anthropic, Gemini, AWS Bedrock and Azure OpenAI, with routing, budgets and logging, serving ~600K requests.' },
+  { icon: 'shield-check', k: 'I make it safe before it ships', line: 'Guardrails on Mistral, Llama, BERT and NER models against PII leaks, prompt injection and harmful content; all 8 red-teamed, with a pytest test suite.' },
+  { icon: 'pen-tool', k: 'I design what I build', line: 'I designed the Altrum AI web app in Figma on an 80+ component design system, so the AI is clear to the people who use it.' },
 ];
 
 // Proof: Prabuddha Pathak, Google Analytics 4, 1 Oct to 25 Nov 2026 (the site's data starts at the end of October).
@@ -109,24 +109,24 @@ const services = [
   <header class="hero" id="about">
     <div class="in">
       <div class="intro">
-        <p class="eyebrow hero-eyebrow" data-reveal>Design is a data-driven decision</p>
+        <p class="eyebrow hero-eyebrow" data-reveal>LLMs · RAG · AI agents · Guardrails</p>
         <h1 data-split><RoleTitle /></h1>
-        <p class="lede" data-reveal>I design end to end for B2B and AI companies. I <mark>explore the data</mark> in GA4, SQL and Power BI, <mark>research</mark> the people and <mark>analyse</mark> what I find, so I know which number the work should move. Then I <mark>design</mark>, <mark>measure</mark> the result, and use what I learn to <mark>improve</mark> it again.</p>
+        <p class="lede" data-reveal>I build <mark>LLM</mark>, <mark>RAG</mark>, <mark>AI agent</mark> and <mark>guardrail</mark> systems for Altrum AI, an enterprise AI governance platform used by enterprises and Tier-1 banks. My foundation is <mark>data engineering on AWS</mark>, and I <mark>design the UX</mark> of the AI products I build.</p>
         <div class="facts" data-stagger>
-          <div><b>2019 →</b><span><ToolText text="Working with data, in Power BI and SQL" mono /></span></div>
-          <div><b>2023 →</b><span>Designing as a UX designer</span></div>
-          <div><b class="accent">Data</b><span><ToolText text="GA4 · SQL · Power BI" mono /></span></div>
+          <div><b>2019 →</b><span><ToolText text="Data and BI, in Power BI and SQL" mono /></span></div>
+          <div><b>2023 →</b><span>Data engineering, then Gen AI at Aligne AI</span></div>
+          <div><b class="accent">~600K</b><span>Requests through the AI Gateway</span></div>
         </div>
         <div class="cta" data-reveal>
           <a class="btn primary magnetic" href="#work" data-track="cta_click" data-track-cta="see_work" data-track-location="hero">See my work <span class="ar">↓</span></a>
           <a class="btn magnetic" href="/resume/" data-track="cta_click" data-track-cta="resume" data-track-location="hero">Resume <span class="ar">→</span></a>
-          <a class="cta-link" href="#contact" data-track="cta_click" data-track-cta="start_project" data-track-location="hero">Start a project <span class="ar">→</span></a>
+          <a class="cta-link" href="#contact" data-track="cta_click" data-track-cta="start_project" data-track-location="hero">Get in touch <span class="ar">→</span></a>
         </div>
       </div>
       <figure class="hero-photo" data-reveal>
         <div class="hero-portrait" data-portrait>
           <Image class="portrait-img" src={asset('/sidhant-bike-3.jpg')} alt="Sidhant Sardar on his motorbike by a lake" widths={[440, 660, 880]} sizes="(max-width: 900px) 160px, 440px" loading="eager" fetchpriority="high" />
-          <span class="photo-tag mono"><i aria-hidden="true"></i>Open to projects</span>
+          <span class="photo-tag mono"><i aria-hidden="true"></i>Available Jan 2027</span>
         </div>
       </figure>
     </div>
@@ -151,12 +151,12 @@ const services = [
 
   <Gap size={120} />
 
-  <!-- HOW I WORK: what I do as a designer, from the business number to the fix after launch -->
+  <!-- HOW I WORK: how I build AI systems, from the data to the screen -->
   <section id="how">
     <div class="in">
       <div class="section-head">
-        <h2 data-split>I bring the data, then I design.</h2>
-        <p data-reveal>Deep in design, with working knowledge of data, product and business. This is how I work on every project.</p>
+        <h2 data-split>I start from the data, then I build.</h2>
+        <p data-reveal>Seven years in data and AI. This is how I work on every system.</p>
       </div>
       <ol class="how-grid" data-stagger>
         {howIWork.map((h, i) => (
@@ -177,7 +177,7 @@ const services = [
     <div class="in">
       <div class="section-head">
         <h2 data-split>Work</h2>
-        <p data-reveal>The product I designed and the websites I built.</p>
+        <p data-reveal>Alongside the engineering: the product I designed and the websites I built.</p>
       </div>
       <div class="case-grid three" data-stagger>
         {work.map((w) => <WorkCard {...w} />)}
