@@ -13,6 +13,14 @@ const {
 const items = [...genai.filter((p) => p.featured), ...genai.filter((p) => !p.featured)];
 const count = (g: string) => items.filter((p) => p.group === g).length;
 const pad = (n: number) => String(n).padStart(2, '0');
+import GenAIArt, { type GenAIArtKind } from './GenAIArt.astro';
+// Which drawn cover each project gets
+const artFor: Record<string, GenAIArtKind> = {
+  'AI Gateway': 'gateway', 'AI guardrail models': 'guard', 'Category Advisor: RAG for a global bank': 'rag',
+  'Enterprise knowledge agent': 'know', 'ABC Bank Lending Agent': 'lending', 'ClaimsAssist AI': 'claims', 'EduGuide AI': 'edu',
+  'Red-teaming and gateway QA': 'redteam', 'IBM watsonx.governance on OpenShift': 'govern', 'Synthetic data service': 'synth',
+  'Sensitive data detection': 'pii', 'APIs and batch jobs': 'api', 'Analytics pipeline': 'analytics', 'Data warehouse': 'warehouse', 'Sunny 1': 'phone',
+};
 ---
 <section id={id} class="gx">
   <div class="in">
@@ -38,8 +46,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <ul class="gx-track" data-reveal tabindex="0" aria-label="Gen AI projects">
       {items.map((p, i) => (
         <li class:list={['gx-card glass', { big: p.featured }]} data-g={p.group}>
-          <div class="gx-head">
-            <span class="ico-tile"><Icon name={p.icon} size={20} /></span>
+          <div class="gx-art">
+            {artFor[p.title] ? <GenAIArt kind={artFor[p.title]} /> : <span class="ico-tile"><Icon name={p.icon} size={20} /></span>}
             <span class="gx-n mono">{pad(i + 1)}</span>
           </div>
           <span class="gx-where mono">{p.where}</span>
@@ -122,9 +130,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .gx-track:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:4px;border-radius:20px}
   .gx-card{flex:0 0 calc((100% - 32px) / 3);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-height:360px;padding:clamp(20px,2.2vw,28px);border-radius:20px;transition:border-color .25s,box-shadow .3s}
   .gx-card[hidden]{display:none}
+  .gx-card{overflow:hidden}
+  /* the drawn cover on top of each card, edge to edge, on the same dotted panel as the Work cards */
+  .gx-art{position:relative;margin:calc(-1 * clamp(20px,2.2vw,28px)) calc(-1 * clamp(20px,2.2vw,28px)) 8px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;
+    border-bottom:1px solid var(--line);background:radial-gradient(circle,var(--line) 1px,transparent 1.2px) 0 0/18px 18px,var(--bg-2)}
+  :global(:root[data-theme="dark"]) .gx-art{border-bottom-color:rgba(255,255,255,.08);background:radial-gradient(85% 75% at 50% 122%,rgba(46,59,255,.32),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/20px 20px,#08080B}
+  .gx-art :global(.wa){width:100%;height:100%;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .gx-card:hover .gx-art :global(.wa){transform:translateY(-4px) scale(1.03)}
+  .gx-art .gx-n{position:absolute;left:12px;top:10px;padding:3px 8px;border-radius:999px;background:rgba(10,12,30,.55);color:#fff;font-size:11px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .gx-card.big{background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--card, transparent)}
   .gx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
   .gx-n{font-size:12px;color:var(--muted)}
+  .gx-art .gx-n{color:#fff;font-size:11px}
   .gx-where{color:var(--muted);font-size:11.5px;letter-spacing:.04em}
   .gx-card h3{font-size:clamp(20px,1.8vw,24px);line-height:1.15;letter-spacing:-.025em}
   .gx-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
