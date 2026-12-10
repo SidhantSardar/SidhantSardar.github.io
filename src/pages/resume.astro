@@ -155,10 +155,40 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
                           {a.grid.map(([ic, text]) => <li><Icon name={ic} size={18} /><span>{text}</span></li>)}
                         </ul>
                       )}
-                      <details class="more">
-                        <summary><span>Details<span class="vh">: {name}</span></span><Icon name="chevron-down" size={14} /></summary>
-                        <ul class="full">{g.points.map((p) => <li set:html={kwHtml(p)} />)}</ul>
-                      </details>
+                      <div class="more">
+                        <button type="button" class="more-btn" data-dlg={`dlg-${i}-${k}`} aria-haspopup="dialog"><span>Details<span class="vh">: {name}</span></span><Icon name="maximize-2" size={13} /></button>
+                      </div>
+                      <dialog class="dlg" data-lenis-prevent id={`dlg-${i}-${k}`} aria-labelledby={`dlg-${i}-${k}-h`}>
+                        <div class="dlg-in">
+                          <aside class="dlg-sum">
+                            <header class="area-top">
+                              <span class="ico-tile"><Icon name={a.icon} size={18} /></span>
+                              <div class="area-id">
+                                <h4 id={`dlg-${i}-${k}-h`}>{name}</h4>
+                                {a.sub && <p>{a.sub}</p>}
+                              </div>
+                            </header>
+                            {a.tools && (
+                              <ul class="tool-row" aria-label="Tools">
+                                {a.tools.map((t) => <li class="tool"><Icon name={toolset[t].icon} size={15} /><span>{toolset[t].short ?? toolset[t].name}</span></li>)}
+                              </ul>
+                            )}
+                            {(a.items || a.grid) && (
+                              <ul class="pts">
+                                {(a.items || a.grid).map(([ic, text]) => <li><Icon name={ic} size={17} /><span>{text}</span></li>)}
+                              </ul>
+                            )}
+                            <p class="dlg-org mono">{j.role} · {j.org.split(' (')[0]}</p>
+                          </aside>
+                          <div class="dlg-full">
+                            <div class="dlg-head">
+                              <span class="mono">Details · {g.points.length} points</span>
+                              <button type="button" class="dlg-x" aria-label="Close details"><Icon name="x" size={18} /></button>
+                            </div>
+                            <ul class="full">{g.points.map((p) => <li set:html={kwHtml(p)} />)}</ul>
+                          </div>
+                        </div>
+                      </dialog>
                     </section>
                   );
                 })}
@@ -276,6 +306,18 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
   <ResumeSheet />
 </Base>
 
+<script>
+  // "Details" opens the area's pop-up; the close button, Esc or a click outside closes it.
+  document.querySelectorAll<HTMLButtonElement>('.more-btn').forEach((b) => {
+    const d = document.getElementById(b.dataset.dlg || '') as HTMLDialogElement | null;
+    if (!d) return;
+    b.addEventListener('click', () => { d.showModal(); document.documentElement.style.overflow = 'hidden'; });
+    d.querySelector('.dlg-x')?.addEventListener('click', () => d.close());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => { document.documentElement.style.overflow = ''; b.focus(); });
+  });
+</script>
+
 <style>
   /* This page's own tokens: tiles sit inside cards, chips sit inside tiles */
   .cv{--card-line:var(--line);--tile:#F7F7F8;--tile-line:var(--line);--chip:var(--surface);--chip-line:var(--line-2);--kw:rgba(0,0,255,.13);
@@ -388,11 +430,31 @@ const host = (u) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
   .quad :global(.ico){color:var(--accent)}
   /* the full text of an area, closed until asked for */
   .more{border-top:1px solid var(--tile-line);margin-top:-2px}
-  .more summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding-top:6px;cursor:pointer;list-style:none;color:var(--muted);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;transition:color .2s}
-  .more summary::-webkit-details-marker{display:none}
-  .more summary:hover{color:var(--accent)}
-  .more summary :global(.ico){transition:rotate .25s}
-  .more[open] summary :global(.ico){rotate:180deg}
+  .more-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:6px;padding:0 12px;border-radius:999px;border:1px solid var(--tile-line);background:transparent;color:var(--muted);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;cursor:pointer;transition:color .2s,border-color .2s,box-shadow .3s}
+  .more-btn:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 0 18px -6px var(--accent)}
+  /* the full text of an area, in a pop-up: the card on the left, the details on the right */
+  .dlg{width:min(1040px,calc(100vw - 32px));max-height:min(720px,calc(100dvh - 48px));padding:0;border:1px solid var(--tile-line);border-radius:22px;background:var(--bg);color:inherit;box-shadow:0 40px 120px -30px rgba(0,0,0,.7),0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent);overflow:hidden}
+  .dlg::backdrop{background:rgba(4,6,14,.62);backdrop-filter:blur(6px)}
+  .dlg[open]{display:flex;animation:dlg-in .28s cubic-bezier(.2,.7,.2,1)}
+  @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .dlg-in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);width:100%;min-height:0}
+  .dlg-sum{display:grid;gap:18px;align-content:start;padding:clamp(20px,3vw,32px);border-right:1px solid var(--tile-line);background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),var(--tile);overflow-y:auto}
+  .dlg-sum .area-id h4{font-size:clamp(19px,2vw,22px)}
+  .dlg-sum .pts{grid-template-columns:1fr}
+  .dlg-org{margin-top:auto;color:var(--muted);font-size:11.5px;letter-spacing:.03em}
+  .dlg-full{display:flex;flex-direction:column;min-height:0;max-height:min(720px,calc(100dvh - 48px))}
+  .dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(20px,3vw,32px);border-bottom:1px solid var(--tile-line)}
+  .dlg-head .mono{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .dlg-x{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--tile-line);background:transparent;color:inherit;cursor:pointer;transition:background-color .2s,border-color .2s}
+  .dlg-x:hover{background:var(--accent-fill);border-color:transparent;color:var(--on-accent)}
+  .dlg-full .full{overflow-y:auto;padding:18px clamp(20px,3vw,32px) 28px 36px;font-size:15px;line-height:1.6;overscroll-behavior:contain}
+  .dlg-full .full li+li{margin-top:12px}
+  @media (max-width:760px){
+    .dlg-in{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:calc(100dvh - 48px)}
+    .dlg-sum{border-right:0;border-bottom:1px solid var(--tile-line);max-height:38dvh}
+    .dlg-full{max-height:none;min-height:0;overflow:hidden}
+  }
+  @media print{.dlg,.more-btn{display:none!important}}
   .full{list-style:disc;padding:6px 0 4px 18px;color:var(--muted);font-size:14.5px;line-height:1.5}
   .full li+li{margin-top:6px}
   .area.wide .full li{break-inside:avoid}
